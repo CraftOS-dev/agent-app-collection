@@ -1,0 +1,15 @@
+import { api, setup, seedMenu, devices, order, line } from './common.mjs';
+const a = await api();
+const base = await setup(a);
+const seed = await seedMenu(a, base.outlet);
+console.log('stations', seed.stations);
+await devices(a, base, seed);
+const I = seed.items, O = seed.options, G = seed.groups;
+const f = await order(a, { table: seed.tables.T3, lines: [line(I['Burger'], { mods: [{ group: G.doneness, option: O['Medium rare'] }, { group: G.extras, option: O['Cheese'] }] }), line(I['Fries']), line(I['Iced tea']), line(I['Burger set'], { mods: [{ group: G.doneness, option: O['Well done'] }, { group: G.side, option: O['set:Fries'] }, { group: G.drink, option: O['set:Beer'] }] })] });
+console.log('fired', f.fired, f.lines.map(l => [l.name, l.state, l.station, l.fire_at]));
+const g = await a.op('kitchen.board', { station: seed.stations.grill }, { as: 'device:grill' });
+console.log(JSON.stringify(g, null, 1).slice(0, 3000));
+const e = await a.op('kitchen.board', { view: 'expo' }, { as: 'device:expo' });
+console.log('expo orders', e.orders.length, e.orders[0]?.stations);
+const b = await a.op('board.orders', {}, { as: 'device:board' });
+console.log('board', b);

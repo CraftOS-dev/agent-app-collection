@@ -1,0 +1,26 @@
+/**
+ * Catalog: paired devices, the PIN switch on them, and manager approval reasons.
+ */
+const S = (desc, extra) => Object.assign({ type: 'string', desc: desc }, extra || {});
+const DEVICE = S('Device id', { required: true });
+const KIND = S('register, handheld, kitchen, expo, host, kiosk, board or display', { enum: ['register', 'handheld', 'kitchen', 'expo', 'host', 'kiosk', 'board', 'display'] });
+
+module.exports = [
+  { name: 'devices.list', method: 'GET', fn: 'lib_devices.list', perm: 'admin:view', effect: 'read', desc: 'Devices with their outlet, kind, station, whether they are paired and online (seen in the last 2 minutes), and who is switched in.', params: { outlet: S('Outlet id, name or code') } },
+  { name: 'devices.add', method: 'POST', fn: 'lib_devices.add', perm: 'admin:edit', agent: 'deny', effect: 'write', desc: 'Add a device: answers a 6-character pairing code (valid 15 minutes) to enter on it, or the #/pair/{code} link.', params: { outlet: S('Outlet id, name or code', { required: true }), name: S('Name, e.g. Bar register', { required: true }), kind: Object.assign({}, KIND, { required: true }), station: S('Kitchen station id (kitchen screens)') } },
+  { name: 'devices.code', method: 'POST', fn: 'lib_devices.code', perm: 'admin:edit', agent: 'deny', effect: 'write', desc: 'A new pairing code for a device (it pairs again; the old browser stops when the new one pairs).', params: { device: DEVICE } },
+  { name: 'devices.pair', method: 'POST', fn: 'lib_devices.pair', perm: 'public', agent: 'deny', effect: 'write', desc: 'On the device: trade the pairing code for the device token.', params: { code: S('Pairing code', { required: true, secret: true }) } },
+  { name: 'devices.pair-here', method: 'POST', fn: 'lib_devices.pairHere', perm: 'admin:edit', agent: 'deny', effect: 'write', desc: 'A signed-in member turns this browser into a device.', params: { outlet: S('Outlet id, name or code', { required: true }), name: S('Name', { required: true }), kind: Object.assign({}, KIND, { required: true }), station: S('Kitchen station id (kitchen screens)') } },
+  { name: 'devices.update', method: 'POST', fn: 'lib_devices.update', perm: 'admin:edit', agent: 'deny', effect: 'write', desc: 'Rename a device, change its kind or station, or its settings.', params: { device: DEVICE, name: S('Name'), kind: KIND, station: S('Kitchen station id'), prefs: S('JSON {theme: host|light|dark, text_size: normal|large|larger, layout, receipt_width: 58|80, auto_lock_min, printer, language}, e.g. {"theme":"dark","receipt_width":80,"auto_lock_min":5}') } },
+  { name: 'devices.remove', method: 'POST', fn: 'lib_devices.remove', perm: 'admin:edit', agent: 'deny', effect: 'write', destructive: true, desc: 'Remove a device: its token stops working at once and the person on it is switched out.', params: { device: DEVICE } },
+  { name: 'devices.me', method: 'GET', fn: 'lib_devices.me', perm: 'device', agent: 'deny', effect: 'read', desc: 'On a device: the device, its outlet and the person switched in.' },
+  { name: 'devices.tiles', method: 'GET', fn: 'lib_devices.tiles', perm: 'device', agent: 'deny', effect: 'read', desc: 'On a device: the staff of its outlet whose role may use this kind of device (the lock view tiles).' },
+  { name: 'devices.unlock', method: 'POST', fn: 'lib_devices.unlock', perm: 'device', agent: 'deny', effect: 'write', desc: 'On a device: switch a person in with their PIN. Five wrong PINs lock that person for five minutes.', params: { staff: S('Staff id', { required: true }), pin: S('Their PIN', { required: true, secret: true }) } },
+  { name: 'devices.lock', method: 'POST', fn: 'lib_devices.lock', perm: 'device', agent: 'deny', effect: 'write', desc: 'On a device: switch out (the device shows its lock view).' },
+  { name: 'devices.prefs', method: 'POST', fn: 'lib_devices.prefs', perm: 'device', agent: 'deny', effect: 'write', desc: 'On a device: change its own settings (theme, text size, layout, receipt width, auto-lock minutes).', params: { prefs: S('JSON of the device settings to change: {theme: host|light|dark, text_size: normal|large|larger, layout, receipt_width: 58|80, auto_lock_min, printer, language}, e.g. {"text_size":"large"}', { required: true }) } },
+  { name: 'devices.unpair', method: 'POST', fn: 'lib_devices.unpair', perm: 'device', agent: 'deny', effect: 'write', desc: 'On a device: forget the pairing (a manager pairs it again with a new code).' },
+
+  { name: 'approve.reasons', method: 'GET', fn: 'lib_approve.reasonsOp', perm: 'signed', device: true, effect: 'read', desc: 'Reason codes a manager picks when approving: of one rule, or all.', params: { rule: S('void_fired, discount_over, comp_over, refund, cash_move, reopen_check, no_sale, price_override or deposit_waive') } },
+  { name: 'approve.rules', method: 'GET', fn: 'lib_approve.rulesOp', perm: 'signed', effect: 'read', desc: 'The manager approval rules and the role limit each checks.' },
+  { name: 'approve.reasons-save', method: 'POST', fn: 'lib_approve.reasonsSaveOp', perm: 'admin:full', agent: 'deny', effect: 'write', desc: 'Save the reason codes of one rule, as the full list.', params: { rule: S('The rule, e.g. void_fired', { required: true }), reasons: S('JSON list [{code, label}], e.g. [{"code":"wrong_item","label":"Wrong item rung"}]', { required: true }) } },
+];
