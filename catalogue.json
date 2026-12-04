@@ -394,6 +394,16 @@
       "version": "0.1.0"
     },
     {
+      "id": "outreach-os",
+      "agentAppVersion": "0.1.0",
+      "toolkit": "blueprint-pocketbase-kit",
+      "name": "Outreach OS",
+      "description": "Pick a group of people and your AI agent researches them, writes and sends the emails, follows up and tracks every reply.",
+      "folder": "outreach-os",
+      "tags": ["outreach", "cold email", "sales", "lead generation", "email", "business"],
+      "version": "1.0.0"
+    },
+    {
       "id": "restaurant-os",
       "agentAppVersion": "0.1.0",
       "toolkit": "blueprint-pocketbase-kit",
