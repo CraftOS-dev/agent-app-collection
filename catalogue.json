@@ -13,7 +13,8 @@
         "path": "."
       },
       "tags": ["development", "IDE", "coding", "agents", "Git"],
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "preview": "https://raw.githubusercontent.com/CraftOS-dev/agent-app-collection/main/previews/dev-studio.png"
     },
     {
       "id": "research-board",
