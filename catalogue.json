@@ -5,10 +5,16 @@
       "id": "dev-studio",
       "agentAppVersion": "0.1.0",
       "name": "Development Studio",
-      "description": "Install standalone using the app README; CraftBot's current marketplace Add button is not supported. A local development workspace with editing, terminals, Git, saved checks and isolated coding tasks. Connect CraftBot or another compatible agent, then review changes before applying them.",
-      "folder": "dev-studio",
+      "description": "A local development workspace with editing, terminals, Git, saved checks and isolated coding tasks. Connect CraftBot or another compatible agent, then review changes before applying them. Requires CraftBot with external-repository marketplace support, or standalone setup from the app README.",
+      "source": {
+        "type": "github",
+        "url": "https://github.com/ahmad-ajmal/DevelopmentStudio",
+        "commit": "1cee4fd91a7eae2661b659fca65bc10c125d43df",
+        "path": "."
+      },
       "tags": ["development", "IDE", "coding", "agents", "Git"],
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "preview": "https://raw.githubusercontent.com/CraftOS-dev/agent-app-collection/main/previews/dev-studio.png"
     },
     {
       "id": "research-board",
@@ -229,7 +235,12 @@
       "toolkit": "blueprint-pocketbase-kit", 
       "name": "NetSentry", 
       "description": "Look after the server it runs on, in plain words: what runs, what to fix (each with its one button), app updates and backups, files, app settings, any app from a Compose file, disk space, programs, the firewall, SSH keys, scheduled jobs, a recorded terminal — and an agent that prepares fixes you confirm with one tap. Every change is previewed, confirmed by a person and can be undone.", 
-      "folder": "netsentry", 
+      "source": {
+        "type": "github",
+        "url": "https://github.com/ahmad-ajmal/NetSentry",
+        "commit": "24a868d30f48d91db8714a8fced7d3975c7d4a92",
+        "path": "."
+      },
       "tags": ["server", "security", "self-hosting", "monitoring", "devops", "multi-user"],
       "version": "1.0.0"
     },
