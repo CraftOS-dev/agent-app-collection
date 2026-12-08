@@ -1,0 +1,170 @@
+{
+  "events": [
+    {
+      "type": "qualify_people",
+      "capability": "qualify_people",
+      "description": "Your AI agent screens up to 10 people with quick public checks: would they use it, would they answer, any conflict, an address they published; only those who pass are researched",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "outreach_id": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (its id)"
+        },
+        "person_ids": {
+          "type": "string",
+          "required": true,
+          "description": "Comma-separated ids of the people to screen (1 to 10)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "prepare_people",
+      "capability": "prepare_people",
+      "description": "Your AI agent researches up to 5 people of an outreach in public sources and writes their emails from the Brief sample email",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "outreach_id": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (its id)"
+        },
+        "person_ids": {
+          "type": "string",
+          "required": true,
+          "description": "Comma-separated ids of the people to prepare (1 to 5)"
+        },
+        "steps": {
+          "type": "number",
+          "required": true,
+          "description": "Emails to write for each person: the first email and its follow-ups (1 to 4)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "find_people",
+      "capability": "find_people",
+      "description": "Your AI agent finds people who match an outreach's audience, or one target group's criteria, and adds only those who pass the screen",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "outreach_id": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (its id)"
+        },
+        "count": {
+          "type": "number",
+          "required": true,
+          "description": "How many people to find (1 to 25)"
+        },
+        "group_id": {
+          "type": "string",
+          "description": "A group of the outreach: find people who match its criteria and put them in it"
+        },
+        "widen": {
+          "type": "boolean",
+          "description": "true: the last finds came back empty; widen or adjust the criteria first"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "redraft_email",
+      "capability": "redraft_email",
+      "description": "Your AI agent rewrites a person's unsent emails as you asked",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "person_id": {
+          "type": "string",
+          "required": true,
+          "description": "The person (its id)"
+        },
+        "instruction": {
+          "type": "string",
+          "required": true,
+          "description": "What to change, in the person's words (at most 500 characters)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "handle_replies",
+      "capability": "handle_replies",
+      "description": "Your AI agent reads up to 5 replies of one outreach, labels them and drafts answers for you to review",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "reply_ids": {
+          "type": "string",
+          "required": true,
+          "description": "Comma-separated ids of the replies of one outreach (1 to 5)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "plan_outreach",
+      "capability": "plan_outreach",
+      "description": "Your AI agent writes the plan of an outreach and its Brief, the sample email first, and sets up its groups and exclusions",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "outreach_id": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (its id)"
+        },
+        "scope": {
+          "type": "string",
+          "description": "all (default) or sample_email: rewrite only the Brief sample email"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "review_results",
+      "capability": "review_results",
+      "description": "Your AI agent reviews the results of a running outreach (what works, what does not, by group and step) and improves its groups, exclusions and brief",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "Id of the app's agent request record"
+        },
+        "outreach_id": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (its id)"
+        }
+      },
+      "cooldownSeconds": 10
+    }
+  ],
+  "conventions": {
+    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
+  }
+}

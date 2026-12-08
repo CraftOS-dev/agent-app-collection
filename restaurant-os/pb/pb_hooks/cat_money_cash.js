@@ -1,0 +1,98 @@
+/**
+ * Catalog: register shifts and the cash drawer (float by denomination,
+ * cash in and out, drops, no sale, X report, blind close, Z). People only,
+ * except the reads.
+ */
+const S = (desc, extra) => Object.assign({ type: 'string', desc: desc }, extra || {});
+const N = (desc, extra) => Object.assign({ type: 'number', desc: desc }, extra || {});
+const SHIFT = S('Shift id (default: the open shift of this drawer)');
+const MANAGE = 'money:view|register:full';
+
+module.exports = [
+  {
+    name: 'shifts.current',
+    method: 'GET',
+    fn: 'lib_cash.currentOp',
+    perm: 'register:edit|money:view',
+    device: true,
+    effect: 'read',
+    desc: 'The open shift of this drawer (or none), the notes and coins of the currency, whether the close is blind, and the last closed shift.',
+    params: { outlet: S('Outlet id, name or code') },
+  },
+  {
+    name: 'shifts.open',
+    method: 'POST',
+    fn: 'lib_cash.openOp',
+    perm: 'register:edit',
+    device: true,
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Open this drawer with its float, counted by denomination.',
+    params: { outlet: S('Outlet id, name or code'), float: S('JSON {"<note or coin in minor units>": count}, e.g. {"5000":2,"1000":5,"50":10}'), float_minor: N('The float as one amount (currencies without a list)'), note: S('Note') },
+  },
+  {
+    name: 'shifts.move',
+    method: 'POST',
+    fn: 'lib_cash.moveOp',
+    perm: 'register:edit',
+    device: true,
+    agent: 'deny',
+    approve: 'cash_move',
+    effect: 'write',
+    desc: 'Cash in, cash out or a drop to the safe (a manager approves unless the role handles cash).',
+    params: { shift: SHIFT, kind: S('in, out or drop', { required: true, enum: ['in', 'out', 'drop'] }), amount: S('Amount, e.g. 50.00'), amount_minor: N('Amount in minor units'), note: S('Note') },
+  },
+  {
+    name: 'shifts.no-sale',
+    method: 'POST',
+    fn: 'lib_cash.noSaleOp',
+    perm: 'register:edit',
+    device: true,
+    agent: 'deny',
+    approve: 'no_sale',
+    effect: 'write',
+    desc: 'Open the drawer without a sale (a manager approves unless the role may). It is kept as an exception.',
+    params: { shift: SHIFT, note: S('Why') },
+  },
+  {
+    name: 'shifts.x',
+    method: 'GET',
+    fn: 'lib_cash.xOp',
+    perm: MANAGE + '|register:edit',
+    device: true,
+    effect: 'read',
+    desc: 'The X report of a shift so far: float, tenders taken, tips, refunds, cash moves and the cash expected. A role with drawer_x (the cashier) reads only its own open drawer, without the cash part while drawers close blind.',
+    params: { shift: SHIFT },
+  },
+  {
+    name: 'shifts.close',
+    method: 'POST',
+    fn: 'lib_cash.closeOp',
+    perm: 'register:edit',
+    device: true,
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Count the drawer and close the shift (blind by default): expected, difference and a Z number are kept; a difference becomes an exception.',
+    params: { shift: SHIFT, counted: S('JSON {"<note or coin in minor units>": count}, e.g. {"5000":2,"1000":5,"50":10}'), counted_minor: N('The count as one amount (currencies without a list)'), note: S('Note') },
+  },
+  {
+    name: 'shifts.list',
+    method: 'GET',
+    fn: 'lib_cash.listOp',
+    perm: MANAGE,
+    device: true,
+    effect: 'read',
+    desc: 'Shifts of an outlet, newest first: a day, open or closed; with Z numbers, expected, counted and differences.',
+    params: { outlet: S('Outlet id, name or code'), day: S('Trading day YYYY-MM-DD'), status: S('open, closed or all', { enum: ['open', 'closed', 'all'] }), limit: N('Rows (default 50)'), offset: N('Rows to skip') },
+  },
+  {
+    name: 'shifts.get',
+    method: 'GET',
+    fn: 'lib_cash.getOp',
+    perm: MANAGE,
+    device: true,
+    effect: 'read',
+    desc: 'One shift with its float, moves and report (the Z once closed).',
+    params: { shift: S('Shift id', { required: true }) },
+  },
+];

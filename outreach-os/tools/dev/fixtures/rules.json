@@ -1,0 +1,5 @@
+{
+  "address": "me@outreach.test",
+  "send_error_to": ["fail@example.com"],
+  "send_error_message": "Invalid To header"
+}

@@ -1,0 +1,110 @@
+/**
+ * Catalog: trading days (figures, close, briefing) and exceptions (voids,
+ * comps, discounts, refunds, no sales, cash differences, reopens).
+ */
+const S = (desc, extra) => Object.assign({ type: 'string', desc: desc }, extra || {});
+const N = (desc, extra) => Object.assign({ type: 'number', desc: desc }, extra || {});
+const B = (desc, extra) => Object.assign({ type: 'boolean', desc: desc }, extra || {});
+const OUTLET = S('Outlet id, name or code');
+const READ = 'money:view|reports:view|register:full';
+
+module.exports = [
+  {
+    name: 'days.current',
+    method: 'GET',
+    fn: 'lib_days.currentOp',
+    perm: 'money:view|register:view|reports:view',
+    device: true,
+    effect: 'read',
+    desc: 'The current trading day of an outlet: its figures so far and what blocks closing it (open checks, open registers).',
+    params: { outlet: OUTLET },
+  },
+  {
+    name: 'days.close',
+    method: 'POST',
+    fn: 'lib_days.closeOp',
+    perm: 'money:edit|register:full',
+    device: true,
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Close a trading day (default the oldest open one). Refused with day_blocked and the blockers while a register is open or a check of the day is open.',
+    params: { outlet: OUTLET, day: S('Trading day YYYY-MM-DD') },
+  },
+  {
+    name: 'days.get',
+    method: 'GET',
+    fn: 'lib_days.getOp',
+    perm: READ,
+    device: true,
+    effect: 'read',
+    desc: 'One trading day (its id, or outlet and day): figures (sales, net, tax, covers, average check, modes, tenders, voids, comps, discounts, refunds, Z and cash differences), the briefing and its exceptions.',
+    params: { day: S('Day id, or YYYY-MM-DD with outlet'), outlet: OUTLET },
+  },
+  {
+    name: 'days.list',
+    method: 'GET',
+    fn: 'lib_days.listOp',
+    perm: READ,
+    device: true,
+    effect: 'read',
+    desc: 'Trading days of an outlet, newest first, with their closing figures.',
+    params: { outlet: OUTLET, limit: N('Rows (default 30)'), offset: N('Rows to skip') },
+  },
+  {
+    name: 'days.briefing-save',
+    method: 'POST',
+    fn: 'lib_days.briefingSaveOp',
+    perm: 'reports:edit',
+    effect: 'write',
+    desc: 'Your AI agent: save the briefing of a trading day (three to five plain sentences; job briefing_requested).',
+    params: { day: S('Day id', { required: true }), text: S('The briefing', { required: true }) },
+  },
+  {
+    name: 'days.ask-briefing',
+    method: 'POST',
+    fn: 'lib_days.askBriefingOp',
+    perm: 'reports:view|money:view',
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Ask your AI agent to write the briefing of a trading day (default the last closed one).',
+    params: { outlet: OUTLET, day: S('Day id or YYYY-MM-DD'), note: S('What you want it to look at') },
+  },
+  {
+    name: 'exceptions.list',
+    method: 'GET',
+    fn: 'lib_agent_views.exceptionsList',
+    perm: 'money:view|reports:view',
+    device: true,
+    effect: 'read',
+    desc: 'Exceptions of an outlet, newest first: voids, comps, discounts, refunds, no sales, cash differences, reopens, missed clock-outs and overtime risks, with who, the approver, the reason and any note.',
+    params: { outlet: OUTLET, day: S('Trading day YYYY-MM-DD'), from: S('From day'), to: S('To day'), staff: S('Staff id'), kind: S('void, comp, discount, refund, no_sale, cash_diff, reopen, missed_clock_out or overtime_risk', { enum: ['void', 'comp', 'discount', 'refund', 'no_sale', 'cash_diff', 'reopen', 'missed_clock_out', 'overtime_risk'] }), over: B('Only those at or over the threshold'), limit: N('Rows (default 100)'), offset: N('Rows to skip') },
+  },
+  {
+    name: 'exceptions.get',
+    method: 'GET',
+    fn: 'lib_days.exceptionGetOp',
+    perm: 'money:view|reports:view',
+    effect: 'read',
+    desc: 'One exception with the check or sale it names.',
+    params: { exception: S('Exception id', { required: true }) },
+  },
+  {
+    name: 'exceptions.note',
+    method: 'POST',
+    fn: 'lib_days.exceptionNoteOp',
+    perm: 'money:edit|reports:edit',
+    effect: 'write',
+    desc: 'An explanation on an exception (your AI agent after exception_review, or a manager).',
+    params: { exception: S('Exception id', { required: true }), note: S('The explanation', { required: true }) },
+  },
+  {
+    name: 'exceptions.ask',
+    method: 'POST',
+    fn: 'lib_days.exceptionAskOp',
+    perm: 'money:view|reports:view',
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Ask your AI agent to look into one exception.',
+    params: { exception: S('Exception id', { required: true }), note: S('What you want to know') },
+  },
+];
