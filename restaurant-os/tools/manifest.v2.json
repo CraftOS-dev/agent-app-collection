@@ -1,0 +1,20 @@
+{
+  "id": "restaurant-os",
+  "name": "Restaurant OS",
+  "description": "Run a restaurant from one app, for one outlet or many, in any country. A register for counter, tables and tabs, a floor plan you draw, kitchen screens with expo and an order board, menus with modifiers and 86, bookings with a host stand, guest profiles with loyalty, feedback and reviews, stock with recipe costing and purchasing, schedules with a time clock and tips, food safety records, online, QR and delivery orders, and country rules for tax, labour and receipts. Staff switch in by PIN on shared tablets, managers approve voids on the spot, and your AI agent writes the daily briefing and drafts menus, recipes, orders, schedules and replies for you to approve.",
+  "icon": "lucide:UtensilsCrossed",
+  "agentAppVersion": 2,
+  "authMode": "none",
+  "port": "{{PORT}}",
+  "pbVersion": "0.39.7",
+  "pipeline": {
+    "install": "npm install --ignore-scripts --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "start": "pocketbase serve --http=127.0.0.1:{{PORT}} --dir pb/pb_data --hooksDir pb/pb_hooks --migrationsDir pb/pb_migrations --publicDir pb/pb_public",
+    "health": "/api/health"
+  },
+  "capabilities": {
+    "triggers": []
+  },
+  "adapterVersion": "1.9.0"
+}

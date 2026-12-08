@@ -1,0 +1,121 @@
+/**
+ * Catalog: the register screen's one read, the customer display, the
+ * register settings of an outlet and the discount presets.
+ */
+const S = (desc, extra) => Object.assign({ type: 'string', desc: desc }, extra || {});
+const N = (desc, extra) => Object.assign({ type: 'number', desc: desc }, extra || {});
+const B = (desc, extra) => Object.assign({ type: 'boolean', desc: desc }, extra || {});
+const OUTLET = S('Outlet id, name or code (default: the device\'s, else your current one)');
+const PRESET = S('Discount preset id', { required: true });
+
+module.exports = [
+  {
+    name: 'register.state',
+    method: 'GET',
+    fn: 'lib_checks_state.stateOp',
+    perm: 'register:view',
+    device: true,
+    effect: 'read',
+    desc: 'One read for the register: the outlet (currency, tenders, tips, service charge, rounding, tax mode), tax rates per consumption mode, the menu grid, courses, open checks, tables, discount presets, this drawer\'s shift, the trading day and the caller\'s limits. With check, that check too.',
+    params: { outlet: OUTLET, check: S('A check to include in full') },
+  },
+  {
+    name: 'register.focus',
+    method: 'POST',
+    fn: 'lib_checks_state.focusOp',
+    perm: 'register:edit',
+    device: true,
+    agent: 'deny',
+    effect: 'write',
+    desc: 'The register tells its customer display what it shows: idle, an order, the pay screen, or done (with change).',
+    params: { check: S('The check on screen'), phase: S('idle, order, pay or done', { enum: ['idle', 'order', 'pay', 'done'] }), data: S('JSON {"due_minor":..,"paid_minor":..,"change_minor":..,"tip_minor":..}') },
+  },
+  {
+    name: 'register.display',
+    method: 'GET',
+    fn: 'lib_checks_state.displayOp',
+    perm: 'register:view',
+    device: true,
+    agent: 'deny',
+    effect: 'read',
+    desc: 'What a customer display shows: the check on the register it follows (lines, totals, due, change), or the registers it could follow.',
+  },
+  {
+    name: 'register.follow',
+    method: 'POST',
+    fn: 'lib_checks_state.followOp',
+    perm: 'register:view',
+    device: true,
+    agent: 'deny',
+    effect: 'write',
+    desc: 'This customer display follows a register of its outlet.',
+    params: { register: S('The register device id', { required: true }) },
+  },
+  {
+    name: 'register.settings',
+    method: 'GET',
+    fn: 'lib_days.settingsGet',
+    perm: 'register:view|money:view',
+    device: true,
+    effect: 'read',
+    desc: 'The register settings of an outlet: exception_minor (exceptions at or over it can go to your AI agent), agent_auto_fire (your AI agent\'s orders go to the kitchen at once), pace (fire by prep time), blind_close, after_pay (ask, print, none).',
+    params: { outlet: OUTLET },
+  },
+  {
+    name: 'register.settings-save',
+    method: 'POST',
+    fn: 'lib_days.settingsSave',
+    perm: 'register:full|admin:edit',
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Change the register settings of an outlet.',
+    params: {
+      outlet: OUTLET,
+      exception_minor: N('Exceptions at or over this amount (minor units) are flagged for review'),
+      agent_auto_fire: B('Orders your AI agent takes go to the kitchen without a person'),
+      pace: B('Fire by prep time: dishes of a course finish together'),
+      blind_close: B('Count the drawer without seeing what is expected'),
+      after_pay: S('After paying: ask, print or none', { enum: ['ask', 'print', 'none'] }),
+    },
+  },
+  {
+    name: 'discounts.list',
+    method: 'GET',
+    fn: 'lib_checks_state.discountsList',
+    perm: 'register:view|money:view',
+    device: true,
+    effect: 'read',
+    desc: 'Discount presets used at an outlet (all true: every preset, archived too). kind pct (value is a percent), amount (value in minor units) or comp; scope line or check.',
+    params: { outlet: OUTLET, all: B('Every preset, archived too') },
+  },
+  {
+    name: 'discounts.add',
+    method: 'POST',
+    fn: 'lib_checks_state.discountsAdd',
+    perm: 'register:full',
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Add a discount preset.',
+    params: { name: S('Name, e.g. Regular 10%', { required: true }), kind: S('pct, amount or comp', { enum: ['pct', 'amount', 'comp'] }), value: N('Percent off (pct) or minor units off (amount)'), scope: S('line or check', { enum: ['line', 'check'] }), outlets: S('JSON list of outlet ids (empty: every outlet), e.g. ["<outlet id>"]') },
+  },
+  {
+    name: 'discounts.update',
+    method: 'POST',
+    fn: 'lib_checks_state.discountsUpdate',
+    perm: 'register:full',
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Change a discount preset.',
+    params: { preset: PRESET, name: S('Name'), kind: S('pct, amount or comp', { enum: ['pct', 'amount', 'comp'] }), value: N('Percent off (pct) or minor units off (amount)'), scope: S('line or check', { enum: ['line', 'check'] }), outlets: S('JSON list of outlet ids (empty: every outlet), e.g. ["<outlet id>"]'), sort: N('Order in the list') },
+  },
+  {
+    name: 'discounts.archive',
+    method: 'POST',
+    fn: 'lib_checks_state.discountsArchive',
+    perm: 'register:full',
+    agent: 'deny',
+    effect: 'write',
+    desc: 'Stop offering a discount preset (active true offers it again).',
+    params: { preset: PRESET, active: B('true to offer it again') },
+  },
+];

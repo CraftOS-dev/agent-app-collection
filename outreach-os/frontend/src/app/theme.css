@@ -1,0 +1,536 @@
+/*
+ * Outreach OS look (copied from Venture OS, renamed --vo-* to --oo-*).
+ * Cool light greys from the host's kit tokens (--agent-app-*), hairline
+ * panels, Inter at 13px, thin mono numerals (JetBrains Mono) for every
+ * figure, black primary buttons, a 2px ink bar on the active sidebar row.
+ * Colour carries meaning only: blue --oo-a for the pipeline (a ramp from
+ * Added to Replied, --oo-f0 to --oo-f6), green good (Interested), red bad,
+ * amber warn, grey for closed outcomes.
+ *
+ * The values below are the first paint. lib/themeColors.ts reads what the
+ * host's pack resolves to and rewrites every --oo-* colour on <html> with
+ * contrast checks, on every theme change.
+ *
+ * Motion (all of it): the track hero (components/track/OutreachTrack.tsx:
+ * people drifting at their stations, a dot travelling on a stage change, an
+ * envelope leaving Sent, your AI agent's orbiting sparkle; the first-run
+ * hero loops sample people round the whole track), a 6px settle per panel
+ * on page open (.oo-in), 150 to 200ms colour transitions, the Focus card
+ * slide (.oo-slide-*), a chart's one sweep on first draw, a line drawn once
+ * (.oo-draw, .oo-draw-x), rows arriving once (.oo-row-in), new feed rows sliding in
+ * (.oo-feed-in), rows folding away (.oo-fold) and one breathing dot for
+ * "working" (.oo-pulse). With prefers-reduced-motion none of it runs and
+ * the hero is a still frame.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Tailwind's own layer order, declared first: this file loads before Tailwind. */
+@layer theme, base, components, utilities;
+
+:root {
+  --oo-page: color-mix(in srgb, var(--agent-app-bg) 62%, #dfe5e8);
+  --oo-side: color-mix(in srgb, var(--agent-app-bg) 72%, #d9dfe2);
+  --oo-panel: color-mix(in srgb, var(--agent-app-surface) 90%, #eef2f4);
+  --oo-raised: var(--agent-app-surface);
+  --oo-sunk: color-mix(in srgb, var(--oo-page), var(--agent-app-text) 4%);
+  --oo-line: color-mix(in srgb, var(--agent-app-border), #8a959b 34%);
+  --oo-line-2: color-mix(in srgb, var(--agent-app-border), #8a959b 58%);
+  --oo-hair: color-mix(in srgb, var(--agent-app-border), #8a959b 14%);
+  --oo-ink: var(--agent-app-text);
+  --oo-ink-2: color-mix(in srgb, var(--agent-app-text), var(--agent-app-muted) 35%);
+  --oo-muted: color-mix(in srgb, var(--agent-app-muted), var(--agent-app-text) 12%);
+  --oo-faint: color-mix(in srgb, var(--agent-app-muted), var(--oo-page) 30%);
+  --oo-hover: color-mix(in srgb, var(--oo-page), var(--agent-app-text) 6%);
+  --oo-active: color-mix(in srgb, var(--oo-page), var(--agent-app-text) 11%);
+  --oo-active-hover: color-mix(in srgb, var(--oo-page), var(--agent-app-text) 16%);
+  --oo-agent: var(--oo-ink);
+  --oo-agent-ink: var(--oo-page);
+  --oo-on-ink: var(--oo-page);
+  --oo-radius: min(var(--agent-app-radius, 0.5rem), 8px);
+  --oo-radius-sm: calc(var(--oo-radius) * 0.75);
+  --oo-font: 'Inter Variable', var(--agent-app-font);
+  --oo-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --oo-gap: 12px;
+
+  --oo-a: #2563eb;
+  --oo-bad: #c81e1e;
+  --oo-warn: #9a5a06;
+  --oo-good: #15803d;
+  --oo-f0: #7ea2f0;
+  --oo-f1: #6a92ec;
+  --oo-f2: #5682e8;
+  --oo-f3: #4372e4;
+  --oo-f4: #2f62df;
+  --oo-f5: #2556c7;
+  --oo-f6: #1f4aa9;
+  --oo-fwin: #16a34a;
+  --oo-shadow: 0 1px 2px rgb(16 24 32 / 0.06);
+  --oo-shadow-lg: 0 18px 40px rgb(16 24 32 / 0.16), 0 3px 8px rgb(16 24 32 / 0.08);
+  --oo-overlay: rgb(16 22 26 / 0.3);
+}
+
+:root[data-theme='dark'] {
+  --oo-page: color-mix(in srgb, var(--agent-app-bg) 70%, #0e1316);
+  --oo-side: color-mix(in srgb, var(--agent-app-bg) 60%, #0b0f12);
+  --oo-panel: color-mix(in srgb, var(--agent-app-surface) 80%, #121a1f);
+  --oo-raised: color-mix(in srgb, var(--agent-app-surface) 82%, #1a242a);
+  --oo-sunk: color-mix(in srgb, var(--oo-page), #000 22%);
+  --oo-line: color-mix(in srgb, var(--agent-app-border), #5b6970 30%);
+  --oo-line-2: color-mix(in srgb, var(--agent-app-border), #7a8a92 45%);
+  --oo-hair: color-mix(in srgb, var(--agent-app-border), #5b6970 10%);
+  --oo-a: #6b9cff;
+  --oo-bad: #f87171;
+  --oo-warn: #f2a541;
+  --oo-good: #4ade80;
+  --oo-fwin: #4ade80;
+  --oo-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --oo-shadow-lg: 0 20px 44px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.35);
+  --oo-overlay: rgb(0 0 0 / 0.5);
+}
+
+:root {
+  --oo-a-soft: color-mix(in srgb, var(--oo-a), transparent 86%);
+  --oo-bad-soft: color-mix(in srgb, var(--oo-bad), transparent 88%);
+  --oo-warn-soft: color-mix(in srgb, var(--oo-warn), transparent 86%);
+  --oo-good-soft: color-mix(in srgb, var(--oo-good), transparent 86%);
+  --oo-agent-soft: color-mix(in srgb, var(--oo-ink), transparent 92%);
+}
+
+/* Everything you can click shows the hand (Tailwind's reset leaves buttons on the arrow). */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='switch']:not(:disabled),
+  [role='radio']:not(:disabled),
+  [role='checkbox']:not(:disabled),
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'],
+  [role='treeitem'],
+  a[href],
+  summary,
+  label[for],
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']),
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='range'],
+  input[type='file'] {
+    cursor: pointer;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--oo-muted);
+    opacity: 0.85;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--oo-page);
+  color: var(--oo-ink);
+  font-family: var(--oo-font);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* Component classes sit in the components layer, so a Tailwind utility on the same element wins. */
+@layer components {
+  .oo-mono {
+    font-family: var(--oo-mono);
+    font-feature-settings: 'zero' 0;
+    letter-spacing: 0;
+  }
+  .oo-num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Section labels (Settings, Review) and nothing else: one short mono uppercase label. */
+  .oo-label {
+    font-family: var(--oo-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--oo-muted);
+  }
+  /* Free text (names, notes, email bodies, agent summaries) never widens its column. */
+  .oo-wrap {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .oo-panel {
+    background: var(--oo-panel);
+    border: 1px solid var(--oo-line);
+    border-radius: var(--oo-radius);
+  }
+  /* A table's sticky first column (DataTable): the panel's own colour over the page, so rows scrolling
+     sideways pass under it; hover and selection as the row shows them. */
+  .oo-stick {
+    background-color: var(--oo-page);
+    background-image: linear-gradient(var(--oo-panel), var(--oo-panel));
+  }
+  .oo-stick-on {
+    background-color: var(--oo-page);
+    background-image: linear-gradient(var(--oo-active), var(--oo-active)), linear-gradient(var(--oo-panel), var(--oo-panel));
+  }
+  .oo-row-opens:hover > .oo-stick {
+    background-image: linear-gradient(var(--oo-hover), var(--oo-hover)), linear-gradient(var(--oo-panel), var(--oo-panel));
+  }
+  .oo-row-opens:hover > .oo-stick-on {
+    background-image: linear-gradient(var(--oo-active-hover), var(--oo-active-hover)), linear-gradient(var(--oo-panel), var(--oo-panel));
+  }
+  [data-scrolled='yes'] .oo-stick-edge {
+    box-shadow: 1px 0 0 var(--oo-line);
+  }
+  .hit {
+    position: relative;
+  }
+  /* Inline-editable text: the hand until it is focused, then the text cursor. */
+  .oo-editable:not(:focus) {
+    cursor: pointer;
+  }
+}
+
+.oo-focus:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--oo-a), transparent 30%);
+  outline-offset: 1px;
+}
+
+.oo-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--oo-muted), transparent 60%) transparent;
+}
+.oo-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.oo-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--oo-muted), transparent 65%);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Tab and segment strips scroll sideways only when they must, with no scrollbar showing. */
+.oo-strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.oo-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.oo-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--oo-line-2);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+.oo-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.oo-sections > * {
+  min-width: 0;
+}
+.oo-sections > * + * {
+  border-top: 1px solid var(--oo-line);
+}
+.oo-sections[data-pad='card'] > * {
+  padding: 16px 20px;
+}
+@media (min-width: 768px) {
+  .oo-sections[data-pad='card'] > * {
+    padding: 16px 24px;
+  }
+}
+
+/* Container queries: the page knows its own width (the chat panel is narrow on a wide screen). */
+#oo-main {
+  container-type: inline-size;
+  container-name: main;
+}
+
+/* ------------------------------------------------------------- motion */
+
+@keyframes oo-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.oo-in {
+  animation: oo-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes oo-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.oo-fade {
+  animation: oo-fade 160ms ease backwards;
+}
+@keyframes oo-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* A changed figure in the flow: the old number fades out as the new one fades in (200ms). */
+.oo-xin {
+  animation: oo-fade 200ms ease backwards;
+}
+.oo-xout {
+  animation: oo-fade-out 200ms ease forwards;
+}
+@keyframes oo-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes oo-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.oo-slide-next {
+  animation: oo-slide-next 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.oo-slide-prev {
+  animation: oo-slide-prev 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+/* A new feed row slides in at the top (once per row). */
+@keyframes oo-feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.oo-feed-in {
+  animation: oo-feed-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.oo-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms ease, opacity 200ms ease;
+}
+.oo-fold > * {
+  min-height: 0;
+  /* clip, not hidden: hidden would make each row its own scroller and a table's sticky first column
+     would scroll away with the row. */
+  overflow: clip;
+}
+.oo-fold[data-gone='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+/* A line drawn once (paths with pathLength="1"). */
+@keyframes oo-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.oo-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: oo-draw 1100ms cubic-bezier(0.4, 0, 0.2, 1) 150ms forwards;
+}
+/* A straight hairline drawn once, left to right (HTML lines). */
+@keyframes oo-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.oo-draw-x {
+  transform-origin: left center;
+  animation: oo-draw-x 1100ms cubic-bezier(0.4, 0, 0.2, 1) 150ms backwards;
+}
+/* Rows that arrive once, together (no cascade). */
+@keyframes oo-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.oo-row-in {
+  animation: oo-row-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+/* Your AI agent at work: a sparkle going round its ring (Replies' empty picture). */
+@keyframes oo-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.oo-orbit {
+  animation: oo-orbit 6s linear infinite;
+}
+@keyframes oo-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.oo-pulse {
+  animation: oo-pulse 1.6s ease-in-out infinite;
+}
+.oo-skel {
+  background: var(--oo-sunk);
+  border-radius: 4px;
+}
+.oo-scrim {
+  background: var(--oo-overlay);
+  animation: oo-fade 160ms ease backwards;
+}
+
+/* ------------------------------------------------------------- phones */
+
+@media (pointer: coarse) {
+  .oo-tap {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .oo-tap-sq {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  [role='switch'].oo-tap-sq:hover {
+    box-shadow: none;
+  }
+  .hit::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 40px);
+    height: max(100%, 40px);
+    transform: translate(-50%, -50%);
+  }
+}
+/* Nothing lives only behind a hover on a touch screen. */
+@media (hover: none) {
+  .group:hover .group-hover\:opacity-100,
+  .hover-only {
+    opacity: 1 !important;
+  }
+  .hover-only {
+    visibility: visible !important;
+  }
+}
+/* iOS zooms into fields under 16px. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oo-in,
+  .oo-fade,
+  .oo-xin,
+  .oo-slide-next,
+  .oo-slide-prev,
+  .oo-feed-in,
+  .oo-scrim,
+  .oo-row-in,
+  .oo-draw-x,
+  .oo-orbit,
+  .oo-pulse {
+    animation: none;
+  }
+  .oo-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .oo-xout {
+    animation: none;
+    opacity: 0;
+  }
+  .oo-fold {
+    transition: none;
+  }
+}
+
+/* The Exclusions threshold slider: the native range, transparent, over a drawn track; a round thumb. */
+.oo-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+  height: 24px;
+}
+.oo-range::-webkit-slider-runnable-track {
+  height: 24px;
+  background: transparent;
+}
+.oo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  border-radius: 9999px;
+  background: var(--oo-raised);
+  border: 2px solid var(--oo-ink);
+  transition: box-shadow 150ms;
+}
+.oo-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--oo-raised);
+  border: 2px solid var(--oo-ink);
+}
+.oo-range:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--oo-active);
+}
+.oo-range:focus-visible {
+  outline: none;
+}
+.oo-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--oo-page), 0 0 0 5px var(--oo-ink);
+}

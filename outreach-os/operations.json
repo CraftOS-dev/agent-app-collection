@@ -1,0 +1,1700 @@
+{
+  "operations": [
+    {
+      "name": "activity.list",
+      "description": "The feed, newest first: what you, your AI agent and the app did, with the stage moves.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "activity",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name)"
+        },
+        "person": {
+          "type": "string",
+          "description": "The person (id or email)"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "next_cursor of the previous page"
+        },
+        "limit": {
+          "type": "number",
+          "description": "Rows per page"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "agent.cannot",
+      "description": "Your AI agent: say you could not do an item a trigger asked, and why.",
+      "destructive": false,
+      "module": "agent",
+      "params": {
+        "trigger": {
+          "type": "enum",
+          "values": [
+            "qualify_people",
+            "prepare_people",
+            "find_people",
+            "redraft_email",
+            "handle_replies",
+            "plan_outreach",
+            "review_results"
+          ],
+          "required": true,
+          "description": "The trigger"
+        },
+        "record": {
+          "type": "string",
+          "required": true,
+          "description": "The item: see the description"
+        },
+        "reason": {
+          "type": "string",
+          "required": true,
+          "description": "What you saw and what the person can do"
+        },
+        "request": {
+          "type": "string",
+          "description": "The request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "app.batch",
+      "description": "Several reads in one request (a page first load): --calls '[{\"op\":\"app.home\",\"params\":{}}]' (at most 12).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "app",
+      "params": {
+        "calls": {
+          "type": "string",
+          "required": true,
+          "description": "JSON list of {op, params}, reads only"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "app.guide",
+      "description": "Read this first: the rules for your AI agent, the op index and the triggers.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "app",
+      "params": {
+        "topic": {
+          "type": "string",
+          "description": "A group (e.g. people) or a trigger (e.g. prepare_people)"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "app.home",
+      "description": "The Home payload: totals, the pipeline flow (columns, bands, outcomes, moves in the last 24 hours), the status of every step, every…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "app",
+      "params": {
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "app.status",
+      "description": "The state of the app: Gmail, the time zone and local time, sending settings and why sending holds (hold), counts (review, scheduled…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "app",
+      "params": {
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "attachments.add",
+      "description": "Attach files to the emails of an outreach: PDF, PNG, JPG, DOCX, XLSX, PPTX, CSV or TXT, 10 MB each, 15 MB per email.",
+      "destructive": false,
+      "module": "attachments",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "paths": {
+          "type": "string",
+          "description": "Your AI agent: the absolute path of a file (plain text), or a JSON list of paths (at most 5)"
+        },
+        "attach_to": {
+          "type": "enum",
+          "values": [
+            "first",
+            "all",
+            "answers"
+          ],
+          "description": "Which emails carry it: first (default), all or answers"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name the person sees (one file; keeps its kind)"
+        }
+      }
+    },
+    {
+      "name": "attachments.list",
+      "description": "An outreach's attachments (name, size, kind, which emails carry it: first, all or answers), what each kind of email carries and the limits…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "attachments",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "attachments.remove",
+      "description": "Remove an attachment: emails not yet sent go without it.",
+      "destructive": true,
+      "module": "attachments",
+      "params": {
+        "attachment": {
+          "type": "string",
+          "required": true,
+          "description": "The attachment (its id)"
+        },
+        "confirm": {
+          "type": "boolean",
+          "description": "true once the person asked for this deletion (without it nothing is deleted)."
+        }
+      }
+    },
+    {
+      "name": "attachments.update",
+      "description": "Change which emails carry an attachment (first, all or answers) or its name.",
+      "destructive": false,
+      "module": "attachments",
+      "params": {
+        "attachment": {
+          "type": "string",
+          "required": true,
+          "description": "The attachment (its id)"
+        },
+        "attach_to": {
+          "type": "enum",
+          "values": [
+            "first",
+            "all",
+            "answers"
+          ],
+          "description": "first, all or answers"
+        },
+        "name": {
+          "type": "string",
+          "description": "A new name (keeps its kind)"
+        }
+      }
+    },
+    {
+      "name": "brief.get",
+      "description": "An outreach's brief: goal, website, offer, proof points, call to action, tone, language, length (with its word limits), must mention…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "brief",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "brief.update",
+      "description": "Change brief fields; drafts written after the change follow them.",
+      "destructive": false,
+      "module": "brief",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "goal": {
+          "type": "string",
+          "description": "What the outreach is about"
+        },
+        "website": {
+          "type": "string",
+          "description": "A website for your AI agent to read (empty clears it)"
+        },
+        "offer": {
+          "type": "string",
+          "description": "The offer in a line or two"
+        },
+        "proof_points": {
+          "type": "string",
+          "description": "JSON list of short proof points"
+        },
+        "call_to_action": {
+          "type": "string",
+          "description": "The one ask"
+        },
+        "tone": {
+          "type": "string",
+          "description": "warm, direct, formal or casual (empty: none set)"
+        },
+        "language": {
+          "type": "string",
+          "description": "auto (the person's language) or a fixed language, e.g. English"
+        },
+        "length": {
+          "type": "enum",
+          "values": [
+            "short",
+            "medium"
+          ],
+          "description": "short (first email under 120 words) or medium (under 180)"
+        },
+        "must_mention": {
+          "type": "string",
+          "description": "JSON list of things every first email mentions"
+        },
+        "never_say": {
+          "type": "string",
+          "description": "JSON list of words or claims never to use"
+        },
+        "sample_subject": {
+          "type": "string",
+          "description": "The subject of the sample email"
+        },
+        "sample_email": {
+          "type": "string",
+          "description": "The sample email every first email follows, with placeholders {first_name} {company} {hook}"
+        },
+        "sender_name": {
+          "type": "string",
+          "description": "This outreach's sender name (empty: the global one)"
+        },
+        "signature": {
+          "type": "string",
+          "description": "This outreach's signature (empty: the global one)"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "changes.list",
+      "description": "An outreach's change log, newest first: each change your AI agent made (or a suggestion applied) to its groups, exclusions, brief or…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "changes",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "area": {
+          "type": "enum",
+          "values": [
+            "groups",
+            "exclusions",
+            "brief",
+            "settings"
+          ],
+          "description": "Only this area"
+        },
+        "limit": {
+          "type": "number",
+          "description": "At most (default 50)"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Where the last page ended"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "changes.undo",
+      "description": "Undo a change: what it replaced comes back (a group it added goes, unless people are in it: pause the group instead).",
+      "destructive": false,
+      "module": "changes",
+      "params": {
+        "change": {
+          "type": "string",
+          "required": true,
+          "description": "The change (its id)"
+        }
+      }
+    },
+    {
+      "name": "dnc.add",
+      "description": "Add an email or a domain to the do-not-contact list (nobody there is ever emailed).",
+      "destructive": false,
+      "module": "dnc",
+      "params": {
+        "value": {
+          "type": "string",
+          "required": true,
+          "description": "An email address or a domain"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why"
+        }
+      }
+    },
+    {
+      "name": "dnc.list",
+      "description": "The do-not-contact list (emails and domains), newest first.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "dnc",
+      "params": {
+        "q": {
+          "type": "string",
+          "description": "Search"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "emails.draft-save",
+      "description": "Save a person's emails: --person with --emails '[{\"step\":0,\"subject\":\"...\",\"body\":\"...\"},{\"step\":1,\"body\":\"...\"}]' (the first time every…",
+      "destructive": false,
+      "module": "emails",
+      "params": {
+        "person": {
+          "type": "string",
+          "description": "The person (id or email), for their steps"
+        },
+        "emails": {
+          "type": "string",
+          "description": "JSON list of {step, subject (step 0), body} or {step, remove: true}"
+        },
+        "reply": {
+          "type": "string",
+          "description": "The reply id, for an answer"
+        },
+        "body": {
+          "type": "string",
+          "description": "The answer, plain text"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "emails.get",
+      "description": "One email with its person and the subject it goes with.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "emails",
+      "params": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "description": "The email id"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "emails.list",
+      "description": "Emails by status and kind, with their person.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "emails",
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "draft",
+            "waiting",
+            "scheduled",
+            "sending",
+            "sent",
+            "failed",
+            "cancelled",
+            "review",
+            "writing"
+          ],
+          "description": "A status; review for the Review cards; with --by person: review, scheduled, sent, failed or writing"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "step",
+            "answer"
+          ],
+          "description": "step or answer"
+        },
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name)"
+        },
+        "by": {
+          "type": "enum",
+          "values": [
+            "email",
+            "person"
+          ],
+          "description": "email (default) or person (grouped by person; needs --outreach)"
+        },
+        "group": {
+          "type": "string",
+          "description": "With --by person: a group (its id), or ungrouped"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "next_cursor of the previous page"
+        },
+        "limit": {
+          "type": "number",
+          "description": "Rows per page"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "groups.create",
+      "description": "A new group in an outreach: a name, criteria, the message angle (what this group cares about) and a target count.",
+      "destructive": false,
+      "module": "groups",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (id or name)"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "A short name"
+        },
+        "criteria": {
+          "type": "string",
+          "description": "JSON object, every key optional: roles, seniority (owner, c_level, vp, director, manager, staff), departments, industries, company_size {min,max}, locations, languages, include_keywords, exclude_keywords, exclude_companies, signals (hiring, funding, new_office, product_launch, leadership_change, tech_change, none), lawful_basis [{market,note}]"
+        },
+        "angle": {
+          "type": "string",
+          "description": "What this group cares about and what to emphasise"
+        },
+        "target": {
+          "type": "number",
+          "description": "How many people to reach in this group"
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "blue",
+            "green",
+            "amber",
+            "violet",
+            "rose",
+            "teal",
+            "orange",
+            "slate"
+          ],
+          "description": "Its color"
+        }
+      }
+    },
+    {
+      "name": "groups.duplicate",
+      "description": "Copy a group (criteria, angle, target, color) without its people.",
+      "destructive": false,
+      "module": "groups",
+      "params": {
+        "group": {
+          "type": "string",
+          "required": true,
+          "description": "The group (its id)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the copy (default: the name with \"(copy)\")"
+        }
+      }
+    },
+    {
+      "name": "groups.get",
+      "description": "One group: its criteria (also in plain words), angle, target, figures, people per stage and its find_people ask.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "groups",
+      "params": {
+        "group": {
+          "type": "string",
+          "required": true,
+          "description": "The group (its id)"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "groups.list",
+      "description": "An outreach's target groups (suggested ones last), each with its criteria, angle, target, status and figures (people, contacted, replied…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "groups",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (id or name)"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "paused",
+            "suggested"
+          ],
+          "description": "Only this status"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "groups.pause",
+      "description": "Pause a group: its queued people wait for research and its emails hold (answers to replies still go) until it is resumed.",
+      "destructive": false,
+      "module": "groups",
+      "params": {
+        "group": {
+          "type": "string",
+          "required": true,
+          "description": "The group (its id)"
+        }
+      }
+    },
+    {
+      "name": "groups.resume",
+      "description": "Resume a paused group.",
+      "destructive": false,
+      "module": "groups",
+      "params": {
+        "group": {
+          "type": "string",
+          "required": true,
+          "description": "The group (its id)"
+        }
+      }
+    },
+    {
+      "name": "groups.update",
+      "description": "Change a group's name, criteria (replaced whole), angle, target, color or order.",
+      "destructive": false,
+      "module": "groups",
+      "params": {
+        "group": {
+          "type": "string",
+          "required": true,
+          "description": "The group (its id)"
+        },
+        "name": {
+          "type": "string",
+          "description": "A short name"
+        },
+        "criteria": {
+          "type": "string",
+          "description": "JSON object, every key optional: roles, seniority (owner, c_level, vp, director, manager, staff), departments, industries, company_size {min,max}, locations, languages, include_keywords, exclude_keywords, exclude_companies, signals (hiring, funding, new_office, product_launch, leadership_change, tech_change, none), lawful_basis [{market,note}]"
+        },
+        "angle": {
+          "type": "string",
+          "description": "What this group cares about and what to emphasise"
+        },
+        "target": {
+          "type": "number",
+          "description": "How many people to reach in this group"
+        },
+        "color": {
+          "type": "enum",
+          "values": [
+            "blue",
+            "green",
+            "amber",
+            "violet",
+            "rose",
+            "teal",
+            "orange",
+            "slate"
+          ],
+          "description": "Its color"
+        },
+        "order": {
+          "type": "number",
+          "description": "Its place in the list"
+        }
+      }
+    },
+    {
+      "name": "mail.status",
+      "description": "Gmail: connected or not, the address, when the mailbox was last checked, the last error; checked with Gmail now.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "mail",
+      "params": {
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "mail.sweep",
+      "description": "Check the mailbox now: new replies, bounces and auto-replies in every watched thread and from every contacted address; people whose last…",
+      "destructive": false,
+      "module": "mail",
+      "params": {}
+    },
+    {
+      "name": "outreach.create",
+      "description": "A new outreach (draft) from what it is about; the name is the goal's first line unless given.",
+      "destructive": false,
+      "module": "outreach",
+      "params": {
+        "goal": {
+          "type": "string",
+          "required": true,
+          "description": "What the outreach is about: who you are, the offer or the ask, any link"
+        },
+        "name": {
+          "type": "string",
+          "description": "Its name (default: the first line of the goal)"
+        },
+        "website": {
+          "type": "string",
+          "description": "A website for your AI agent to read"
+        },
+        "audience": {
+          "type": "string",
+          "description": "Who to reach (for people.find)"
+        },
+        "lead_target": {
+          "type": "number",
+          "description": "How many leads to find and keep (5 to 1000, default 50)"
+        }
+      }
+    },
+    {
+      "name": "outreach.get",
+      "description": "One outreach: its goal, website, audience, status, autopilot, your AI agent's asks and its latest 3 changes first, then the Home blocks…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "outreach",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "brief": {
+          "type": "boolean",
+          "description": "true: the outreach only, without the Home blocks"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "outreach.list",
+      "description": "Every outreach, running first (archived ones only with --status archived): people per flow column, closed, emails sent, replied…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "outreach",
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "draft",
+            "running",
+            "paused",
+            "done",
+            "archived"
+          ],
+          "description": "Only this status"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "outreach.pause",
+      "description": "Pause a running outreach: nothing of it is sent until a person resumes it.",
+      "destructive": false,
+      "module": "outreach",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        }
+      }
+    },
+    {
+      "name": "outreach.settings-get",
+      "description": "What this outreach sends with: each setting with its value, the global value and whether it is changed for this outreach…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "outreach",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "outreach.summary",
+      "description": "For a chat status question, in short: one outreach (or every one, running first) with its state in words, kept leads of the target…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "outreach",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name); default every outreach"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "outreach.update",
+      "description": "Change an outreach's name, goal, website, audience or lead target.",
+      "destructive": false,
+      "module": "outreach",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "name": {
+          "type": "string",
+          "description": "New name"
+        },
+        "goal": {
+          "type": "string",
+          "description": "New goal"
+        },
+        "website": {
+          "type": "string",
+          "description": "New website (empty clears it)"
+        },
+        "audience": {
+          "type": "string",
+          "description": "Who to reach"
+        },
+        "lead_target": {
+          "type": "number",
+          "description": "How many leads to find and keep (5 to 1000)"
+        }
+      }
+    },
+    {
+      "name": "people.add",
+      "description": "Add people to an outreach (a JSON list or pasted text).",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (id or name)"
+        },
+        "people": {
+          "type": "string",
+          "description": "JSON list of {name, email, company, role, website, linkedin, notes, source_url}; your AI agent adds \"qualify\": {\"score\", \"checks\"} to each person it found"
+        },
+        "text": {
+          "type": "string",
+          "description": "Pasted lines: email, Name <email>, \"Name, email, company, role\", or spreadsheet rows (a header row maps columns)"
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "added",
+            "found",
+            "referral"
+          ],
+          "description": "How they came: added (the user gave them; default for people), found (your AI agent searched; its default), referral"
+        },
+        "group": {
+          "type": "string",
+          "description": "Put them in this group of the outreach (its id or exact name)"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "people.find-done",
+      "description": "Your AI agent: the find_people ask is done, with how many people you added (--group when the ask named a group_id).",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name); not needed with --group"
+        },
+        "group": {
+          "type": "string",
+          "description": "The group_id of the ask"
+        },
+        "found": {
+          "type": "number",
+          "description": "How many people you added"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "people.get",
+      "description": "One person in full: details, stage and milestones, the screen (qualify: verdict, score, band, the four checks), the research (summary…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "people",
+      "params": {
+        "person": {
+          "type": "string",
+          "required": true,
+          "description": "The person: id or exact email"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "people.import",
+      "description": "Import people from a CSV file whose first row names the columns (name, first name, last name, email, company, title or role, website…",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach (id or name)"
+        },
+        "paths": {
+          "type": "string",
+          "description": "Your AI agent: JSON list of absolute paths of CSV files"
+        },
+        "csv": {
+          "type": "string",
+          "description": "The CSV as text"
+        },
+        "group": {
+          "type": "string",
+          "description": "Put them in this group of the outreach (its id)"
+        }
+      }
+    },
+    {
+      "name": "people.list",
+      "description": "People of one outreach (or every outreach), newest move first, by flow column (added, qualify, research, draft, review, scheduled, sent…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "people",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name); default every outreach"
+        },
+        "stage": {
+          "type": "enum",
+          "values": [
+            "queued",
+            "qualifying",
+            "qualified",
+            "researching",
+            "drafting",
+            "review",
+            "scheduled",
+            "contacted",
+            "following_up",
+            "replied",
+            "interested",
+            "meeting",
+            "not_interested",
+            "later",
+            "no_reply",
+            "bounced",
+            "opted_out",
+            "skipped",
+            "stopped",
+            "not_a_fit"
+          ],
+          "description": "One stage"
+        },
+        "column": {
+          "type": "enum",
+          "values": [
+            "added",
+            "qualify",
+            "research",
+            "draft",
+            "review",
+            "scheduled",
+            "sent",
+            "followup",
+            "replied",
+            "interested",
+            "closed",
+            "no_reply",
+            "not_interested",
+            "later",
+            "bounced",
+            "opted_out",
+            "skipped",
+            "stopped",
+            "not_a_fit"
+          ],
+          "description": "A flow column, closed, or an outcome"
+        },
+        "group": {
+          "type": "string",
+          "description": "A group of the outreach (its id), or ungrouped"
+        },
+        "fit": {
+          "type": "enum",
+          "values": [
+            "checked",
+            "unchecked",
+            "kept",
+            "dropped"
+          ],
+          "description": "The screen: checked, unchecked (Not checked), kept or dropped"
+        },
+        "sort": {
+          "type": "enum",
+          "values": [
+            "recent",
+            "name",
+            "company",
+            "score",
+            "added"
+          ],
+          "description": "Order (default recent: newest move first; score: the highest screen score first)"
+        },
+        "q": {
+          "type": "string",
+          "description": "Search name, email, company, role"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "next_cursor of the previous page"
+        },
+        "limit": {
+          "type": "number",
+          "description": "Rows per page (default 50, at most 200)"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "people.mark",
+      "description": "Mark an outcome: interested, meeting, not_interested, later or no_reply.",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "person": {
+          "type": "string",
+          "required": true,
+          "description": "The person: id or exact email"
+        },
+        "outcome": {
+          "type": "enum",
+          "values": [
+            "interested",
+            "meeting",
+            "not_interested",
+            "later",
+            "no_reply"
+          ],
+          "required": true,
+          "description": "The outcome"
+        }
+      }
+    },
+    {
+      "name": "people.preview",
+      "description": "What people.add would add and skip (with each reason), without adding anyone.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "people",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name)"
+        },
+        "people": {
+          "type": "string",
+          "description": "JSON list of {name, email, company, role, website, linkedin, notes, source_url}; your AI agent adds \"qualify\": {\"score\", \"checks\"} to each person it found"
+        },
+        "text": {
+          "type": "string",
+          "description": "Pasted lines: email, Name <email>, \"Name, email, company, role\", or spreadsheet rows (a header row maps columns)"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "people.qualify",
+      "description": "Your AI agent: the screen of a person.",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "person": {
+          "type": "string",
+          "required": true,
+          "description": "The person: id or exact email"
+        },
+        "verdict": {
+          "type": "enum",
+          "values": [
+            "keep",
+            "drop"
+          ],
+          "required": true,
+          "description": "keep or drop"
+        },
+        "score": {
+          "type": "number",
+          "description": "0 to 100: how likely they reply AND the reply moves the goal (required with --checks)"
+        },
+        "checks": {
+          "type": "string",
+          "description": "JSON object: {\"uses_it\":{\"pass\":true,\"reason\":\"...\",\"url\":\"...\"},\"reachable\":{...},\"no_conflict\":{...},\"email_ok\":{...}} (required for a keep)"
+        },
+        "failed": {
+          "type": "enum",
+          "values": [
+            "uses_it",
+            "reachable",
+            "no_conflict",
+            "email_ok"
+          ],
+          "description": "A drop in short: the check that failed"
+        },
+        "reason": {
+          "type": "string",
+          "description": "With --failed: one line on what you saw"
+        },
+        "url": {
+          "type": "string",
+          "description": "With --failed: the page it rests on"
+        },
+        "email": {
+          "type": "string",
+          "description": "An address they published, when they had none"
+        },
+        "competitor": {
+          "type": "string",
+          "description": "A competitor you identified (company, product or domain): added to the outreach list"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "people.research-save",
+      "description": "Your AI agent: save the research of a person who passed the screen (summary, 3 to 6 facts each with its source url, the hook), the address…",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "person": {
+          "type": "string",
+          "required": true,
+          "description": "The person: id or exact email"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Two or three lines about the person and the company"
+        },
+        "facts": {
+          "type": "string",
+          "description": "JSON list of 3 to 6 {\"text\",\"url\",\"read_at\"?}: each fact with the page it came from"
+        },
+        "hook": {
+          "type": "string",
+          "description": "Why this email is worth reading for them"
+        },
+        "email": {
+          "type": "string",
+          "description": "Their work email, when they have none and you found it published"
+        },
+        "name": {
+          "type": "string",
+          "description": "Their name, when they had none or you found the full name"
+        },
+        "company": {
+          "type": "string",
+          "description": "Their company, when you found it"
+        },
+        "role": {
+          "type": "string",
+          "description": "Their role or title, when you found it"
+        },
+        "skip_reason": {
+          "type": "string",
+          "description": "Do not contact them, and why (instead of the research)"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "people.set-group",
+      "description": "Move people of one outreach to a group, or out of every group (--group ungrouped).",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "people": {
+          "type": "string",
+          "required": true,
+          "description": "The people: a JSON list of ids or comma-separated ids"
+        },
+        "group": {
+          "type": "string",
+          "required": true,
+          "description": "The group (its id), or ungrouped"
+        }
+      }
+    },
+    {
+      "name": "people.stop",
+      "description": "Stop a person: no more emails (unsent ones are cancelled).",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "person": {
+          "type": "string",
+          "required": true,
+          "description": "The person: id or exact email"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why, in a few words"
+        }
+      }
+    },
+    {
+      "name": "people.update",
+      "description": "Change a person's details.",
+      "destructive": false,
+      "module": "people",
+      "params": {
+        "person": {
+          "type": "string",
+          "required": true,
+          "description": "The person: id or exact email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email (only before anything was sent)"
+        },
+        "company": {
+          "type": "string",
+          "description": "Company"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role or title"
+        },
+        "website": {
+          "type": "string",
+          "description": "Website"
+        },
+        "linkedin": {
+          "type": "string",
+          "description": "LinkedIn profile link"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes"
+        }
+      }
+    },
+    {
+      "name": "pipeline.export",
+      "description": "The pipeline as a CRM file: xlsx (sheets Leads, Emails, Replies, Outreaches) or csv (Leads), with CRM column names (First name, Last name…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "pipeline",
+      "params": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "xlsx",
+            "csv"
+          ],
+          "description": "xlsx (default) or csv"
+        },
+        "outreach": {
+          "type": "string",
+          "description": "One outreach (id or name); default every outreach not archived"
+        },
+        "stage": {
+          "type": "enum",
+          "values": [
+            "added",
+            "qualify",
+            "research",
+            "draft",
+            "review",
+            "scheduled",
+            "sent",
+            "followup",
+            "replied",
+            "interested",
+            "closed",
+            "no_reply",
+            "not_interested",
+            "later",
+            "bounced",
+            "opted_out",
+            "skipped",
+            "stopped",
+            "not_a_fit"
+          ],
+          "description": "Only one pipeline column, closed, or an outcome"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "plans.get",
+      "description": "An outreach's latest plan of a kind (--kind plan by default), or one version (--plan): its sections, its suggestions and the groups it…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "plans",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "plan": {
+          "type": "string",
+          "description": "One version (its id); default the latest"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "plan",
+            "results"
+          ],
+          "description": "plan (default) or results"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "plans.list",
+      "description": "An outreach's plans and results analyses (versions, newest first), the state of both asks (plan_outreach, review_results), whether the…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "plans",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "plan",
+            "results"
+          ],
+          "description": "Only plans or only results analyses"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "plans.save",
+      "description": "Your AI agent: save a plan (sections goal, audience, method, messaging, risks, success; the brief, sample email first) or a results…",
+      "destructive": false,
+      "module": "plans",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "plan",
+            "results"
+          ],
+          "description": "plan (default) or results"
+        },
+        "sections": {
+          "type": "string",
+          "required": true,
+          "description": "JSON list of {\"key\",\"title\",\"body\",\"items\":[...]}"
+        },
+        "brief": {
+          "type": "string",
+          "description": "JSON object of brief fields, the sample email first: {\"sample_subject\",\"sample_email\",\"offer\",\"call_to_action\",\"tone\",\"proof_points\":[...],\"must_mention\":[...],\"never_say\":[...]}"
+        },
+        "groups": {
+          "type": "string",
+          "description": "Plan only: JSON list of groups {\"name\",\"criteria\",\"angle\",\"target\"}"
+        },
+        "suggestions": {
+          "type": "string",
+          "description": "JSON list of {\"reason\",\"figures\":{...},\"action\":{\"type\":\"setting|brief|add_group|pause_group|redraft_group|add_competitor|exclusion|threshold\",...}}"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "replies.done",
+      "description": "Nothing more to do with this reply.",
+      "destructive": false,
+      "module": "replies",
+      "params": {
+        "reply": {
+          "type": "string",
+          "required": true,
+          "description": "The reply id"
+        }
+      }
+    },
+    {
+      "name": "replies.get",
+      "description": "One reply in full with the whole conversation (our emails and theirs, in order), the answers, the person, the research and the outreach…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "replies",
+      "params": {
+        "reply": {
+          "type": "string",
+          "required": true,
+          "description": "The reply id"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "replies.label",
+      "description": "Your AI agent: label a reply with a one-line summary; for interested, question, meeting and referral add --answer_body (it waits for the…",
+      "destructive": false,
+      "module": "replies",
+      "params": {
+        "reply": {
+          "type": "string",
+          "required": true,
+          "description": "The reply id"
+        },
+        "label": {
+          "type": "enum",
+          "values": [
+            "interested",
+            "question",
+            "meeting",
+            "referral",
+            "not_now",
+            "not_interested",
+            "unsubscribe",
+            "other"
+          ],
+          "required": true,
+          "description": "The label"
+        },
+        "summary": {
+          "type": "string",
+          "required": true,
+          "description": "One line on what they said"
+        },
+        "answer_body": {
+          "type": "string",
+          "description": "The answer, plain text under 120 words"
+        },
+        "request": {
+          "type": "string",
+          "description": "Your AI agent: the request id you work on (refused when that ask was replaced)"
+        }
+      }
+    },
+    {
+      "name": "replies.list",
+      "description": "Replies by bucket (needs_you, interested, meeting, question, later, not_interested, opted_out, auto, bounce, all), newest first, with the…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "replies",
+      "params": {
+        "bucket": {
+          "type": "enum",
+          "values": [
+            "needs_you",
+            "interested",
+            "meeting",
+            "question",
+            "later",
+            "not_interested",
+            "opted_out",
+            "auto",
+            "bounce",
+            "all"
+          ],
+          "description": "The bucket (default all)"
+        },
+        "outreach": {
+          "type": "string",
+          "description": "The outreach (id or name)"
+        },
+        "since": {
+          "type": "string",
+          "description": "Only replies received since: 7d, 24h or a day YYYY-MM-DD"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "next_cursor of the previous page"
+        },
+        "limit": {
+          "type": "number",
+          "description": "Rows per page"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "results.export",
+      "description": "Export an outreach's people (group, stage, emails sent, replied, label) or its emails as a CSV file; answers the file path and the CSV text.",
+      "destructive": false,
+      "module": "results",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "people",
+            "emails"
+          ],
+          "required": true,
+          "description": "people or emails"
+        }
+      }
+    },
+    {
+      "name": "results.get",
+      "description": "An outreach's results, counted by the app: figures (reply, positive, bounce and opt out rates, median hours to the first reply), the…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "results",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "range": {
+          "type": "enum",
+          "values": [
+            "14",
+            "30",
+            "90",
+            "all"
+          ],
+          "description": "Days of the daily series: 14, 30 (default), 90 or all"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "settings.get",
+      "description": "Every setting: review before sending, follow-ups, wait days, daily limit, gap, send hours and days, time zone, stopping a company on a…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "settings",
+      "params": {
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "suggestions.list",
+      "description": "An outreach's suggestions, open ones first: the reason, the figures it rests on, the action in plain words, and for decided ones who…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "suggestions",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "applied",
+            "dismissed"
+          ],
+          "description": "Only this status"
+        },
+        "limit": {
+          "type": "number",
+          "description": "At most (default 50)"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    },
+    {
+      "name": "targeting.add-competitor",
+      "description": "Add one competitor of the user (a company, a product or a domain); your AI agent adds the ones it identifies, marked as its own.",
+      "destructive": false,
+      "module": "targeting",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "value": {
+          "type": "string",
+          "required": true,
+          "description": "The company, product or domain"
+        }
+      }
+    },
+    {
+      "name": "targeting.get",
+      "description": "An outreach's targeting: the screen's threshold (keep people scoring it or more), competitors (each by you or your AI agent), the…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "targeting",
+      "params": {
+        "outreach": {
+          "type": "string",
+          "required": true,
+          "description": "The outreach: its id or exact name"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Your AI agent: true answers everything as stored (the default answer is compact: what jobs use, long text clipped)."
+        }
+      }
+    }
+  ]
+}

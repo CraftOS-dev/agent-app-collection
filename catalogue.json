@@ -13,7 +13,8 @@
         "path": "."
       },
       "tags": ["development", "IDE", "coding", "agents", "Git"],
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "preview": "https://raw.githubusercontent.com/CraftOS-dev/agent-app-collection/main/previews/dev-studio.png"
     },
     {
       "id": "research-board",
@@ -391,6 +392,36 @@
       "description": "Run your venture firm in one place: deal flow, diligence, committee votes, portfolio monitoring, funds and LP reporting, while your AI agent reads decks, writes briefs and drafts the follow-ups, and partners decide.",
       "folder": "venture-os",
       "tags": ["venture capital", "deal flow", "portfolio", "funds", "investing", "business"],
+      "version": "1.0.0"
+    },
+    {
+      "id": "openseo",
+      "agentAppVersion": "0.1.0",
+      "toolkit": "blueprint-mcp-sidecar",
+      "name": "OpenSEO",
+      "description": "OpenSEO, the open-source alternative to Semrush and Ahrefs by Ben Senescu and Every App (openseo.so, MIT), running exactly as its authors release it. Keyword research, rank tracking, site audits, domain and backlink research, competitors, local SEO, AI visibility across ChatGPT, Claude, Gemini and Perplexity, Search Console, GA4 and reports. Your AI agent works through all 84 of OpenSEO's own tools, and you approve deletions and anything that starts recurring charges. Bring your own DataForSEO key and pay only for the data you use. All the credit goes to the OpenSEO team: github.com/every-app/open-seo.",
+      "folder": "openseo",
+      "tags": ["SEO", "keyword research", "rank tracking", "site audit", "marketing", "open source"],
+      "version": "0.1.0"
+    },
+    {
+      "id": "outreach-os",
+      "agentAppVersion": "0.1.0",
+      "toolkit": "blueprint-pocketbase-kit",
+      "name": "Outreach OS",
+      "description": "Pick a group of people and your AI agent researches them, writes and sends the emails, follows up and tracks every reply.",
+      "folder": "outreach-os",
+      "tags": ["outreach", "cold email", "sales", "lead generation", "email", "business"],
+      "version": "1.0.0"
+    },
+    {
+      "id": "restaurant-os",
+      "agentAppVersion": "0.1.0",
+      "toolkit": "blueprint-pocketbase-kit",
+      "name": "Restaurant OS",
+      "description": "Run a restaurant from one app, for one outlet or many, in any country. A register for counter, tables and tabs, a floor plan you draw, kitchen screens with expo and an order board, menus with modifiers and 86, bookings with a host stand, guest profiles with loyalty, feedback and reviews, stock with recipe costing and purchasing, schedules with a time clock and tips, food safety records, online, QR and delivery orders, and country rules for tax, labour and receipts. Staff switch in by PIN on shared tablets, managers approve voids on the spot, and your AI agent writes the daily briefing and drafts menus, recipes, orders, schedules and replies for you to approve.",
+      "folder": "restaurant-os",
+      "tags": ["restaurant", "pos", "kitchen display", "floor plan", "hospitality", "business"],
       "version": "1.0.0"
     }
   ]
