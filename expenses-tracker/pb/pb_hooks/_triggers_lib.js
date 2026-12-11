@@ -180,10 +180,17 @@ function validateParams(spec, params) {
 /* ------------------------------------------------------- cooldown and caps */
 
 /** $app.store() survives across requests in-process (same store the a2app
- *  idempotency ledger uses); lost on restart, which for a cooldown is fine. */
+ *  idempotency ledger uses); lost on restart, which for a cooldown is fine.
+ *
+ *  What get() returns is SHARED by every request and cron job (one Go map):
+ *  changing it in place kills the process with Go's "concurrent map writes".
+ *  So this returns a private copy, and recordFire writes through setFunc with
+ *  a new object (see "THE SHARED STORE" in _a2app_impl.js). */
 function cooldownState(name) {
   try {
-    return $app.store().get('trig_rate:' + name) || null;
+    var s = $app.store().get('trig_rate:' + name);
+    if (!s) return null;
+    return { last: Number(s.last) || 0, windowStart: Number(s.windowStart) || 0, count: Number(s.count) || 0 };
   } catch {
     return null;
   }
@@ -192,6 +199,7 @@ function cooldownState(name) {
 function checkRate(name, def) {
   var now = Date.now();
   var cooldownS = Math.max(COOLDOWN_FLOOR_SECONDS, Number((def && def.cooldown_seconds) || 0));
+  // A private copy: the resets below never touch the stored state.
   var state = cooldownState(name) || { last: 0, windowStart: now, count: 0 };
 
   if (now - Number(state.last || 0) < cooldownS * 1000) {
@@ -215,14 +223,17 @@ function checkRate(name, def) {
 function recordFire(name) {
   try {
     var now = Date.now();
-    var state = cooldownState(name) || { last: 0, windowStart: now, count: 0 };
-    if (now - Number(state.windowStart || 0) > 3600 * 1000) {
-      state.windowStart = now;
-      state.count = 0;
-    }
-    state.last = now;
-    state.count = Number(state.count || 0) + 1;
-    $app.store().set('trig_rate:' + name, state);
+    // Under the store's lock, from a new object: never change `old`, never call
+    // $app.store() inside the function.
+    $app.store().setFunc('trig_rate:' + name, function (old) {
+      var start = old ? Number(old.windowStart) || 0 : 0;
+      var roll = !old || now - start > 3600 * 1000;
+      return {
+        last: now,
+        windowStart: roll ? now : start,
+        count: (roll ? 0 : Number(old.count) || 0) + 1,
+      };
+    });
   } catch {
     /* bookkeeping must never break a fire */
   }
