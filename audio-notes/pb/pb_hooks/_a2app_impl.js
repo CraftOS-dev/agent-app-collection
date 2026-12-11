@@ -45,7 +45,7 @@
  * file scope (PocketBase runs each in an isolated VM).
  */
 
-var ADAPTER_VERSION = "0.2.0";
+var ADAPTER_VERSION = "0.2.1";
 var PROTOCOL_VERSION = "0.1";
 
 var TASK_TIMEOUT_MS = 60000;
@@ -102,6 +102,10 @@ function fileKey(rel) {
  * authMode), operations.json, events.json, and the local credential. Read from
  * disk and cached in the app store keyed by each file's size and mtime, so an
  * edit is picked up on the next request (dev) without re-parsing on every call.
+ *
+ * The object returned is the cached one, SHARED by every request (see "THE
+ * SHARED STORE" below): read it, never change it (no assignment, push, sort or
+ * delete on it or anything inside it). Copy first if a caller needs to change it.
  */
 function decl() {
   var key = [fileKey("manifest.json"), fileKey("operations.json"), fileKey("events.json"), fileKey(".agent-token"), fileKey(".superuser")].join("|");
@@ -742,19 +746,40 @@ function writeAudit(ctx, target, recordId, outcome, code) {
 
 /* ---- data version + viewers ---- */
 
+/*
+ * THE SHARED STORE. $app.store() is one store for every request and cron job,
+ * each on its own goroutine. An object saved in it becomes ONE Go map that all
+ * of them share: editing what get() returned (obj[k] = v, delete, push, a nested
+ * obj.a[k] = v), or reading it while another request edits it, kills the whole
+ * process with Go's "fatal error: concurrent map writes" — anyone can trigger
+ * that with a burst of parallel requests (a hosted app went down this way twice
+ * on 2026-12-11). So in this toolkit everything read from the store is
+ * read-only, and every change goes through setFunc(key, fn), which runs fn
+ * under the store's lock and stores what fn returns:
+ *   - never call $app.store() inside fn (the lock is not re-entrant: deadlock);
+ *   - never modify `old`: build and return a new value;
+ *   - keep fn short, and unable to throw.
+ * tests/concurrency-smoke.mjs (in the toolkit) checks this under load.
+ */
+
+// Viewers remembered at once: an id is only kept for VIEWER_TTL_MS, and the map
+// is copied on every visit, so a flood of made-up ids must not grow it forever.
+var MAX_VIEWERS = 1000;
+// Callers the rate limiter counts per window (its map is copied on every call).
+// A caller beyond that passes uncounted: the limiter slows well-behaved clients,
+// it is no security boundary (a caller picks its own token or Origin).
+var RATE_MAX_CALLERS = 1000;
+
 function bootMark() {
-  var store = $app.store();
-  var mark = store.get("a2app.boot");
-  if (!mark) {
-    mark = Date.now().toString(36);
-    store.set("a2app.boot", mark);
-  }
-  return mark;
+  return $app.store().getOrSet("a2app.boot", function () {
+    return Date.now().toString(36);
+  });
 }
 
 function markDataChanged() {
-  var store = $app.store();
-  store.set("a2app.writes", (Number(store.get("a2app.writes")) || 0) + 1);
+  $app.store().setFunc("a2app.writes", function (old) {
+    return (Number(old) || 0) + 1;
+  });
 }
 
 function dataVersion() {
@@ -765,30 +790,34 @@ function noteViewer(e) {
   var q = queryOf(e);
   var id = headerOf(e, "X-A2App-Viewer") || String(q["viewer"] || "");
   if (id === "" || id.length > 64) return;
-  var store = $app.store();
-  var viewers = store.get("a2app.viewers") || {};
-  if (headerOf(e, "X-A2App-Viewer-Leaving") !== "" || q["leaving"] !== undefined) {
-    delete viewers[id];
-  } else {
-    viewers[id] = Date.now();
-  }
-  store.set("a2app.viewers", viewers);
+  var leaving = headerOf(e, "X-A2App-Viewer-Leaving") !== "" || q["leaving"] !== undefined;
+  var now = Date.now();
+  var cutoff = now - VIEWER_TTL_MS;
+  $app.store().setFunc("a2app.viewers", function (old) {
+    var next = {};
+    var size = 0;
+    var keys = old ? Object.keys(old) : [];
+    for (var i = 0; i < keys.length; i++) {
+      var seen = Number(old[keys[i]]) || 0;
+      if (keys[i] !== id && seen >= cutoff) {
+        next[keys[i]] = seen;
+        size++;
+      }
+    }
+    if (!leaving && size < MAX_VIEWERS) next[id] = now;
+    return next;
+  });
 }
 
 function countViewers() {
-  var store = $app.store();
-  var viewers = store.get("a2app.viewers") || {};
+  // Read-only: noteViewer drops expired ids and replaces the map whole.
+  var viewers = $app.store().get("a2app.viewers") || {};
   var cutoff = Date.now() - VIEWER_TTL_MS;
   var live = 0;
-  var kept = {};
   var keys = Object.keys(viewers);
   for (var i = 0; i < keys.length; i++) {
-    if (viewers[keys[i]] >= cutoff) {
-      kept[keys[i]] = viewers[keys[i]];
-      live++;
-    }
+    if ((Number(viewers[keys[i]]) || 0) >= cutoff) live++;
   }
-  store.set("a2app.viewers", kept);
   return live;
 }
 
@@ -800,16 +829,33 @@ function rateGate(e, cls) {
   var token = presentedToken(e);
   var origin = headerOf(e, "Origin");
   var caller = token ? "t:" + $security.sha256(token).slice(0, 16) : origin ? "o:" + origin : "anon";
-  var store = $app.store();
-  var key = "a2app.rate." + cls;
   var now = Date.now();
-  var state = store.get(key);
-  if (!state || now - state.window >= limits.windowMs) state = { window: now, counts: {} };
-  var used = (Number(state.counts[caller]) || 0) + 1;
-  state.counts[caller] = used;
-  store.set(key, state);
+  var windowMs = limits.windowMs;
+  var used = 0;
+  var windowStart = now;
+  $app.store().setFunc("a2app.rate." + cls, function (old) {
+    var fresh = !old || !(now - Number(old.window) < windowMs);
+    var counts = {};
+    var size = 0;
+    if (!fresh) {
+      var prev = old.counts || {};
+      var keys = Object.keys(prev);
+      for (var i = 0; i < keys.length; i++) {
+        counts[keys[i]] = Number(prev[keys[i]]) || 0;
+        size++;
+      }
+    }
+    windowStart = fresh ? now : Number(old.window);
+    if (counts[caller] === undefined && size >= RATE_MAX_CALLERS) {
+      used = 1; // full: this caller passes uncounted (see RATE_MAX_CALLERS)
+    } else {
+      used = (counts[caller] || 0) + 1;
+      counts[caller] = used;
+    }
+    return { window: windowStart, counts: counts };
+  });
   if (used <= limit) return null;
-  var retry = Math.max(1, Math.ceil((state.window + limits.windowMs - now) / 1000));
+  var retry = Math.max(1, Math.ceil((windowStart + windowMs - now) / 1000));
   writeAudit({ credentialId: caller, agentName: null, principal: null }, "rate:" + cls, null, "rejected", "rate_limited");
   return err(429, "rate_limited", "Rate limit exceeded (" + limit + " per window). Slow down and retry.", { retryAfterSeconds: retry });
 }
@@ -2247,7 +2293,7 @@ module.exports = {
   noteChange: noteChange,
   putGrant: putGrant,
   ensureState: ensureState,
-  decl: decl,
+  decl: decl, // shared and read-only: see decl()
   ACCOUNT_URL: ACCOUNT_URL,
   // For `_a2app_agents.js` (agent sign-in), which shares this file's request
   // helpers, key/value state and credential lookup. Not an app-facing API.
