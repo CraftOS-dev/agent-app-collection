@@ -52,6 +52,12 @@ routerAdd("GET", "/api/_a2app/describe/{p1}/{p2}/{p3}/{p4}/{rest...}", (e) =>
   e.json(404, { a2app: true, ok: false, code: "usage", message: "describe goes at most four levels deep: {module}/{entity}/{id}/{relation}." }),
 );
 
+/* -------------------------------------------------------------- approvals */
+// A person decides what an agent asked to do (spec/v0_2/approvals.md).
+routerAdd("GET", "/api/_a2app/approvals", (e) => require(`${__hooks}/_a2app_impl.js`).approvals(e, null));
+routerAdd("GET", "/api/_a2app/approvals/{id}", (e) => require(`${__hooks}/_a2app_impl.js`).approvals(e, e.request.pathValue("id")));
+routerAdd("POST", "/api/_a2app/approvals/{id}", (e) => require(`${__hooks}/_a2app_impl.js`).approvals(e, e.request.pathValue("id")));
+
 /* ---------------------------------------------------------- tasks, events */
 
 routerAdd("GET", "/api/_a2app/events", (e) => require(`${__hooks}/_a2app_impl.js`).events(e));
