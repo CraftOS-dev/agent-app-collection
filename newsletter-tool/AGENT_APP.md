@@ -4,407 +4,379 @@
 
 ## Plan
 
-A newsletter workspace for one person, in the browser, with no accounts or
-sign-in. It keeps a subscriber list (with tags), reusable email templates,
-and campaigns: emails built from blocks in a drag-and-drop editor, previewed
-as recipients would see them, then sent now or scheduled. The left sidebar
-(a bottom tab bar on phones) has Dashboard, Campaigns, Subscribers,
-Templates, Schedule and Settings; the campaign and template editors take the
-whole content area.
+One person's email newsletter, on their own computer, with their AI agent:
+a subscriber list (tags, custom fields, saved segments, statuses, consent),
+issues written in blocks (a WYSIWYG editor with templates and a brand),
+**real sending** (Gmail with an app password, any SMTP mailbox or email
+service, Resend/Postmark/Brevo by API key, or the agent's own email tool),
+reports (delivered, bounced, unsubscribed; opens and clicks when the public
+address is set), and growth (a signup page and form, double opt-in, a welcome
+email). The screens: Home, Issues (drafts, scheduled, sending, sent, a
+calendar, templates), the editor, an issue's report, Subscribers, Growth and
+Settings (Sending, Sender, Brand, Web address, Agent).
 
-**Sending records; it does not email.** The app's Send (and a scheduled
-send when its time comes) records the audience snapshot: every subscriber in
-the campaign's audience (everyone whose status is `subscribed`, or with
-tag targeting only those with any of its tags) becomes a recipient row on the
-campaign, and the campaign is marked sent with that count. No email leaves the
-app: the person mails a campaign from their own email service, or asks their
-AI agent to send it. `campaigns.send-now` does exactly what the Send button
-does.
+The agent works on the same things through the `a2app` CLI: every screen
+action is an operation, and the screens and the agent call the same routes,
+so every rule lives once on the server (`pb/pb_hooks/lib_*.js`). The app
+also asks the agent for work (drafting, reviewing, sending with the agent's
+own email, checking replies, importing a list): see "Work the app asks for".
 
-An AI agent operates the app through the `a2app` CLI. Every action a person
-can take on the screens has an operation, and an operation stores exactly
-what the same action in the UI stores (the screens' logic runs in the browser,
-`frontend/src/app/services/apiAdapter.ts`; the operations are server ports of
-it in `pb/pb_hooks/lib_agent.js`). The app hands no work to the agent (no
-events).
+**Start every session with `a2app <app> app app.guide`** (the short manual:
+statuses, the block format, personal tags, sending, the rules), then
+`home home.get` (what needs doing) and `jobs jobs.list` (work the person asked
+you for).
 
-**Start every agent session with `a2app <app> app app.guide`**: it returns
-how the app works, the block format, the design keys, the placeholders and the
-campaign statuses. `a2app <app> dashboard dashboard.get` then shows the state
-of things.
+2.0 (2026-12-13) replaced 1.0, whose Send only recorded a list and emailed
+nobody. The plan and the research behind it: `reports/Newsletter platform UI UX survey.md`
+in the marketplace repository; the binding spec: `reference/requirements.md`.
 
 ## Modules
 
-Every operation and every collection an agent can reach belongs to one module. `a2app <app>` lists them; `a2app <app> <module>` lists a module's operations.
+<!-- gen:count -->
+74 operations in 15 modules
+<!-- /gen:count -->. `a2app <app>` lists the modules; `a2app <app> <module>` a module's operations; `<module> <op> --help` the parameters.
 
-| Module | Operations | Collections |
-| --- | --- | --- |
-| `app` | 1 | — |
-| `dashboard` | 1 | — |
-| `subscribers` | 4 | `subscribers` |
-| `templates` | 6 | — |
-| `campaigns` | 11 | — |
-| `blocks` | 1 | — |
-| `settings` | 2 | — |
-| `ai` | 1 | — |
-| `integrations` | 1 | — |
-
-## Entities
-
-See `reference/requirements.md` § Data Requirements.
-
-Only `subscribers` is a raw-data entity (`a2app <app> data subscribers …`).
-`campaigns`, `templates`, `settings` and `campaign_recipients` are hidden
-from `data` (operations.json `x-agent-hidden-collections`): they are shaped
-by operations only.
-
-| Collection | What it holds | Reach it with |
-|------------|---------------|---------------|
-| subscribers | `email` (unique), `name` ("First Last"), `status` (`subscribed` or `unsubscribed`), `tags` (text, written `"vip, beta"`) | `subscribers.*`, or `data subscribers` |
-| campaigns | `subject`, `body` (the sidecar, below), `blocks`, `status` (`draft` or `sent`), `scheduled_at`, `sent_at`, `recipients_count`, `deliver` (always false), `delivered_count` | `campaigns.*`, `blocks.edit` |
-| templates | `name`, `subject`, `body` (the sidecar), `blocks` | `templates.*`, `blocks.edit` |
-| campaign_recipients | One row per contact in the campaign's audience at send time: `campaign`, `email`, `name`, `status` (`logged`), `detail` | Written by a send only; deleted with its campaign |
-| settings | One row: `sender_name`, `sender_email`, `reply_to`, `organization_name`, `organization_address` | `settings.*` |
-
-**The sidecar.** Most of a campaign lives in its `body` text column as JSON:
-`{"__meta":true, "name", "subject", "preheader", "fromName", "fromEmail",
-"replyTo", "design", "targetTags", "targetAll", "status", "errorMessage"}`.
-The `subject` column repeats the subject (else the name, else
-`"(no subject)"`). A template's sidecar is `{"__meta":true, "preheader",
-"design", "category", "icon", "usageCount"}`. The screens rebuild the
-sidecar key by key on every save, so a raw write would wipe the name,
-preheader, design, audience and status; a raw `status`, `sent_at` or count
-would fake or undo a send (a sent campaign set back to `draft` with a past
-`scheduled_at` is sent again by the scheduler); and `deliver: true` would make
-the scheduler try real delivery. That is why these collections are reached
-through operations only.
-
-**Campaign status.** What the screens and operations call a campaign's
-status is the logical one: `sent` when the `status` column is `sent`,
-otherwise the sidecar's `status`: `draft`, `scheduled` (the column stays
-`draft` and `scheduled_at` is set, so the scheduler picks it up) or
-`cancelled`. `sending` and `failed` exist as filter values but nothing
-produces them. A `sent` campaign is read-only: it can be duplicated or
-deleted, not edited, scheduled or sent again.
-
-**Blocks.** A campaign's or template's body is the `blocks` JSON array,
-rendered top to bottom: `heading` (`text`, `level` 1–3, `align`, `color`),
-`text` (`text`, `size` small|normal|large, `align`, `color`), `button`
-(`label`, `url`, `align`, `backgroundColor`, `textColor`), `image` (`url`,
-`alt`, `width` small|medium|full, `align`), `divider` (`color`), `spacer`
-(`height` 4–96 in steps of 4). Colors are `#RRGGBB`. `heading` and `text`
-hold the editor's inline markup only: b, i, u, font color, a href (http,
-https or mailto), div, br, span style. `{firstName}`, `{lastName}`, `{email}`
-and `{unsubscribeUrl}` are filled per recipient in the preview. Operations
-refuse fields and markup the editor cannot produce. `app.guide` has the full
-schema with each type's defaults. The design object takes `emailBg`,
-`cardBg`, `textColor`, `headingColor`, `buttonBg`, `buttonTextColor` (colors)
-and `fontFamily` (`system`, `serif`, `mono`).
-
-**Settings.** The sender name and email, the reply-to address, and the
-organization name and mailing address are stored; the organization name and
-address appear in the footer of the rendered email (the Review tab and
-`campaigns.preview`). The per-campaign from name, from email and reply-to
-are stored and shown, but the send uses none of them.
-
-**Seed.** Three subscribers (Ada Lovelace and Grace Hopper tagged `vip`,
-Alan Turing), one template "Monthly update" whose text sits in a plain body
-with no blocks (the first campaign started from it stores that text as the
-template's one text block), and the sender "My Newsletter"
-<newsletter@example.com>.
-
-## Operations
-
-Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Every operation below runs on the server in the app's own code: the handler its screens use where they call one, otherwise a server copy of exactly what the screens do.
-
-### app
-
-- `app.guide` *(read-only)* — How the app works and the email block format: block types and fields, design keys, placeholders, campaign statuses, and what sending does. Read this first.
-
-### dashboard
-
-- `dashboard.get` *(read-only)* — The Dashboard: audience counts, 30-day subscriber growth, scheduled and draft campaigns, recent sends and quick-start templates.
-
-### subscribers
-
-- `subscribers.list` *(read-only)* — Subscribers, newest first, with the Subscribers screen's filters, the tag counts and the total number matching. Params: `status` (subscribed|unsubscribed|bounced), `tag` (string), `search` (string), `limit` (number), `offset` (number).
-- `subscribers.add` — Add a subscriber as the Add form does; an email already on the list is updated instead (name set if given, tags merged). Params: `email` (string, required), `first_name` (string), `last_name` (string), `tags` (string).
-- `subscribers.import` — Import pasted CSV as Import CSV does: one 'email, first name, last name' per line; existing emails are updated, new ones subscribed. Params: `csv` (string, required), `tags` (string).
-- `subscribers.export` *(read-only)* — Export the subscribed audience as CSV text (email, name, tags).
-
-### templates
-
-- `templates.list` *(read-only)* — Templates as the Templates screen shows them (most used first), without their blocks, with the total. Params: `limit` (number), `offset` (number).
-- `templates.get` *(read-only)* — One template with its subject, preheader, blocks and design. Params: `template_id` (string, required), `include_data_urls` (boolean).
-- `templates.create` — Create a template as New blank template does (a 'Hello!' heading and one paragraph unless blocks are given). Params: `name` (string, required), `subject` (string), `preheader` (string), `blocks` (json), `design` (json).
-- `templates.update` — Change a template's name, subject, preheader, blocks (whole array) or design (merged), as the template editor saves it. Params: `template_id` (string, required), `name` (string), `subject` (string), `preheader` (string), `blocks` (json), `design` (json).
-- `templates.duplicate` — Copy a template as '{name} (copy)' with the same subject, preheader, blocks and design. Params: `template_id` (string, required).
-- `templates.delete` *(destructive)* — Delete a template; campaigns started from it keep their content. Params: `template_id` (string, required).
-
-### campaigns
-
-- `campaigns.list` *(read-only)* — Campaigns as the Campaigns screen shows them (last edited first; scheduled ones by send time), with the total. Params: `status` (draft|scheduled|sending|sent|failed|cancelled), `limit` (number), `offset` (number).
-- `campaigns.get` *(read-only)* — One campaign: content, design, audience (who a send records) and whether it is editable. The audience is the Audience tab's; sendRecords is how many recipients a send records. Params: `campaign_id` (string, required), `include_data_urls` (boolean).
-- `campaigns.preview` *(read-only)* — The email as the Review tab renders it, personalised for the first subscribed contact. Params: `campaign_id` (string, required), `format` (text|html|both).
-- `campaigns.create` — Create a draft campaign, blank or from a template (copies its content and counts one use). From a template it copies the subject, preheader, blocks and design. Params: `name` (string), `template_id` (string).
-- `campaigns.update` — Edit a campaign that is not sent, as the editor saves it: any of its fields, its blocks or its design. Blocks replace the whole array; design keys are merged. Params: `campaign_id` (string, required), `name` (string), `subject` (string), `preheader` (string), `from_name` (string), `from_email` (string), `reply_to` (string), `target_all` (boolean), `target_tags` (string), `blocks` (json), `design` (json).
-- `campaigns.duplicate` — Copy a campaign (any status) as a new draft '{name} (copy)'. Params: `campaign_id` (string, required).
-- `campaigns.delete` *(destructive)* — Delete a campaign of any status, with its recorded recipients. Params: `campaign_id` (string, required).
-- `campaigns.schedule` — Schedule a campaign for a future time; the app then records the send exactly as Send now does. Sent campaigns cannot be scheduled, and past times are refused (use campaigns.send-now). Params: `campaign_id` (string, required), `scheduled_at` (datetime, required).
-- `campaigns.cancel` *(destructive)* — Cancel a scheduled send; the campaign stays as a cancelled draft and can be scheduled again. Params: `campaign_id` (string, required).
-- `campaigns.send-now` *(destructive)* — Send now as the app's Send does: records the campaign's audience (everyone subscribed, or by its tags) and marks it sent; no email is delivered. This records the audience snapshot exactly as the app's Send does and cannot be undone. No email leaves the app. Params: `campaign_id` (string, required).
-- `campaigns.ai-write` — AI-write a campaign as the editor's AI writer does, replacing its subject, preheader and blocks. Without an LLM, a starter draft is used. Params: `campaign_id` (string, required), `prompt` (string, required), `tone` (friendly|professional|playful|concise|warm|persuasive), `audience` (string).
-
-### blocks
-
-- `blocks.edit` — Add (append), change, move or remove one block in a campaign or template, as the editor canvas does. Params: `campaign_id` (string), `template_id` (string), `action` (add|update|move|remove, required), `index` (number), `to` (number), `block` (json).
-
-### settings
-
-- `settings.get` *(read-only)* — Sender name and email, reply-to, the footer organization and address, and the integration state the Settings screen shows.
-- `settings.update` — Change the sender name and email, reply-to, or footer organization and address, as Save on the Settings screen does. Params: `from_name` (string), `from_email` (string), `reply_to` (string), `organization_name` (string), `organization_address` (string).
-
-### ai
-
-- `ai.draft` — Draft a newsletter (subject + body) from a topic via the host's language model (503 when none is connected). Params: `topic` (string, required), `tone` (string).
-
-### integrations
-
-- `integrations.status` *(read-only)* — Whether the CraftBot LLM bridge is configured (used to show an honest AI-writer connected/disconnected state).
-
-### Common jobs
-
-Commands below write `<app>` for the app; ids come from the list and get
-operations. A JSON parameter (`--blocks`, `--block`, `--design`) takes the
-JSON text, and any parameter value written `@path` is read from that file
-(`@-` reads standard input).
-
-- **Look around.** `a2app <app> app app.guide`, then
-  `a2app <app> dashboard dashboard.get` (audience counts, the scheduled and
-  draft campaigns, recent sends, templates already used, 30-day growth).
-- **Build a campaign from a template.**
-  1. `a2app <app> templates templates.list` and pick one (`templates.get
-     --template_id <id>` shows its blocks).
-  2. `a2app <app> campaigns campaigns.create --template_id <id>`: a draft
-     named "<template> — campaign" with the template's subject, preheader,
-     blocks and design; the template's use count goes up by one. Without
-     `--template_id` it is a blank "New campaign"; `--name` sets the name.
-  3. `a2app <app> campaigns campaigns.update --campaign_id <id> --subject
-     "…" --preheader "…"` for any of the editor's fields (`name`,
-     `from_name`, `from_email`, `reply_to`, `target_all`, `target_tags`),
-     `--design '{"buttonBg":"#171717"}'` (merged), or `--blocks @blocks.json`
-     (replaces the whole array).
-  4. Edit single blocks with `blocks.edit` (next item), then preview.
-- **Edit blocks.** `a2app <app> blocks blocks.edit --campaign_id <id>` (or
-  `--template_id`) with `--action`:
-  - `add --block '{"type":"text","text":"Hi {firstName}"}'` appends, like the
-    palette; fields left out take the palette's defaults.
-  - `update --index 2 --block '{"text":"New words","align":"center"}'` merges
-    the fields into block 2; a block keeps its type.
-  - `move --index 4 --to 1` and `remove --index 3`.
-
-  Indexes count from 0 in the order `campaigns.get` returns; every call
-  answers with the new order as a short summary, so re-read it after a move,
-  add or remove. An image takes an `https://` address or a
-  `data:image/…;base64,…` upload.
-- **Preview.** `a2app <app> campaigns campaigns.preview --campaign_id <id>`
-  gives the plain text; `--format html` (or `both`) gives the HTML the Review
-  tab shows. It is personalised for the first subscribed contact.
-- **Schedule.** `a2app <app> campaigns campaigns.schedule --campaign_id <id>
-  --scheduled_at 2026-12-01T09:00:00Z`. The time must be in the future and end
-  in `Z` or an offset (`+02:00`); a past time is refused with a pointer to
-  `campaigns.send-now`. Scheduling again moves the time. When the time comes,
-  the minute scheduler records the send exactly as Send now does. Editing a
-  scheduled campaign keeps its schedule.
-- **Send now** *(destructive)*. `a2app <app> campaigns campaigns.send-now
-  --campaign_id <id>` first answers `approval_required`: tell the person that
-  it records the campaign's audience (everyone subscribed, or the subscribed
-  contacts with any of its tags; `campaigns.get` shows the count), marks the
-  campaign sent for good, and delivers no email; repeat with `--approve <key>`
-  once they agree. The result is `{"sent":true,"recipients":N,"delivered":0,
-  "failed":0,"mode":"recorded"}`. A second send answers 409.
-- **Cancel a schedule** *(destructive)*. `a2app <app> campaigns
-  campaigns.cancel --campaign_id <id>` (approval as above). Only a scheduled
-  campaign can be cancelled; it becomes `cancelled`, stays editable and can be
-  scheduled again.
-- **Import subscribers.** `a2app <app> subscribers subscribers.import --csv
-  @subscribers.csv --tags "imported, 2026"` (or `--csv @-` to pipe the text
-  in). One subscriber per line: email, first name, last name (names
-  optional); lines starting with `#` are skipped, and a line without "@" is
-  counted as skipped. An email already on the list is updated (name set when
-  given, tags merged), never duplicated, so a re-run is safe. The answer
-  counts `inserted`, `updated`, `skipped`, and lists in `errors` the rows
-  PocketBase refused.
-- **One subscriber.** `subscribers.add --email … --first_name … --tags …`
-  adds one (or updates the same email, as the Add form does). To edit or
-  remove one, use the raw entity: `a2app <app> data subscribers update <id>
-  --status unsubscribed --tags "vip, beta"` and `data subscribers delete
-  <id>`. Write emails in lower case, `name` as "First Last", tags as
-  `"a, b"`, and `status` as `subscribed` or `unsubscribed`; a subscriber
-  with no status shows as subscribed but is left out of sends.
-  `subscribers.export` returns the subscribed contacts as CSV text (email,
-  name, tags).
-- **AI writer.** `a2app <app> campaigns campaigns.ai-write --campaign_id <id>
-  --prompt "Spring sale on all plans" --tone warm --audience "early
-  customers"` drafts with the host's language model and applies it as the
-  editor does: the subject and preheader are replaced when the draft has
-  them, and the blocks are replaced (a heading, the paragraphs, a "Learn more"
-  button). `status` says `ok` (the model wrote it) or `stub`: with no model
-  connected the app writes its starter draft, whose preheader asks to
-  connect an AI agent. `ai.draft --topic …` returns the raw subject and body
-  without writing anything, or 503 when no model is connected.
-- **Templates.** `templates.create --name "Welcome v2"` (a "Hello!" heading and
-  one paragraph unless `--blocks` is given), `templates.update` (same fields
-  as the editor; `--design` merges, `--blocks` replaces),
-  `templates.duplicate`, and `templates.delete` *(destructive)*. Campaigns made
-  from a template keep their own copy of its content.
-- **Sender and footer.** `settings.get` and `settings.update --from_name …
-  --from_email … --reply_to … --organization_name … --organization_address …`.
-  The organization name and address show in every preview's footer.
-
-### Lists and results
-
-- `subscribers.list`, `campaigns.list` and `templates.list` take `--limit`
-  and `--offset` and always answer with `total` (the number matching). The
-  default page is the screen's: 500 subscribers, 200 campaigns, 200
-  templates. Keep paging while `offset + returned < total`.
-- `campaigns.list --status scheduled` is ordered by send time, as the
-  Schedule screen; every other list is ordered as its screen.
-- Campaigns, templates and subscribers come back in the shapes the screens
-  use (`name`, `subject`, `preheader`, `fromName`, `status`, `targetTags`,
-  `targetAll`, `scheduledAt`, `sentAt`, `totalRecipients`, `sentCount`,
-  `blocks`, `design`, …). `opensUnique`, `clicksUnique`, `unsubscribes` and
-  `failedCount` are always 0: there is no tracking in this version.
-- `campaigns.get` adds `readonly` and `audience`: `matching` is the Audience
-  tab's count for the chosen targeting, `sendRecords` is what a send records
-  (the same, less any subscriber stored with no status), plus counts and six
-  sample recipients. `dashboard.get` gives each scheduled row its
-  `contacts` count the same way.
-- An uploaded image's `data:` URL longer than 200 characters is shortened in
-  `campaigns.get` and `templates.get` results unless `--include_data_urls
-  true`. Never send a shortened URL back (it is refused); change other blocks
-  with `blocks.edit`, which leaves the image untouched.
-- Errors answer `{"error": "…"}` naming the problem: 400 (a bad parameter or
-  block), 404 (unknown id), 409 (not allowed in this state: editing, sending
-  or scheduling a sent campaign, cancelling one that is not scheduled), 422
-  (an email without "@").
-
-### Notes
-
-28 operations in `operations.json`, in the modules app, dashboard,
-subscribers, templates, campaigns, blocks, settings, ai and integrations. The
-agent operations are routed in `pb/pb_hooks/agent_ops.pb.js`, with their logic
-in `lib_agent.js` and the email renderer in `lib_agent_render.js` (both
-ported function by function from `apiAdapter.ts`, each citing its source).
-`ops.pb.js` keeps the app's own routes: `subscribers.export`, `ai.draft`,
-`integrations.status`, and `POST /api/ops/campaigns/send`, which the View's
-Send calls and which is deliberately not declared to agents (its `deliver`
-option is not something a person can do). The send itself is `send.js`
-(`sendCampaign`, shared by the View, `campaigns.send-now` and the scheduler).
+| Module | What it covers |
+| --- | --- |
+| `app` | the guide, status, what the person has open |
+| `home` | the Home picture: setup steps, figures, growth, what is next |
+| `subscribers` | the list, a person's profile, add, update, unsubscribe, bounces, complaints, bulk actions, delete, CSV import (preview first) and export |
+| `tags` | tags with counts, rename, remove |
+| `segments` | saved rule sets over subscribers, with live counts |
+| `issues` | drafts to reports: create, update, duplicate, delete, preview, checks, report, recipients |
+| `send` | what emails people: test, send now, schedule, unschedule, pause, resume, stop, retry failed |
+| `blocks` | change one block of an issue or template |
+| `templates` | the starting points (seven starters ship) |
+| `assets` | uploaded images |
+| `channel` | how the app sends: presets, setup, test, disconnect |
+| `delivery` | the agent channel: take finished emails, report results |
+| `settings` | sender, footer, brand, web address, counting, double opt-in, signup form, welcome email |
+| `growth` | the signup page, embed code, the welcome email |
+| `jobs` | work the person asked the agent for |
 
 ## Conventions
 
 ### Sending and email
+- Send = one email per person, rendered for them (personal tags filled),
+  through the channel set in Settings > Sending (`channel.get`). The engine
+  queues a `sends` row per recipient, sends at the channel's pace within its
+  rolling 24-hour limit (`daily_limit`), and records sent, failed (the
+  server's words) or bounced (refused at send time: that address is marked
+  bounced and never emailed again). A refused password pauses the send and
+  says so; a rate limit waits 15 minutes; a full day waits for the next free
+  slot. `send.pause`, `send.resume`, `send.stop`, and
+  `send.retry-failed` (never re-sends to bounced addresses).
+- Only subscribed people get issues. Pending (not confirmed), unsubscribed,
+  bounced and complained people never do; nothing but the person (on their
+  screen, with a consent note) subscribes someone again who left.
+- Every email carries an unsubscribe link and `List-Unsubscribe`: with a
+  checked web address, one-click (RFC 8058) to `/nl/u/<token>`; without
+  one, a `mailto:` reply to the reply-to (or sender) address with the subject
+  "Unsubscribe <token>", which you process in a replies job.
+- Images: upload with `assets.upload --path` or `--url` and use the id in an
+  image block (`asset`). In email they are hosted on the person's own checked
+  web address, else attached inline (`cid:`). Never data: URLs.
+- Personal tags: `{first_name}`, `{first_name|there}` (a fallback after the
+  bar), `{last_name}`, `{name}`, `{email}`, `{newsletter}`, any custom field
+  (`{company}`). They work in the subject and preview text too.
+- A mailbox (Gmail, iCloud, Yahoo…) always sends as its own address; an email
+  service sends from any address on its verified domain (`issues.update --from_email`).
+- The issue's design overrides the brand (`settings.update --brand`); an
+  empty value goes back to the brand.
 
-- Every send is record-only. `campaigns.send-now` and the scheduler call
-  `send.js` `sendCampaign(app, id, false)`, exactly as the View's Send:
-  recipient rows are `logged`, `delivered_count` stays 0, and the campaign
-  is marked sent with `recipients_count` set.
-- The audience is the campaign's: every subscriber whose status is
-  `subscribed` at that moment, or with `target_all` false only those with
-  any of `target_tags` (nobody when none is chosen) — `send.js`
-  `audienceOf`. The per-campaign sender fields are stored and shown but not
-  applied by the send.
-- `deliver.js` (Gmail through CraftBot's integration bridge) runs only when
-  a send is asked to deliver: the `deliver` option of the View's
-  `campaigns/send` route, or a campaign's `deliver` column for the scheduler.
-  The View always passes false, nothing sets the column, and no declared
-  operation offers delivery; without CraftBot's integration bridge it fails. Its
-  `renderHtml` does not read the editor's block format (it gets the raw JSON
-  field and reads a button's `text`, not `label`), so that unused path would
-  not send what the preview shows; previews use `lib_agent_render.js` and the
-  View's own renderer instead.
+### Approval and safety
+- Destructive operations answer `approval_required` until the person
+  approves that exact call: `send.now`, `send.retry-failed`,
+  `issues.delete`, `subscribers.delete`, `segments.delete`,
+  `templates.delete`, `assets.delete`, `channel.disconnect`,
+  `settings.tunnel-start`, `settings.tunnel-stop`. Drafting,
+  editing, scheduling (the person sees it and can unschedule), tagging and
+  importing (with consent) are not.
+- `subscribers.import` needs `--consent true`: only when the person
+  confirmed everyone agreed to get the newsletter.
+- Never put a password or API key in a note; `channel.setup` takes it and
+  nothing ever shows it again.
 
-### Language model
+### Writing help on the screens
+- Subject ideas, rewriting a selection and "Draft with AI" use the language
+  model of whichever agent runs the app (CraftBot, or any harness through the
+  framework's bridge). With none connected the screens hide those buttons.
 
-- `campaigns.ai-write`, `ai.draft` and the editor's AI writer call
-  `_craftbot_bridge.js` `callLLM`, answered by the host's language model:
-  CraftBot when it launched the app, or the framework bridge
-  (`agent-app <dir> bridge start`). With neither, `ai.draft` answers 503 and
-  the AI writer and `campaigns.ai-write` use the starter draft (`stub`).
-- `settings.get` and the screens report `llm.connected` true when any
-  host's model answers (CraftBot or the framework bridge), and so does the
-  `integrations.status` operation. Email delivery always shows as not
-  connected.
-- A model call can take up to 120 s through CraftBot or 300 s through the
-  framework bridge.
-
-### Background jobs
-
-- `newsletter-scheduler` (`scheduler.pb.js`, every minute): campaigns whose
-  `status` column is `draft` and whose `scheduled_at` has passed are sent
-  through `sendCampaign`. Each logs `[newsletter-scheduler] sent <subject> →
-  <n> recipient(s), recorded`; a failure logs `[newsletter-scheduler]
-  failed: …` and the campaign stays scheduled for the next minute.
+### Web address (optional)
+- The free one: `settings.tunnel-start` downloads Cloudflare's cloudflared
+  once (a pinned, checked release) and runs a quick tunnel to the app. Follow
+  `settings.get` `tunnel.phase` (downloading, starting, checking, retrying)
+  until `on` or `failed` (`tunnel.error`). Its https://…trycloudflare.com
+  address is temporary: it changes when the computer restarts
+  (`tunnel.changed_at`; the signup link must then be shared again). With it,
+  images stay inside the emails and links are not counted, so nothing in a
+  sent email depends on the address lasting. `settings.tunnel-stop` ends it.
+- Their own: an https address that reaches the app's port with the Host
+  header rewritten to 127.0.0.1, saved with `settings.update --public_url`
+  (this stops the free one) and checked with `settings.check-public`.
+- A working address turns on one-click unsubscribe, the signup page and form
+  (`/nl/s`), double opt-in, web copies (`/nl/w`, own address) and, when
+  switched on, open counting (an estimate: Apple Mail and some apps open
+  every email) and click counting (own address). Through it only the `/nl/*` pages answer;
+  the screens, operations and records refuse requests from outside this computer.
 
 ### Limits
-
-- A campaign's or template's `blocks` JSON holds at most **31,457,280
-  bytes** (30 MB, set by migration `1762819201_blocks_size_limit.js`). An
-  image uploaded as a `data:` URL counts in full (a 5 MB file is about
-  6.7 MB as base64), so a few full-size uploads fit. Over the limit an
-  operation answers 400 "blocks: The maximum allowed JSON size is 31457280
-  bytes."; the editor shows "Save failed: This email is too large to save…"
-  and keeps the old content. Requests to the operations are also capped at
-  PocketBase's 32 MB body limit. Prefer `https://` image addresses.
-- Text limits: campaign `subject` 300 characters, template `name` 200,
-  subscriber `name` 200, `tags` 500, the sidecar `body` 50,000.
-- The screens load one page each: 500 subscribers, 200 campaigns, 200
-  templates (newest first). The operations count and page over all rows, so
-  above those numbers their totals are right and the screens show the first
-  page only.
+- Lists answer 100 rows by default (`--limit` up to 1,000) with the total.
+- `send.test` sends to at most 5 addresses. `delivery.next` gives at most 50 emails.
+- Image uploads: PNG, JPEG, GIF or WebP, 15 MB at most (the screens shrink them to 1,200 px).
+- CSV imports: 20 MB of text per call.
+- The toolkit rate-limits `/api/ops/` to 300 calls a minute, shared with the screens.
 
 ### Gotchas
-
-- **Stale editors.** The screens do not subscribe to realtime changes: a
-  section reloads its lists when it is opened and after the person's own
-  actions. An open campaign or template editor holds its own copy and saves
-  the whole copy 700 ms after the person's next edit, which silently reverts
-  anything an agent changed in that campaign or template meanwhile; an open
-  Settings form does the same on Save. Ask the person to leave the editor (go
-  back to the list) before you edit that campaign or template, and to reopen
-  it to see your change.
-- A send cannot be undone. To reuse a sent campaign, `campaigns.duplicate`
-  it (a new draft named "<name> (copy)").
-- `campaigns.create`, `templates.create` and the two duplicates are not
-  idempotent, and the CLI does not forward idempotency keys on operation
-  calls: list before you retry a failed create.
-- In the campaign editor a design-only change waits for the next other
-  change before it is saved; `campaigns.update --design` saves at once.
-- A page reload opens the Dashboard: the current section is not saved.
-- The HTML in `campaigns.preview` is JSON-escaped (`<` reads as `<`);
-  parse the JSON to get the markup.
-- Hooks do not hot-reload: restart the app after any hook change. In hooks,
-  JSON fields are read with `getString()` and `JSON.parse` (`get()` returns raw
-  bytes), and `require()` stays inside each handler.
+- Hooks do not hot-reload: restart the app after changing `pb/pb_hooks`.
+- The screens refresh on every write (the `live` row); the editor keeps the
+  person's unsaved typing and offers to load your version when you change an
+  issue they are editing. Tell them what you changed.
+- `issues.update` on a sent issue is refused (409): duplicate it.
+- Sends started by the screens begin after 10 seconds (the Undo window);
+  yours start at once after approval.
+- `tools/gen.mjs` writes `ops.pb.js`, `a2app_routes.pb.js`, `operations.json`
+  and the operation tables in this file and the spec from `tools/opdefs.mjs`:
+  change an operation there, then run `node tools/gen.mjs`.
+- `tools/dev/seed_demo.mjs` fills a SCRATCH copy with a demo newsletter (it
+  rewrites history in the copy's database: never point it at a real install).
 
 ### Ownership map
+- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `_a2app_impl.js`, `_a2app_rules.js`, `_a2app_agents.pb.js`, `_a2app_agents.js`, `a2app_account.html`, `_compat_lib.js`, `_compat_rules.js`, `_compat_system.js`, `_system.pb.js`, `_triggers.pb.js`, `_triggers_lib.js`, `_craftbot_bridge.js`, and `frontend/src/kit/**`, `frontend/src/main.tsx`, `frontend/src/config.gen.ts`, `frontend/src/app.css`, `frontend/vite.config.ts`.
+- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `tools/`, every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/src/app/**`.
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+## Entities
+
+None as raw records: every collection is private and reached through the
+operations (`a2app <app> data` lists nothing). The data (all PocketBase,
+see `reference/requirements.md` § Data Requirements): `subscribers`,
+`issues`, `sends` (one row per recipient of an issue), `templates`,
+`assets` (images), `events` (subscriber timelines and issue activity),
+`segments`, `channel` (the sending channel; its password is hidden),
+`settings` (one row), `jobs` (the agent's work) and `live` (a no-data row
+the screens listen to).
+
+## Operations
+
+<!-- gen:operations -->
+### app
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `app.guide` | Start here: how the app works, the block format, personal tags, sending and the rules for agents. | — | read-only |
+| `app.help` | An operation’s parameters (--op channel.setup), or every operation in one line. | `op` | read-only |
+| `app.status` | Counts, the sending channel and its last error, whether AI writing help and the web address work. | — | read-only |
+| `app.context` | What the person has open right now (screen, issue, subscriber). | — | read-only |
+
+### home
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `home.get` | Home: setup steps left, subscribers, growth, the last issue against your average, drafts, scheduled and sending issues, recent subscribers, open jobs. | — | read-only |
+
+### subscribers
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `subscribers.list` | Subscribers by filter, with counts by status, tags and custom fields. | `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `sort` (newest|oldest|email|name|active), `limit` (number), `offset` (number) | read-only |
+| `subscribers.get` | One subscriber: details, consent, timeline, issues sent. | `subscriber`! | read-only |
+| `subscribers.add` | Add someone (or update them by email). People who left stay out. | `email`!, `first_name`, `last_name`, `name`, `tags`, `fields` (json), `notes`, `consent`, `source` | — |
+| `subscribers.update` | Change details, tags, fields, notes, or subscribe/unsubscribe. | `subscriber`!, `new_email`, `first_name`, `last_name`, `tags`, `fields` (json), `notes`, `status` (subscribed|unsubscribed), `consent`, `reason` | — |
+| `subscribers.unsubscribe` | Unsubscribe by token (from a reply subject), email or id. | `subscriber`, `email`, `token`, `reason` | — |
+| `subscribers.mark-bounced` | Their email bounced: no more emails. | `subscriber`, `email`, `token`, `reason` | — |
+| `subscribers.mark-complained` | They marked an email as spam: no more emails. | `subscriber`, `email`, `token`, `reason` | — |
+| `subscribers.bulk` | Tag, untag or unsubscribe many, by ids or a filter. | `action`! (tag|untag|unsubscribe), `tags`, `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean), `reason` | — |
+| `subscribers.delete` | Delete people and their history for good. | `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean) | destructive (the person approves) |
+| `subscribers.import-preview` | What a CSV import would do: mapping and counts. | `csv`!, `mapping` (json), `has_header` (boolean) | read-only |
+| `subscribers.import` | Import a CSV (consent=true required). | `csv`!, `consent`! (boolean), `mapping` (json), `has_header` (boolean), `tags`, `update_existing` (boolean), `file_name` | — |
+| `subscribers.export` | The list (or a filter) as CSV text. | `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean) | read-only |
+
+### tags
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `tags.list` | Every tag with how many people have it. | — | read-only |
+| `tags.rename` | Rename a tag on everyone who has it (merges into an existing tag of that name). | `tag`!, `to`! | — |
+| `tags.remove` | Take a tag off everyone (the people stay). | `tag`! | — |
+
+### segments
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `segments.list` | Saved segments with how many people are in each, and the rule fields. | — | read-only |
+| `segments.save` | Create or change a segment: rules like [{"field":"tag","op":"has","value":"vip"},{"field":"opened","op":"within_days","value":"30"}]. | `segment`, `name`, `match` (all|any), `rules` (json) | — |
+| `segments.delete` | Delete a segment (draft issues aimed at it go back to everyone). | `segment`! | destructive (the person approves) |
+| `segments.preview` | How many people rules would match, with a few of them. | `rules`! (json), `match` (all|any) | read-only |
+
+### issues
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `issues.list` | Issues (drafts, scheduled, sending, sent) with their numbers. | `status` (all|drafts|scheduled|sending|sent), `search`, `kind` (issue|welcome), `limit` (number), `offset` (number) | read-only |
+| `issues.get` | One issue in full: blocks, design, audience (and how many it reaches), numbers, your jobs on it. | `issue`! | read-only |
+| `issues.create` | A new draft: blank, from a template, or a copy of an issue. Any issues.update field can be given too. | `template`, `from_issue`, `subject`, `preheader`, `blocks` (json), `design` (json), `audience` (json) | — |
+| `issues.update` | Change a draft or scheduled issue: subject, preview text, blocks (all of them), design (merged), audience, sender, web copy. | `issue`!, `subject`, `preheader`, `blocks` (json), `design` (json), `audience` (json), `tags`, `segment`, `from_name`, `from_email`, `reply_to`, `web` (boolean), `notes` | — |
+| `issues.duplicate` | A new draft copied from an issue (any status). | `issue`!, `subject` | — |
+| `issues.delete` | Delete an issue and its send history. | `issue`! | destructive (the person approves) |
+| `issues.preview` | The email as a person gets it: html, text, or the whole message (headers, inline images) for sending yourself. | `issue`!, `format` (html|text|both|message), `subscriber`, `to` | read-only |
+| `issues.checks` | What stands between the issue and the inbox: blocking problems and warnings (placeholders, empty links, missing alt text, size, limits). | `issue`! | read-only |
+| `issues.report` | How an issue did: sent, failed, bounced, unsubscribed, opens and clicks (when counted), clicks per link, against your average. | `issue`! | read-only |
+| `issues.recipients` | Who an issue went to and what happened to each. | `issue`!, `filter` (all|sent|failed|bounced|queued|opened|clicked|unsubscribed|skipped), `search`, `link`, `limit` (number), `offset` (number) | read-only |
+
+### blocks
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `blocks.edit` | Change one block of an issue or template: add, update (merge fields), move or remove, by --index (from 0) or --block id. | `issue`, `template`, `action`! (add|update|move|remove), `index` (number), `block`, `to` (number), `data` (json) | — |
+
+### send
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `send.now` | Send to the audience now. The person approves this call. | `issue`! | destructive (the person approves) |
+| `send.test` | Send a test to the person (or the addresses given) with [Test] before the subject. | `issue`!, `to`, `subscriber` | — |
+| `send.schedule` | Send at a time (the person can unschedule). Refused while issues.checks has blocking problems. | `issue`!, `at`! (datetime) | — |
+| `send.unschedule` | Back to draft. | `issue`! | — |
+| `send.pause` | Pause a send. | `issue`! | — |
+| `send.resume` | Resume a paused send. | `issue`! | — |
+| `send.stop` | Stop a send: emails not sent yet are skipped. | `issue`! | — |
+| `send.retry-failed` | Send again to the recipients whose email failed (never to bounced addresses). | `issue`! | destructive (the person approves) |
+
+### templates
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `templates.list` | Templates, most used first, with an outline of each. | — | read-only |
+| `templates.get` | One template in full. | `template`! | read-only |
+| `templates.preview` | A template as an email (html). | `template`! | read-only |
+| `templates.create` | A new template: blank, or saved from an issue. | `name`, `from_issue`, `about`, `subject`, `preheader`, `blocks` (json), `design` (json) | — |
+| `templates.update` | Change a template. | `template`!, `name`, `about`, `subject`, `preheader`, `blocks` (json), `design` (json) | — |
+| `templates.duplicate` | Copy a template. | `template`!, `name` | — |
+| `templates.delete` | Delete a template (issues made from it keep their content). | `template`! | destructive (the person approves) |
+| `templates.restore` | Bring back starter templates that were deleted. | — | — |
+
+### assets
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `assets.list` | Uploaded images, newest first. | `limit` (number), `offset` (number) | read-only |
+| `assets.upload` | Upload an image (PNG, JPEG, GIF, WebP) from a local file or a URL; use its id in image blocks. | `path`, `url`, `alt`, `name` | — |
+| `assets.update` | Change an image’s alt text (what it shows) or its name. | `asset`!, `alt`, `name` | — |
+| `assets.delete` | Delete an image (refused while a draft, template or the brand uses it). | `asset`! | destructive (the person approves) |
+
+### channel
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `channel.get` | The sending channel (no secrets): which, its sender address, daily limit, emails in the last 24 hours, last error. | — | read-only |
+| `channel.presets` | The ways to send: mailboxes, email services, custom SMTP, and you (agent), with what each needs and where the person gets it. | — | read-only |
+| `channel.setup` | Set up sending. Gmail: --preset gmail --username you@gmail.com --password "<app password>" --test true (saves only if the test arrives). | `test` (boolean), `preset`!, `username`, `password`, `api_key`, `from_email`, `host`, `port` (number), `security` (ssl|starttls), `daily_limit` (number), `per_minute` (number) | — |
+| `channel.test` | Send a short test email through the channel; sending an issue needs one that worked. With the agent channel you are asked (a test_send job). | `to` | — |
+| `channel.disconnect` | Remove the sending channel and its password. | — | destructive (the person approves) |
+
+### delivery
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `delivery.next` | Channel "agent": take the next batch of finished emails to send with your email tool (raw = the whole message, base64url, for Gmail’s API). | `limit` (number), `issue`, `raw` (boolean) | — |
+| `delivery.report` | Say what happened to every email you took: [{"send":"<id>","ok":true}] or {"ok":false,"error":"...","bounced":true}. | `results`! (json) | — |
+
+### settings
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `settings.get` | Sender, footer, brand, web address (tunnel: the free one and how it is going), open/click counting, double opt-in, signup form, welcome email. | — | read-only |
+| `settings.update` | Change settings (only what is given). | `sender_name`, `sender_email`, `reply_to`, `newsletter_name`, `about`, `org_name`, `org_address`, `footer_note`, `brand` (json), `track_opens` (boolean), `track_clicks` (boolean), `double_opt_in` (boolean), `welcome_on` (boolean), `form` (json), `auto_check_replies` (boolean), `timezone`, `public_url`, `address_change_seen` (boolean) | — |
+| `settings.check-public` | Check that the web address reaches this app. | — | — |
+| `settings.tunnel-start` | Get a free web address: a Cloudflare quick tunnel to this app’s public pages (downloads cloudflared once, checked). It changes when this computer restarts. Follow it in settings.get tunnel. The person approves this call. | — | destructive (the person approves) |
+| `settings.tunnel-stop` | Turn the free web address off. The signup page and the links in emails already sent stop working. The person approves this call. | — | destructive (the person approves) |
+
+### growth
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `growth.get` | Signup page and embed code, double opt-in, the welcome email, people waiting to confirm, where subscribers came from. | — | read-only |
+| `growth.welcome` | The welcome email issue (made from the starter on first use); edit it with issues.update. | — | — |
+
+### jobs
+
+| Operation | What it does | Params | Flags |
+| --- | --- | --- | --- |
+| `jobs.list` | Work the person asked you for (open by default). | `status` (open|all|done), `limit` (number) | read-only |
+| `jobs.get` | One job: what to do, the brief, the issue. | `job`, `request` | read-only |
+| `jobs.start` | Open a job (the person sees you working on it). | `job`, `request` | — |
+| `jobs.done` | Close a job with a note for the person. | `job`, `request`, `note`, `result` (json) | — |
+| `jobs.fail` | Close a job you could not do, saying why. | `job`, `request`, `note`! | — |
+
+Screen-only routes (not declared to agents): `app.ui`, `send.pump`, `jobs.ask`, `jobs.retry`, `jobs.cancel`, `ai.status`, `ai.subjects`, `ai.rewrite`, `ai.draft`.
+<!-- /gen:operations -->
+
+### Work the app asks for
+
+Each kind of work is one trigger (`events.json`) carrying `request`: the
+job. It reaches you as a task: claim it with `a2app <app> tasks next` (a
+claim lasts about a minute, so send `a2app <app> tasks progress <task id> --step "..."`
+while you work). Open the job with `jobs.start --request <payload.request>`
+(or `--job`), read it with `jobs.get`, do it with the ordinary operations,
+close it with `jobs.done --note "..."` (what you did, what the person should
+look at) or `jobs.fail --note "why"`, then finish the task with
+`a2app <app> tasks complete <task id> --summary "..."`. The person sees the
+job's state where they asked for it. A job is never asked twice while one is
+open; one nobody opened in a day shows them Retry. Requests of one kind are
+spaced at least 10 seconds apart; one that had to wait is sent within a minute. `app.help --op <name>`
+lists any operation's parameters.
+
+- `issue_draft_requested` (job kind `draft`): write the issue from the
+  brief. `issues.get --issue <job.issue>` first; keep what the person wrote
+  unless the brief says otherwise; `issues.update` with subject, preheader
+  and blocks. Write in their voice; never invent facts, numbers or links:
+  leave `[placeholders]` (issues.checks lists each one; a template's own
+  placeholder left untouched stops the send until it is replaced). Never send.
+- `issue_review_requested` (`review`): `issues.get`, `issues.checks`,
+  `issues.preview`. Fix plain mistakes yourself (spelling, broken links,
+  placeholders you can fill from the issue itself) with `issues.update` or
+  `blocks.edit`; everything else (subject ideas, unclear parts, facts to
+  check) goes in the note. Never send.
+- `delivery_requested` (`delivery`, or `test_send`): sending is set to
+  you. For `test_send` with no issue (the person set up sending through you):
+  `result.message` is the finished test email (`raw` is the whole message as
+  base64url): send it to `result.to` exactly as given. For `test_send` with an
+  issue: `issues.preview --issue <job.issue> --format message --to <address>`
+  for each address in the job's `result.to`, and send it with "[Test] "
+  before the subject. Sending through you counts as working only after a test
+  you finished (`jobs.done`) or emails you reported delivered. For `delivery`: loop `delivery.next` (a batch of
+  finished emails; `raw` is the whole message as base64url, which Gmail's
+  API `users.messages.send` takes as it is), send each exactly as given, one
+  email per person, then `delivery.report --results '[{"send":"<id>","ok":true}]'`
+  with every email you took (`"ok":false,"error":"...","bounced":true` for a
+  bounce). Repeat until delivery.next says nothing is left. Emails you take
+  and never report become "failed, not confirmed" after two hours.
+- `replies_check_requested` (`replies`): read the inbox of the sending
+  address since the last check. Unsubscribe replies have the subject
+  "Unsubscribe <token>": `subscribers.unsubscribe --token <token>`; other
+  "please stop" replies: `--email`. Bounce messages (mailer-daemon, "Undelivered
+  Mail Returned"): `subscribers.mark-bounced --email --reason` (the
+  `X-Newsletter-Ref` header in the returned message is the send's token).
+  Spam complaint reports: `subscribers.mark-complained`. Note the counts and
+  replies worth the person's reading. Change nothing else.
+- `list_import_requested` (`import`): get the list from where the brief
+  says (a file, a sheet, another platform's export), check it with
+  `subscribers.import-preview --csv @file.csv`, then `subscribers.import --consent true`
+  only when the person confirmed these people agreed to get the newsletter
+  (ask them if the brief does not say). Note what was added, updated and
+  left out.
 
 ## Checklist
 
-Build and verification tasks live in `reference/tasks.md`.
+Build and verification tasks live in `reference/tasks.md`; the binding spec is `reference/requirements.md`.
 
-See `reference/requirements.md` (binding). Feature checklist:
-
-- [x] Sidebar (collapsible; bottom tab bar on phones) with Dashboard, Campaigns, Subscribers, Templates, Schedule, Settings; theme from the host
-- [x] Dashboard: briefing, campaigns in progress, quick start, recent sends, growth chart, audience split
-- [x] Subscribers: list, search, status and tag filters, add (upsert by email), edit drawer, remove, CSV import, CSV export
-- [x] Templates: cards, blank template, editor with autosave, duplicate, delete, start a campaign (copies content, counts a use)
-- [x] Campaigns: cards with status filters, new, duplicate, delete, cancel a schedule
-- [x] Campaign editor: sender and subject fields, block palette, inline rich text, drag and context-menu ordering, per-block style, design, autosave, Audience and Review tabs, AI writer, schedule, send now (audience snapshot, no email)
-- [x] Schedule: month calendar and agenda with cancel; the minute scheduler records due sends
-- [x] Settings: integration state (email delivery never connected, AI writer), sender name and email, reply-to, footer organization and address (all stored)
-- [x] Every screen action has an operation; campaigns, templates, settings and recipients are reached through operations only
+- [x] Real sending: SMTP presets (Gmail, Workspace, iCloud, Yahoo, Zoho, Fastmail, Microsoft 365, Mailgun, SES, SMTP2GO, Mailjet, SendGrid, custom), Resend/Postmark/Brevo by API key, the agent's own email, CraftBot Gmail
+- [x] A send engine with pace, rolling daily limits, pause/resume/stop, retries, bounces, crash safety
+- [x] Unsubscribe in every email (one-click with a web address, a mailto reply without)
+- [x] Images as uploads (inline or hosted), never data: URLs
+- [x] Subscribers with tags, custom fields, segments, statuses, consent, CSV import with preview, export, timelines
+- [x] Issues: block editor, templates, brand, checks, tests, schedule, reports, calendar
+- [x] Growth: signup page and form, double opt-in, welcome email
+- [x] A free web address in one click (Cloudflare quick tunnel, kept running across app restarts), or the person's own
+- [x] The agent: every action as an operation, five kinds of work it is asked for, approvals on sending and deleting
+- [x] Upgrade from 1.0 in place (`1765584000_newsletter_v2.js`)

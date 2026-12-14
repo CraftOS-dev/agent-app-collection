@@ -124,10 +124,10 @@
       "agentAppVersion": "0.1.0",
       "toolkit": "blueprint-pocketbase-kit",
       "name": "Newsletter Tool",
-      "description": "Newsletter workspace: subscribers with tags and CSV import and export, a drag-and-drop email builder with pre-built templates, AI-drafted copy from your AI agent's language model, a send calendar with scheduling, and a send history that keeps each campaign's audience. It prepares and records campaigns but does not deliver email itself: mail them from your email service, or have your agent send them.",
+      "description": "Your email newsletter, sent for real from your own computer. Send through Gmail with an app password, any mailbox or SMTP server (iCloud, Yahoo, Zoho, Fastmail, Microsoft 365, Mailgun, Amazon SES and more), Resend, Postmark or Brevo by API key, or let your AI agent send with its own email. Write issues in a block editor with templates and your brand, uploaded images that show in every inbox, personal tags, previews, test emails and checks before sending; schedule them, and watch each send with pause, resume and retry. Subscribers with tags, custom fields, saved segments, CSV import with a preview, and a timeline per person; every email has an unsubscribe link, and people who leave or bounce are never emailed again. Get a free web address in one click for a signup page and form, double opt-in, a welcome email, one-click unsubscribe and open counts; with your own address, click counts too. Home shows how the list grows and how each issue did. Your agent can do everything you can, writes and reviews issues, checks replies for unsubscribes and bounces, and never sends or deletes without your approval.",
       "folder": "newsletter-tool",
-      "tags": ["newsletter", "marketing", "email", "AI", "productivity"],
-      "version": "1.0.0"
+      "tags": ["newsletter", "email", "marketing", "subscribers", "AI"],
+      "version": "2.0.0"
     },
     {
       "id": "craft-sheets",

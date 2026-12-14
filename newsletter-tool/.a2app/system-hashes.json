@@ -1,5 +1,5 @@
 {
-  "manifest.json": "sha256:ee42891902383a5087cdd3ae0e4d1a2a683030f1f0f56b1896cfbffec1f373f6",
+  "manifest.json": "sha256:2b971f70ecafd992d0e76553f8aab8299c5b326ccb41063ce8a9efb29a4e61fc",
   "pb-serve.mjs": "sha256:e204c47475acc99d50b6eec65450005da569910bfbb88fad9afdbbcaf9f2abf2",
   "pb-fetch.mjs": "sha256:eda088280ee1074c67dd69cc3cef6ad5831be40c60ca0e842445dbdc1d9bce56",
   "pb-check.mjs": "sha256:c01e49a9e9b3cf781454fbe24192752fc058e5071d57a07a0ca558f0f7ebf923",
