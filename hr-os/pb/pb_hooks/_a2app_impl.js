@@ -50,7 +50,6 @@ var PROTOCOL_VERSION = "0.1";
 
 var TASK_TIMEOUT_MS = 60000;
 var TASK_MAX_DELIVERIES = 5;
-var APPROVAL_TTL_MS = 10 * 60 * 1000;
 var IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
 var EVENT_RETENTION = 5000;
 var AUDIT_RETENTION = 5000;
@@ -346,6 +345,11 @@ function describeDeps(d, binding) {
     conventions: function () {
       return conventionsOf(d);
     },
+    // The app's manual, read fresh: an edit to it is what the next agent reads.
+    manual: function () {
+      var text = readText("AGENT_APP.md");
+      return text !== null && String(text).trim() !== "" ? String(text) : null;
+    },
   };
 }
 
@@ -355,6 +359,7 @@ function conventionsOf(d) {
     labels: "Resolve a label to an id by a filtered read on the entity's label field; on multi-match, ask or fail — never pick.",
     dates: "Relative words (\"tomorrow\") are rejected by the app; resolve them to ISO 8601 client-side.",
     honesty: "If the app cannot express what was asked, say so instead of approximating into a wrong field.",
+    many: "Any operation runs for many in one call: pass `items`, a list of that operation's arguments (CLI: --items '[{...},{...}]'); other arguments apply to every item. Every item is checked before any runs.",
   };
   var keys = Object.keys(d.conventions || {});
   for (var i = 0; i < keys.length; i++) out[keys[i]] = d.conventions[keys[i]];
@@ -1447,9 +1452,16 @@ function deleteHook(e) {
   }
   if (!stash) return e.next();
   var id = e.record.id;
-  e.app.delete(e.record);
-  writeAudit(stash.ctx, "data:" + stash.entity, id, "ok");
-  return e.json(200, { a2app: true, ok: true, deleted: id });
+  // The delete goes on down PocketBase's own chain, so the app's own delete
+  // hooks (its guards) run for an agent exactly as they do for a person.
+  try {
+    var out = e.next();
+    writeAudit(stash.ctx, "data:" + stash.entity, id, "ok");
+    return out;
+  } catch (thrown) {
+    writeAudit(stash.ctx, "data:" + stash.entity, id, "rejected", "refused");
+    throw thrown;
+  }
 }
 
 /* =============================================================== operations */
@@ -1471,8 +1483,73 @@ function paramFields(op) {
 }
 
 /**
+ * The calls one request makes: the arguments as given, or, when the operation
+ * does not declare its own `items` and the caller passed a list there, one set of
+ * arguments per item, each over the call's other arguments. Any operation runs
+ * for many in one call this way, with no code of the app's.
+ */
+function callsOf(op, args) {
+  var params = op.params || {};
+  if (Object.prototype.hasOwnProperty.call(params, "items") || !Object.prototype.hasOwnProperty.call(args, "items")) {
+    return { calls: [args], batch: false };
+  }
+  var list = args.items;
+  var ok = Array.isArray(list) && list.length > 0;
+  for (var i = 0; ok && i < list.length; i++) ok = list[i] !== null && typeof list[i] === "object" && !Array.isArray(list[i]);
+  if (!ok) {
+    return {
+      reply: err(400, C().ERROR_CODES.INVALID_STRING, "`items` is a non-empty list of argument objects, one per call: [{...}, {...}].", {
+        field: "items",
+        expected: "a list of objects",
+      }),
+    };
+  }
+  var shared = {};
+  for (var k in args) if (Object.prototype.hasOwnProperty.call(args, k) && k !== "items") shared[k] = args[k];
+  var calls = [];
+  for (var j = 0; j < list.length; j++) {
+    var one = {};
+    for (var s in shared) one[s] = shared[s];
+    for (var m in list[j]) if (Object.prototype.hasOwnProperty.call(list[j], m)) one[m] = list[j][m];
+    calls.push(one);
+  }
+  return { calls: calls, batch: true };
+}
+
+/** Every violation of every call, each naming its item; null when all pass. */
+function guardCalls(op, calls, batch) {
+  var core = C();
+  var all = [];
+  for (var i = 0; i < calls.length; i++) {
+    var v = core.validate(paramFields(op), calls[i], { requireRequired: true });
+    for (var j = 0; j < v.length; j++) {
+      if (batch) v[j].item = i;
+      all.push(v[j]);
+    }
+  }
+  if (all.length === 0) return null;
+  var reply = guardEnvelope(all, nowIso());
+  if (batch) {
+    reply.json.item = all[0].item;
+    reply.json.message = "Item " + all[0].item + ": " + reply.json.message;
+    reply.json.violations = all.map(function (x) {
+      return { item: x.item, code: x.code, field: x.field, expected: x.expected, got: x.got };
+    });
+  }
+  return reply;
+}
+
+/** An issued agent credential: its destructive calls wait for a person. The
+ *  app's own token (the host's tools, acting for the person), the app's View
+ *  and a signed-in person act themselves, and run. */
+function isAgentGrant(grant) {
+  return !!grant && grant.credentialId !== "cred_local";
+}
+
+/**
  * Everything before the work: rate, credential + scope, the argument guard,
- * idempotency, approval. Returns `{ reply }` to refuse, or `{ state }`.
+ * idempotency, and a person's approval for an agent's destructive call. Returns
+ * `{ reply }` to refuse, or `{ state }`.
  */
 function preflight(e, d, op) {
   var core = C();
@@ -1483,14 +1560,32 @@ function preflight(e, d, op) {
   if (authz.reply) return { reply: authz.reply };
   var ctx = authz.ctx;
   var args = bodyOf(e);
+  var grant = grantByToken(d, presentedToken(e));
 
-  var violations = core.validate(paramFields(op), args, { requireRequired: true });
-  if (violations.length) {
-    writeAudit(ctx, "op:" + op.name, null, "rejected", violations[0].code);
-    return { reply: guardEnvelope(violations, nowIso()) };
+  // A person approved this call: it runs now, as the agent that asked, with the
+  // arguments the person saw. Only the app itself sends this (approvals()).
+  var approvedId = headerOf(e, "X-A2App-Run-Approved");
+  var approved = null;
+  if (approvedId !== "") {
+    if (!grant || grant.credentialId !== "cred_local") return { reply: err(403, "not_a_person", "Only the app runs an approved call.") };
+    var held = kvGet("approval", approvedId);
+    approved = held ? held.value : null;
+    if (!approved || approved.status !== "running" || approved.operation !== op.name) {
+      return { reply: err(409, core.ERROR_CODES.APPROVAL_DECIDED, "This approval is not waiting to run.") };
+    }
+    args = approved.args || {};
+    ctx = { credentialId: approved.credentialId, agentName: approved.agentName, principal: approved.principal };
   }
 
-  var idemKey = headerOf(e, "Idempotency-Key");
+  var made = callsOf(op, args);
+  if (made.reply) return { reply: made.reply };
+  var refused = guardCalls(op, made.calls, made.batch);
+  if (refused) {
+    writeAudit(ctx, "op:" + op.name, null, "rejected", refused.json.code);
+    return { reply: refused };
+  }
+
+  var idemKey = approved ? "" : headerOf(e, "Idempotency-Key");
   if (idemKey !== "") {
     var prior = kvGet("idem", "op:" + op.name + "|" + idemKey);
     if (prior && prior.value) {
@@ -1498,24 +1593,272 @@ function preflight(e, d, op) {
     }
   }
 
-  if (op.destructive) {
-    var key = core.approvalKey(op.name, args);
-    var provided = headerOf(e, "X-A2App-Approval") || headerOf(e, "X-LUI-Approval");
-    if (provided === "") {
-      kvPut("approval", key, { operation: op.name }, APPROVAL_TTL_MS);
-      return { reply: err(428, core.ERROR_CODES.APPROVAL_REQUIRED, 'Operation "' + op.name + '" is destructive and requires approval.', { approvalKey: key }) };
-    }
-    var issued = provided === key ? kvGet("approval", key) : null;
-    if (!issued) {
-      return { reply: err(428, core.ERROR_CODES.APPROVAL_REQUIRED, "Approval key does not match this exact call (or has expired).", { approvalKey: key }) };
-    }
-    kvDelete("approval", key);
+  if (op.destructive && approved === null && isAgentGrant(grant)) {
+    return { reply: viaApproval(e, op, args, ctx, grant) };
   }
-  if (grantByToken(d, presentedToken(e))) {
-    var refused = actAsOperator(e, d);
-    if (refused) return { reply: refused };
+  var standing = null;
+  if (approved && approved.principalCollection) standing = actAsAccount(e, approved);
+  else if (grant) standing = actAsOperator(e, d);
+  if (standing) return { reply: standing };
+  return {
+    state: {
+      name: op.name,
+      args: args,
+      calls: made.calls,
+      batch: made.batch,
+      ctx: ctx,
+      idemKey: idemKey,
+      readOnly: op.readOnly === true,
+    },
+  };
+}
+
+/* ================================================================ approvals */
+
+var APPROVAL_PENDING_MS = 24 * 60 * 60 * 1000;
+var APPROVAL_KEPT_MS = 24 * 60 * 60 * 1000;
+
+/** Where this app is reached, for a link handed to a person. */
+function originOf(e) {
+  var pub = $os.getenv("A2APP_PUBLIC_URL");
+  if (pub) {
+    var m = /^(https?:\/\/[^/]+)/.exec(String(pub));
+    if (m) return m[1];
   }
-  return { state: { name: op.name, args: args, ctx: ctx, idemKey: idemKey, readOnly: op.readOnly === true } };
+  return "http://" + hostOf(e);
+}
+
+function approvalUrl(e, id) {
+  return originOf(e) + ACCOUNT_URL + "#approval=" + encodeURIComponent(id);
+}
+
+/** Every approval request still kept. */
+function approvalRows() {
+  var out = [];
+  try {
+    var rows = $app.findRecordsByFilter(C_KV, "kind = 'approval'", "", 1000, 0);
+    for (var i = 0; i < rows.length; i++) {
+      var exp = rows[i].getFloat("expires");
+      if (exp > 0 && exp < Date.now()) continue;
+      var v = JSON.parse(rows[i].getString("value") || "null");
+      if (v && v.id) out.push(v);
+    }
+  } catch (_e) {
+    /* no state collection yet: nothing kept */
+  }
+  // Newest first, as a person reads a list of what waits for them.
+  out.sort(function (x, y) {
+    return String(y.createdAt).localeCompare(String(x.createdAt));
+  });
+  return out;
+}
+
+function saveApproval(row) {
+  var keep = row.status === "pending" ? Date.parse(row.expiresAt) - Date.now() : APPROVAL_KEPT_MS;
+  kvPut("approval", row.id, row, Math.max(1, keep));
+}
+
+/**
+ * An agent's destructive call: collect what a person decided, or open (or find)
+ * the request they decide. The reference adapter's `viaApproval`, on this
+ * adapter's state.
+ */
+function viaApproval(e, op, args, ctx, grant) {
+  var core = C();
+  ensureState($app);
+  var call = core.callFingerprint(op.name, args);
+  var rows = approvalRows();
+  var open = null;
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r.collected && r.call === call && r.credentialId === ctx.credentialId && r.principal === ctx.principal) open = r;
+  }
+  if (open && open.status !== "pending" && open.status !== "changed" && open.status !== "running") {
+    open.collected = true;
+    saveApproval(open);
+    var approval = core.approvalWire(open, approvalUrl(e, open.id));
+    if (open.status === "done") {
+      var body = { a2app: true, ok: true, operation: op.name, approval: approval };
+      if (Object.prototype.hasOwnProperty.call(args, "items") && Array.isArray(open.result)) body.results = open.result;
+      else body.result = open.result;
+      return reply(200, body);
+    }
+    if (open.status === "declined") {
+      return err(403, core.ERROR_CODES.APPROVAL_DECLINED, (open.decidedBy || "A person") + ' declined "' + op.name + '". It did not run.', {
+        operation: op.name,
+        approval: approval,
+      });
+    }
+    var failure = open.error || { status: 500, code: "operation_failed", message: '"' + op.name + '" failed.' };
+    var extra = {};
+    var fx = failure.extra || {};
+    for (var fk in fx) extra[fk] = fx[fk];
+    extra.operation = op.name;
+    extra.approval = approval;
+    return err(failure.status, failure.code, failure.message, extra);
+  }
+  if (open && open.status === "running") {
+    return err(409, "approval_running", '"' + op.name + '" was approved and is running now. Make the same call again in a moment for its result.', {
+      operation: op.name,
+    });
+  }
+  if (open && open.status === "changed") {
+    open.collected = true;
+    saveApproval(open);
+    open = null;
+  }
+  var row = open;
+  if (row === null) {
+    var now = Date.now();
+    row = {
+      id: "apr_" + $security.randomStringWithAlphabet(24, "0123456789abcdef"),
+      operation: op.name,
+      args: args,
+      call: call,
+      credentialId: ctx.credentialId,
+      principal: ctx.principal,
+      principalCollection: grant && grant.principalCollection ? grant.principalCollection : null,
+      agentName: ctx.agentName || null,
+      role: "owner",
+      preview: null,
+      status: "pending",
+      createdAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + APPROVAL_PENDING_MS).toISOString(),
+      decidedAt: null,
+      decidedBy: null,
+      collected: false,
+    };
+    saveApproval(row);
+    writeAudit(ctx, "op:" + op.name, null, "rejected", core.ERROR_CODES.APPROVAL_REQUIRED);
+  }
+  var url = approvalUrl(e, row.id);
+  return err(428, core.ERROR_CODES.APPROVAL_REQUIRED, core.approvalMessage(op.name, url), {
+    operation: op.name,
+    approval: { id: row.id, status: row.status, url: url, expiresAt: row.expiresAt },
+  });
+}
+
+/** A credential by id, still good, or null. */
+function grantById(d, credentialId) {
+  if (credentialId === "cred_local") return d.localToken !== "" ? { credentialId: "cred_local" } : null;
+  try {
+    var rows = $app.findRecordsByFilter(C_KV, "kind = 'grant'", "", 1000, 0);
+    for (var i = 0; i < rows.length; i++) {
+      var exp = rows[i].getFloat("expires");
+      if (exp > 0 && exp < Date.now()) continue;
+      var v = JSON.parse(rows[i].getString("value") || "null");
+      if (v && v.credentialId === credentialId) return v;
+    }
+  } catch (_e) {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Approval requests (spec/v0_2/approvals.md).
+ *
+ *   GET  /api/_a2app/approvals            a person: every request; an agent: its own
+ *   GET  /api/_a2app/approvals/{id}       one request
+ *   POST /api/_a2app/approvals/{id}       a person decides: {"approve": true|false}
+ *
+ * Approving runs the call through the app's own route for the operation, as the
+ * agent that asked, with the arguments the person was shown: the adapter sends
+ * that request to itself, marked with the request's id, and keeps its answer.
+ */
+function approvals(e, id) {
+  var core = C();
+  var d = decl();
+  var binding = makeBinding(d);
+  var limited = rateGate(e, "ops");
+  if (limited) return send(e, limited);
+  var method = methodOf(e);
+  var authz = authorize(e, d, binding, { scope: null, isWrite: method !== "GET" });
+  if (authz.reply) return send(e, authz.reply);
+  var ctx = authz.ctx;
+  if (ctx.credentialId === "anonymous") {
+    return send(e, err(401, core.ERROR_CODES.AGENT_TOKEN_REQUIRED, "Approvals are decided by a person, signed in to the app."));
+  }
+  var grant = grantByToken(d, presentedToken(e));
+  var agent = isAgentGrant(grant);
+  var owner = !agent && ctx.principal === "owner";
+  var sees = function (row) {
+    return agent ? row.credentialId === ctx.credentialId : owner || row.principal === ctx.principal;
+  };
+
+  if (!id) {
+    var status = queryOf(e)["status"];
+    var list = approvalRows().filter(function (row) {
+      return sees(row) && (status === undefined || status === "" || row.status === status);
+    });
+    return e.json(200, {
+      a2app: true,
+      approvals: list.map(function (row) {
+        return core.approvalWire(row, approvalUrl(e, row.id));
+      }),
+    });
+  }
+
+  var held = kvGet("approval", id);
+  var row = held ? held.value : null;
+  if (!row || !sees(row)) return send(e, err(404, core.ERROR_CODES.APPROVAL_NOT_FOUND, 'No approval request "' + id + '".'));
+  if (method === "GET") return e.json(200, { a2app: true, approval: core.approvalWire(row, approvalUrl(e, row.id)) });
+  if (agent) {
+    return send(e, err(403, "not_a_person", "A person decides an approval request, on the app's account page. An agent's credential cannot.", { url: approvalUrl(e, row.id) }));
+  }
+  if (row.status !== "pending") {
+    return send(e, err(409, core.ERROR_CODES.APPROVAL_DECIDED, "This request was decided already: " + row.status + ".", { approval: core.approvalWire(row, approvalUrl(e, row.id)) }));
+  }
+  var body = bodyOf(e);
+  if (typeof body.approve !== "boolean") return send(e, err(400, "usage", 'Decide with {"approve": true} or {"approve": false}.'));
+  row.decidedAt = nowIso();
+  row.decidedBy = ctx.principal === "owner" ? "the owner" : ctx.principal;
+  var finish = function (next) {
+    saveApproval(next);
+    return e.json(200, { a2app: true, approval: core.approvalWire(next, approvalUrl(e, next.id)) });
+  };
+  if (body.approve === false) {
+    row.status = "declined";
+    writeAudit(ctx, "approval:" + row.operation, row.id, "rejected", core.ERROR_CODES.APPROVAL_DECLINED);
+    return finish(row);
+  }
+  if (!grantById(d, row.credentialId)) {
+    row.status = "failed";
+    row.error = { status: 401, code: "credential_revoked", message: "The agent's credential ended before the approval: nothing ran. The agent can ask again." };
+    return finish(row);
+  }
+  if (d.localToken === "") {
+    row.status = "failed";
+    row.error = { status: 503, code: "owner_unavailable", message: "The app has no local credential to run an approved call with." };
+    return finish(row);
+  }
+  row.status = "running";
+  saveApproval(row);
+  var answer = null;
+  try {
+    answer = $http.send({
+      url: "http://" + hostOf(e) + "/api/ops/" + encodeURIComponent(row.operation),
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-A2App-Token": d.localToken, "X-A2App-Run-Approved": row.id },
+      body: JSON.stringify(row.args || {}),
+      timeout: 120,
+    });
+  } catch (thrown) {
+    answer = { statusCode: 500, json: { code: "operation_failed", message: "The approved call could not be run: " + String((thrown && thrown.message) || thrown) } };
+  }
+  var json = answer && answer.json && typeof answer.json === "object" ? answer.json : {};
+  var code = Number(answer && answer.statusCode) || 500;
+  writeAudit(ctx, "approval:" + row.operation, row.id, code < 300 ? "ok" : "rejected");
+  if (code < 300) {
+    row.status = "done";
+    row.result = json.results !== undefined ? json.results : json.result === undefined ? null : json.result;
+  } else {
+    row.status = "failed";
+    var extra = {};
+    for (var k in json) if (["a2app", "ok", "code", "message"].indexOf(k) < 0) extra[k] = json[k];
+    row.error = { status: code, code: String(json.code || "operation_failed"), message: String(json.message || '"' + row.operation + '" failed.'), extra: extra };
+  }
+  return finish(row);
 }
 
 function opsChain(e, d, op) {
@@ -1581,6 +1924,98 @@ function mirrorArgsToQuery(e, args) {
  * its error body becomes the refusal. A non-JSON answer (a file download) is
  * passed through as the handler wrote it.
  */
+/**
+ * One call of an operation's work, with what it answered captured: returned,
+ * written with `ev.json`, written as something else (a file), or thrown. In a
+ * batch a written non-JSON answer is refused, not sent: the batch answers once.
+ */
+function captureRun(ev, fn, args, ctx, batch) {
+  var captured = null;
+  var passthrough = false;
+  var shim = Object.create(ev);
+  shim.json = function (status, body) {
+    captured = { status: status, body: body };
+    return null;
+  };
+  var writers = ["string", "html", "blob", "noContent", "redirect", "stream", "file", "fileFS", "xml"];
+  for (var w = 0; w < writers.length; w++) {
+    (function (m) {
+      var real = null;
+      try {
+        real = ev[m];
+      } catch (_e) {
+        real = null;
+      }
+      if (typeof real !== "function") return;
+      shim[m] = function () {
+        passthrough = true;
+        return batch ? null : real.apply(ev, arguments);
+      };
+    })(writers[w]);
+  }
+  try {
+    var returned = fn(shim, args, ctx);
+    if (passthrough) return { passthrough: true, returned: returned };
+    if (captured === null) captured = { status: 200, body: returned === undefined ? null : returned };
+    return { captured: captured };
+  } catch (thrown) {
+    return { thrown: thrown };
+  }
+}
+
+/** The request as one item of a batch sees it: the item's arguments are its
+ *  body and its query, everything else is the request's own. */
+function itemEvent(e, args) {
+  var info = null;
+  try {
+    info = e.requestInfo();
+  } catch (_e) {
+    info = null;
+  }
+  var query = {};
+  for (var k in args) {
+    if (!Object.prototype.hasOwnProperty.call(args, k)) continue;
+    var v = args[k];
+    if (v !== null && v !== undefined && typeof v !== "object") query[k] = String(v);
+  }
+  var fake = {
+    auth: info ? info.auth : null,
+    headers: info ? info.headers : {},
+    method: info ? info.method : "POST",
+    context: info ? info.context : "",
+    body: args,
+    query: query,
+  };
+  var ev = Object.create(e);
+  ev.requestInfo = function () {
+    return fake;
+  };
+  return ev;
+}
+
+/** A captured answer as the protocol's: `{ ok: true, result }` or the refusal. */
+function settle(name, outcome) {
+  if (outcome.thrown !== undefined) {
+    var thrown = outcome.thrown;
+    var status = statusOfError(thrown);
+    var data = thrown && thrown.extra !== undefined ? thrown.extra : undefined;
+    var message = String((thrown && thrown.message) || thrown);
+    var code = status >= 500 ? "operation_failed" : data && typeof data.code === "string" ? data.code : codeForStatus(status);
+    if (status >= 500) console.error("[a2app] operation " + name + " failed: " + message);
+    var out = { a2app: true, ok: false, code: code, message: status >= 500 ? 'Operation "' + name + '" failed: ' + message : message, operation: name };
+    if (data !== undefined) out.data = data;
+    return { ok: false, status: status, body: out };
+  }
+  var st = Number(outcome.captured.status) || 200;
+  if (st >= 200 && st < 300) return { ok: true, result: outcome.captured.body === undefined ? null : outcome.captured.body };
+  var b = outcome.captured.body && typeof outcome.captured.body === "object" ? outcome.captured.body : {};
+  var refusal = typeof b.code === "string" ? b.code : b.data && typeof b.data.code === "string" ? b.data.code : codeForStatus(st);
+  var msg = typeof b.message === "string" ? b.message : typeof b.error === "string" ? b.error : 'Operation "' + name + '" was refused.';
+  var body = { a2app: true, ok: false, code: refusal, message: msg, operation: name };
+  if (b.data !== undefined) body.data = b.data;
+  return { ok: false, status: st, body: body };
+}
+
 function op(e, name, fn) {
   var state = null;
   try {
@@ -1598,67 +2033,46 @@ function op(e, name, fn) {
     state = pre.state;
   }
 
-  var captured = null;
-  var passthrough = false;
-  var shim = Object.create(e);
-  shim.json = function (status, body) {
-    captured = { status: status, body: body };
-    return null;
-  };
-  var writers = ["string", "html", "blob", "noContent", "redirect", "stream", "file", "fileFS", "xml"];
-  for (var w = 0; w < writers.length; w++) {
-    (function (m) {
-      var real = null;
-      try {
-        real = e[m];
-      } catch (_e) {
-        real = null;
+  if (state.batch) {
+    var results = [];
+    for (var bi = 0; bi < state.calls.length; bi++) {
+      var outcome = captureRun(itemEvent(e, state.calls[bi]), fn, state.calls[bi], state.ctx, true);
+      if (outcome.passthrough) {
+        outcome = { thrown: { status: 400, message: 'Item ' + bi + ': "' + name + '" answers with a file, so it runs one call at a time.' } };
       }
-      if (typeof real !== "function") return;
-      shim[m] = function () {
-        passthrough = true;
-        return real.apply(e, arguments);
-      };
-    })(writers[w]);
-  }
-
-  mirrorArgsToQuery(e, state.args);
-
-  var returned;
-  try {
-    returned = fn(shim, state.args, state.ctx);
-  } catch (thrown) {
-    var status = statusOfError(thrown);
-    var data = thrown && thrown.extra !== undefined ? thrown.extra : undefined;
-    var message = String((thrown && thrown.message) || thrown);
-    var code = status >= 500 ? "operation_failed" : data && typeof data.code === "string" ? data.code : codeForStatus(status);
-    writeAudit(state.ctx, "op:" + name, null, "rejected", code);
-    if (status >= 500) console.error("[a2app] operation " + name + " failed: " + message);
-    var extra = { operation: name };
-    if (data !== undefined) extra.data = data;
-    return send(e, err(status, code, status >= 500 ? 'Operation "' + name + '" failed: ' + message : message, extra));
-  }
-  if (passthrough) {
-    if (!state.readOnly) markDataChanged();
-    writeAudit(state.ctx, "op:" + name, null, "ok");
-    return returned;
-  }
-  if (captured === null) captured = { status: 200, body: returned === undefined ? null : returned };
-
-  var st = Number(captured.status) || 200;
-  if (st >= 200 && st < 300) {
+      var settled = settle(name, outcome);
+      if (!settled.ok) {
+        if (results.length > 0 && !state.readOnly) markDataChanged();
+        writeAudit(state.ctx, "op:" + name, null, "rejected", settled.body.code);
+        settled.body.message = "Item " + bi + ": " + settled.body.message;
+        settled.body.item = bi;
+        settled.body.results = results;
+        return e.json(settled.status, settled.body);
+      }
+      results.push(settled.result);
+    }
     if (state.idemKey) kvPut("idem", "op:" + name + "|" + state.idemKey, { recordId: name }, IDEMPOTENCY_TTL_MS);
     if (!state.readOnly) markDataChanged();
     writeAudit(state.ctx, "op:" + name, null, "ok");
-    return e.json(200, { a2app: true, ok: true, operation: name, result: captured.body === undefined ? null : captured.body });
+    return e.json(200, { a2app: true, ok: true, operation: name, results: results });
   }
-  var b = captured.body && typeof captured.body === "object" ? captured.body : {};
-  var refusal = typeof b.code === "string" ? b.code : b.data && typeof b.data.code === "string" ? b.data.code : codeForStatus(st);
-  var msg = typeof b.message === "string" ? b.message : typeof b.error === "string" ? b.error : 'Operation "' + name + '" was refused.';
-  var out = { a2app: true, ok: false, code: refusal, message: msg, operation: name };
-  if (b.data !== undefined) out.data = b.data;
-  writeAudit(state.ctx, "op:" + name, null, "rejected", refusal);
-  return e.json(st, out);
+
+  mirrorArgsToQuery(e, state.args);
+  var single = captureRun(e, fn, state.args, state.ctx, false);
+  if (single.passthrough) {
+    if (!state.readOnly) markDataChanged();
+    writeAudit(state.ctx, "op:" + name, null, "ok");
+    return single.returned;
+  }
+  var one = settle(name, single);
+  if (!one.ok) {
+    writeAudit(state.ctx, "op:" + name, null, "rejected", one.body.code);
+    return e.json(one.status, one.body);
+  }
+  if (state.idemKey) kvPut("idem", "op:" + name + "|" + state.idemKey, { recordId: name }, IDEMPOTENCY_TTL_MS);
+  if (!state.readOnly) markDataChanged();
+  writeAudit(state.ctx, "op:" + name, null, "ok");
+  return e.json(200, { a2app: true, ok: true, operation: name, result: one.result });
 }
 
 /** The catch-all `POST /api/ops/{name}`: an app route that is more specific wins. */
@@ -1699,6 +2113,7 @@ function describe(e, segments) {
     return e.json(200, core.buildFind(deps, String(q["find"]), access));
   }
   if (segments.length === 0) return e.json(200, core.buildRoot(deps, access, { all: all }));
+  if (segments.length === 1 && segments[0] === core.MANUAL_PATH) return e.json(200, core.buildManual(deps, { all: all }));
 
   var moduleName = segments[0];
   var entityName = segments[1];
@@ -1720,7 +2135,14 @@ function describe(e, segments) {
 
   var defs = binding.entities();
   var def = defs[entityName];
-  if (!def) return send(e, err(404, "unknown_entity", 'No such entity "' + entityName + '".'));
+  // Not an entity here: an operation of this module opens as its own level.
+  if ((!def || def.module !== moduleName) && recordId === undefined) {
+    for (var oi = 0; oi < d.operations.length; oi++) {
+      var o = d.operations[oi];
+      if (o.name === entityName && o.module === moduleName) return e.json(200, core.buildOperation(deps, moduleName, o, access));
+    }
+  }
+  if (!def) return send(e, err(404, "unknown_entity", 'No entity or operation "' + entityName + '" in module "' + moduleName + '".'));
   if (def.module !== moduleName) {
     return send(e, err(404, "unknown_entity", 'Entity "' + entityName + '" is in module "' + def.module + '", not "' + moduleName + '".'));
   }
@@ -1820,6 +2242,13 @@ function whoami(e) {
   var grant = grantByToken(d, presentedToken(e));
   var scopes = grant ? expandScopes(grant, binding, d) : reachAsScopes(accessFor(e, d, binding), binding, d);
   scopes.sort();
+  // Everything the app declares is written `*`: one line, read by an agent that
+  // only needs to know it has it all. A narrower reach is listed in full.
+  var every = expandScopes({ scopes: ["*"], principal: "owner" }, binding, d);
+  var whole = every.every(function (s) {
+    return scopes.indexOf(s) >= 0;
+  });
+  if (whole) scopes = ["*"];
   return e.json(200, {
     a2app: true,
     credentialId: authz.ctx.credentialId,
@@ -2286,6 +2715,7 @@ module.exports = {
   trigger: trigger,
   op: op,
   opFallback: opFallback,
+  approvals: approvals,
   afterWrite: afterWrite,
   deleteHook: deleteHook,
   bootstrap: bootstrap,

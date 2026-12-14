@@ -1,34 +1,57 @@
 #!/usr/bin/env node
 /**
- * RETIRED. The kit's A2App adapter is maintained in the marketplace.
+ * Bring the A2App protocol core into the kit from the Agent App Framework.
  *
- *   node toolkits/blueprint-pocketbase-kit/scripts/sync-upstream.mjs           (refuses, and says why)
- *   node toolkits/blueprint-pocketbase-kit/scripts/sync-upstream.mjs --check   (nothing to compare: exits 0)
+ *   node toolkits/blueprint-pocketbase-kit/scripts/sync-upstream.mjs [--framework <Agent-App checkout>]
+ *   node toolkits/blueprint-pocketbase-kit/scripts/sync-upstream.mjs --check [--framework <Agent-App checkout>]
  *
- * This script used to copy the Agent App Framework's PocketBase adapter
- * (`toolkits/blueprint-pocketbase-react/template` in CraftOS-dev/Agent-App) into
- * this toolkit. framework.lock.json records that copy: commit b6d039db with
- * uncommitted changes, from a branch that was never pushed. None of the copied
- * files exist in Agent-App's history, and the framework's adapter on main has
- * since taken a different design: framework-owned accounts (PocketBase's own
- * sign-in turned off), operations as `operations.js` runners instead of the
- * apps' routes through `op()`, state in SQL tables instead of the `_a2app_*`
- * collections. Copying it over these files would break every marketplace app.
+ * The protocol itself (the guard, every describe level, call fingerprints,
+ * approval answers, agent text, the budgets) is `pb/pb_hooks/_a2app_rules.js`.
+ * It is not edited here: it is built from the framework's reference adapter
+ * sources by Agent-App `adapters/adapter-core/scripts/build-pocketbase-core.mjs`,
+ * so every protocol fix made in the framework reaches every kit app the next time
+ * this runs and the apps sync (`tools/agent-app-migrate/sync-system.mjs --all`,
+ * and each app's adapter sync on launch). `--check` fails when the kit's copy is
+ * not what the framework builds.
  *
- * So the adapter files (`pb/pb_hooks/_a2app.pb.js`, `_a2app_impl.js`,
- * `_a2app_rules.js`, `pb-fetch.mjs`, `pb-check.mjs`) are edited here, in the
- * kit's template, and reach the apps with `tools/agent-app-migrate/sync-system.mjs`.
- * Moving the marketplace onto the framework's adapter is a port of every app,
- * not a sync.
+ * The PocketBase glue around it (`_a2app.pb.js`, `_a2app_impl.js`, the agent
+ * sign-in and the compatibility hooks) stays the kit's own: the apps' operations
+ * are their own routes through `op()`, which the framework's PocketBase starter
+ * does not run. framework.lock.json records which framework commit the core was
+ * built from.
  */
-const check = process.argv.slice(2).includes("--check");
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-if (check) {
-  console.log("the kit's adapter is maintained in the marketplace: nothing to compare with the framework");
-  process.exit(0);
+const here = dirname(fileURLToPath(import.meta.url));
+const kit = resolve(here, "..");
+const core = join(kit, "template", "pb", "pb_hooks", "_a2app_rules.js");
+const lockPath = join(kit, "framework.lock.json");
+const args = process.argv.slice(2);
+const at = args.indexOf("--framework");
+const framework = resolve(at >= 0 && args[at + 1] ? args[at + 1] : join(kit, "..", "..", "..", "Agent-App"));
+const script = join(framework, "adapters", "adapter-core", "scripts", "build-pocketbase-core.mjs");
+
+if (!existsSync(script)) {
+  console.error(`No Agent App Framework checkout at ${framework} (pass --framework <path>): it builds the kit's protocol core.`);
+  process.exit(2);
 }
-console.error(
-  "sync-upstream.mjs is retired: the kit's adapter is maintained in the marketplace (see this file's header). " +
-    "Edit toolkits/blueprint-pocketbase-kit/template, then run tools/agent-app-migrate/sync-system.mjs --all.",
-);
-process.exit(1);
+const run = spawnSync(process.execPath, [script, "--out", core, ...(args.includes("--check") ? ["--check"] : [])], { stdio: "inherit" });
+if (run.status !== 0) process.exit(run.status ?? 1);
+if (args.includes("--check")) process.exit(0);
+
+const head = spawnSync("git", ["-C", framework, "rev-parse", "HEAD"], { encoding: "utf8" });
+const dirty = spawnSync("git", ["-C", framework, "status", "--porcelain", "--", "adapters"], { encoding: "utf8" });
+const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+lock.core = {
+  file: "pb/pb_hooks/_a2app_rules.js",
+  builtBy: "adapters/adapter-core/scripts/build-pocketbase-core.mjs",
+  commit: head.status === 0 ? head.stdout.trim() : null,
+  uncommittedChanges: dirty.status === 0 ? dirty.stdout.trim() !== "" : null,
+  sha256: `sha256:${createHash("sha256").update(readFileSync(core)).digest("hex")}`,
+};
+writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
+console.log(`framework.lock.json records the core built from ${lock.core.commit ?? "an unknown commit"}${lock.core.uncommittedChanges ? " (with uncommitted changes)" : ""}`);
