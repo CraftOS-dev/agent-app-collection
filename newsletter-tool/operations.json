@@ -2,64 +2,179 @@
   "operations": [
     {
       "name": "app.guide",
-      "description": "How the app works and the email block format: block types and fields, design keys, placeholders, campaign statuses, and what sending does.",
+      "description": "Start here: how the app works, the block format, personal tags, sending and the rules for agents.",
       "destructive": false,
-      "readOnly": true,
       "module": "app",
+      "readOnly": true,
       "params": {}
     },
     {
-      "name": "dashboard.get",
-      "description": "The Dashboard: audience counts, 30-day subscriber growth, scheduled and draft campaigns, recent sends and quick-start templates.",
+      "name": "app.help",
+      "description": "An operation’s parameters (--op channel.setup), or every operation in one line.",
       "destructive": false,
+      "module": "app",
       "readOnly": true,
-      "module": "dashboard",
+      "params": {
+        "op": {
+          "type": "string",
+          "description": "Operation name, e.g. channel.setup."
+        }
+      }
+    },
+    {
+      "name": "app.status",
+      "description": "Counts, the sending channel and its last error, whether AI writing help and the web address work.",
+      "destructive": false,
+      "module": "app",
+      "readOnly": true,
+      "params": {}
+    },
+    {
+      "name": "app.context",
+      "description": "What the person has open right now (screen, issue, subscriber).",
+      "destructive": false,
+      "module": "app",
+      "readOnly": true,
+      "params": {}
+    },
+    {
+      "name": "home.get",
+      "description": "Home: setup steps left, subscribers, growth, the last issue against your average, drafts, scheduled and sending issues, recent subscribers, open jobs.",
+      "destructive": false,
+      "module": "home",
+      "readOnly": true,
       "params": {}
     },
     {
       "name": "subscribers.list",
-      "description": "Subscribers, newest first, with the Subscribers screen's filters, the tag counts and the total number matching.",
+      "description": "Subscribers by filter, with counts by status, tags and custom fields.",
       "destructive": false,
-      "readOnly": true,
       "module": "subscribers",
+      "readOnly": true,
       "params": {
         "status": {
           "type": "enum",
           "values": [
+            "all",
+            "active",
+            "pending",
             "subscribed",
             "unsubscribed",
-            "bounced"
+            "bounced",
+            "complained"
           ],
-          "description": "Only this status."
+          "description": "Who: everyone with this status (active = subscribed)."
         },
         "tag": {
           "type": "string",
-          "description": "Only subscribers with exactly this tag."
+          "description": "Who: everyone with this tag."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Who: everyone in this saved segment (id)."
         },
         "search": {
           "type": "string",
-          "description": "Text contained in the email or the name (case-insensitive)."
+          "description": "Who: email or name contains this."
+        },
+        "source": {
+          "type": "string",
+          "description": "Who: everyone from this source (manual, import, form, agent)."
+        },
+        "sort": {
+          "type": "enum",
+          "values": [
+            "newest",
+            "oldest",
+            "email",
+            "name",
+            "active"
+          ],
+          "description": "Order."
         },
         "limit": {
           "type": "number",
-          "description": "Page size (default 500, the screen's page)."
+          "description": "At most this many (1-1000, default 100)."
         },
         "offset": {
           "type": "number",
-          "description": "Rows to skip (default 0)."
+          "description": "Skip this many."
+        }
+      }
+    },
+    {
+      "name": "subscribers.get",
+      "description": "One subscriber: details, consent, timeline, issues sent.",
+      "destructive": false,
+      "module": "subscribers",
+      "readOnly": true,
+      "params": {
+        "subscriber": {
+          "type": "string",
+          "description": "Subscriber id or email.",
+          "required": true
         }
       }
     },
     {
       "name": "subscribers.add",
-      "description": "Add a subscriber as the Add form does; an email already on the list is updated instead (name set if given, tags merged).",
+      "description": "Add someone (or update them by email). People who left stay out.",
       "destructive": false,
       "module": "subscribers",
       "params": {
         "email": {
           "type": "string",
-          "required": true,
-          "description": "Email address (stored in lower case)."
+          "description": "Email address.",
+          "required": true
+        },
+        "first_name": {
+          "type": "string",
+          "description": "First name."
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Last name."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name, split at the first space when first/last are not given."
+        },
+        "tags": {
+          "type": "string",
+          "description": "Tags, comma-separated or a JSON list."
+        },
+        "fields": {
+          "type": "json",
+          "description": "Custom fields, e.g. {\"company\":\"Acme\"}."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Private notes."
+        },
+        "consent": {
+          "type": "string",
+          "description": "How they agreed to get the newsletter."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where they came from (default agent)."
+        }
+      }
+    },
+    {
+      "name": "subscribers.update",
+      "description": "Change details, tags, fields, notes, or subscribe/unsubscribe.",
+      "destructive": false,
+      "module": "subscribers",
+      "params": {
+        "subscriber": {
+          "type": "string",
+          "description": "Subscriber id or email.",
+          "required": true
+        },
+        "new_email": {
+          "type": "string",
+          "description": "New email address."
         },
         "first_name": {
           "type": "string",
@@ -71,258 +186,497 @@
         },
         "tags": {
           "type": "string",
-          "description": "Comma-separated tags, e.g. 'vip, beta'."
+          "description": "All their tags (replaces), comma-separated or JSON list."
+        },
+        "fields": {
+          "type": "json",
+          "description": "All their custom fields (replaces)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Private notes."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "subscribed",
+            "unsubscribed"
+          ],
+          "description": "Subscribe or unsubscribe them. Only the person can subscribe someone again who left."
+        },
+        "consent": {
+          "type": "string",
+          "description": "Required to subscribe someone again: how they asked to come back."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why they are unsubscribed."
+        }
+      }
+    },
+    {
+      "name": "subscribers.unsubscribe",
+      "description": "Unsubscribe by token (from a reply subject), email or id.",
+      "destructive": false,
+      "module": "subscribers",
+      "params": {
+        "subscriber": {
+          "type": "string",
+          "description": "Subscriber id or email."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address."
+        },
+        "token": {
+          "type": "string",
+          "description": "The token from an unsubscribe link or an \"Unsubscribe <token>\" reply subject."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why (shown on their timeline)."
+        }
+      }
+    },
+    {
+      "name": "subscribers.mark-bounced",
+      "description": "Their email bounced: no more emails.",
+      "destructive": false,
+      "module": "subscribers",
+      "params": {
+        "subscriber": {
+          "type": "string",
+          "description": "Subscriber id or email."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address."
+        },
+        "token": {
+          "type": "string",
+          "description": "The token from an unsubscribe link or an \"Unsubscribe <token>\" reply subject."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The bounce message’s reason."
+        }
+      }
+    },
+    {
+      "name": "subscribers.mark-complained",
+      "description": "They marked an email as spam: no more emails.",
+      "destructive": false,
+      "module": "subscribers",
+      "params": {
+        "subscriber": {
+          "type": "string",
+          "description": "Subscriber id or email."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address."
+        },
+        "token": {
+          "type": "string",
+          "description": "The token from an unsubscribe link or an \"Unsubscribe <token>\" reply subject."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Details."
+        }
+      }
+    },
+    {
+      "name": "subscribers.bulk",
+      "description": "Tag, untag or unsubscribe many, by ids or a filter.",
+      "destructive": false,
+      "module": "subscribers",
+      "params": {
+        "action": {
+          "type": "enum",
+          "values": [
+            "tag",
+            "untag",
+            "unsubscribe"
+          ],
+          "description": "What to do.",
+          "required": true
+        },
+        "tags": {
+          "type": "string",
+          "description": "Tags to add or remove."
+        },
+        "ids": {
+          "type": "string",
+          "description": "Who: a JSON list or comma-separated ids or emails."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "all",
+            "active",
+            "pending",
+            "subscribed",
+            "unsubscribed",
+            "bounced",
+            "complained"
+          ],
+          "description": "Who: everyone with this status (active = subscribed)."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Who: everyone with this tag."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Who: everyone in this saved segment (id)."
+        },
+        "search": {
+          "type": "string",
+          "description": "Who: email or name contains this."
+        },
+        "source": {
+          "type": "string",
+          "description": "Who: everyone from this source (manual, import, form, agent)."
+        },
+        "everyone": {
+          "type": "boolean",
+          "description": "Who: everyone on the list."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why (for unsubscribe)."
+        }
+      }
+    },
+    {
+      "name": "subscribers.delete",
+      "description": "Delete people and their history for good.",
+      "destructive": true,
+      "module": "subscribers",
+      "params": {
+        "ids": {
+          "type": "string",
+          "description": "Who: a JSON list or comma-separated ids or emails."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "all",
+            "active",
+            "pending",
+            "subscribed",
+            "unsubscribed",
+            "bounced",
+            "complained"
+          ],
+          "description": "Who: everyone with this status (active = subscribed)."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Who: everyone with this tag."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Who: everyone in this saved segment (id)."
+        },
+        "search": {
+          "type": "string",
+          "description": "Who: email or name contains this."
+        },
+        "source": {
+          "type": "string",
+          "description": "Who: everyone from this source (manual, import, form, agent)."
+        },
+        "everyone": {
+          "type": "boolean",
+          "description": "Who: everyone on the list."
+        }
+      }
+    },
+    {
+      "name": "subscribers.import-preview",
+      "description": "What a CSV import would do: mapping and counts.",
+      "destructive": false,
+      "module": "subscribers",
+      "readOnly": true,
+      "params": {
+        "csv": {
+          "type": "string",
+          "description": "The CSV text (from the CLI: --csv @file.csv).",
+          "required": true
+        },
+        "mapping": {
+          "type": "json",
+          "description": "Field per column: email, first_name, last_name, name, tags, joined, status, field:<name>, skip."
+        },
+        "has_header": {
+          "type": "boolean",
+          "description": "Whether the first row is a header (guessed when left out)."
         }
       }
     },
     {
       "name": "subscribers.import",
-      "description": "Import pasted CSV as Import CSV does: one 'email, first name, last name' per line; existing emails are updated, new ones subscribed.",
+      "description": "Import a CSV (consent=true required).",
       "destructive": false,
       "module": "subscribers",
       "params": {
         "csv": {
           "type": "string",
-          "required": true,
-          "description": "CSV text, one subscriber per line; names optional; lines starting with # are skipped."
+          "description": "The CSV text.",
+          "required": true
+        },
+        "consent": {
+          "type": "boolean",
+          "description": "Everyone in the file agreed to get these emails.",
+          "required": true
+        },
+        "mapping": {
+          "type": "json",
+          "description": "Field per column (see import-preview)."
+        },
+        "has_header": {
+          "type": "boolean",
+          "description": "Whether the first row is a header."
         },
         "tags": {
           "type": "string",
-          "description": "Comma-separated tags added to every imported subscriber."
+          "description": "Tags to give everyone imported."
+        },
+        "update_existing": {
+          "type": "boolean",
+          "description": "Update people already on the list (default true)."
+        },
+        "file_name": {
+          "type": "string",
+          "description": "The file’s name, for their history."
         }
       }
     },
     {
       "name": "subscribers.export",
-      "description": "Export the subscribed audience as CSV text (email, name, tags).",
+      "description": "The list (or a filter) as CSV text.",
       "destructive": false,
-      "readOnly": true,
       "module": "subscribers",
+      "readOnly": true,
+      "params": {
+        "ids": {
+          "type": "string",
+          "description": "Who: a JSON list or comma-separated ids or emails."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "all",
+            "active",
+            "pending",
+            "subscribed",
+            "unsubscribed",
+            "bounced",
+            "complained"
+          ],
+          "description": "Who: everyone with this status (active = subscribed)."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Who: everyone with this tag."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Who: everyone in this saved segment (id)."
+        },
+        "search": {
+          "type": "string",
+          "description": "Who: email or name contains this."
+        },
+        "source": {
+          "type": "string",
+          "description": "Who: everyone from this source (manual, import, form, agent)."
+        },
+        "everyone": {
+          "type": "boolean",
+          "description": "Who: everyone on the list."
+        }
+      }
+    },
+    {
+      "name": "tags.list",
+      "description": "Every tag with how many people have it.",
+      "destructive": false,
+      "module": "tags",
+      "readOnly": true,
       "params": {}
     },
     {
-      "name": "templates.list",
-      "description": "Templates as the Templates screen shows them (most used first), without their blocks, with the total.",
+      "name": "tags.rename",
+      "description": "Rename a tag on everyone who has it (merges into an existing tag of that name).",
       "destructive": false,
+      "module": "tags",
+      "params": {
+        "tag": {
+          "type": "string",
+          "description": "The tag.",
+          "required": true
+        },
+        "to": {
+          "type": "string",
+          "description": "Its new name.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "tags.remove",
+      "description": "Take a tag off everyone (the people stay).",
+      "destructive": false,
+      "module": "tags",
+      "params": {
+        "tag": {
+          "type": "string",
+          "description": "The tag.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "segments.list",
+      "description": "Saved segments with how many people are in each, and the rule fields.",
+      "destructive": false,
+      "module": "segments",
       "readOnly": true,
-      "module": "templates",
-      "params": {
-        "limit": {
-          "type": "number",
-          "description": "Page size (default 200, the screen's page)."
-        },
-        "offset": {
-          "type": "number",
-          "description": "Rows to skip (default 0)."
-        }
-      }
+      "params": {}
     },
     {
-      "name": "templates.get",
-      "description": "One template with its subject, preheader, blocks and design.",
+      "name": "segments.save",
+      "description": "Create or change a segment: rules like [{\"field\":\"tag\",\"op\":\"has\",\"value\":\"vip\"},{\"field\":\"opened\",\"op\":\"within_days\",\"value\":\"30\"}].",
       "destructive": false,
-      "readOnly": true,
-      "module": "templates",
+      "module": "segments",
       "params": {
-        "template_id": {
+        "segment": {
           "type": "string",
-          "required": true,
-          "description": "Template id."
-        },
-        "include_data_urls": {
-          "type": "boolean",
-          "description": "Show uploaded images in full instead of shortened."
-        }
-      }
-    },
-    {
-      "name": "templates.create",
-      "description": "Create a template as New blank template does (a 'Hello!' heading and one paragraph unless blocks are given).",
-      "destructive": false,
-      "module": "templates",
-      "params": {
-        "name": {
-          "type": "string",
-          "required": true,
-          "description": "Template name."
-        },
-        "subject": {
-          "type": "string",
-          "description": "Subject line."
-        },
-        "preheader": {
-          "type": "string",
-          "description": "Preview text shown after the subject."
-        },
-        "blocks": {
-          "type": "json",
-          "description": "Array of blocks (see app.guide)."
-        },
-        "design": {
-          "type": "json",
-          "description": "Design object (see app.guide)."
-        }
-      }
-    },
-    {
-      "name": "templates.update",
-      "description": "Change a template's name, subject, preheader, blocks (whole array) or design (merged), as the template editor saves it.",
-      "destructive": false,
-      "module": "templates",
-      "params": {
-        "template_id": {
-          "type": "string",
-          "required": true,
-          "description": "Template id."
+          "description": "Segment id (to change one)."
         },
         "name": {
           "type": "string",
-          "description": "New name."
+          "description": "Name."
         },
-        "subject": {
-          "type": "string",
-          "description": "New subject line."
+        "match": {
+          "type": "enum",
+          "values": [
+            "all",
+            "any"
+          ],
+          "description": "Every rule, or any rule."
         },
-        "preheader": {
-          "type": "string",
-          "description": "New preview text."
-        },
-        "blocks": {
+        "rules": {
           "type": "json",
-          "description": "Replacement array of blocks; to change one block use blocks.edit."
-        },
-        "design": {
-          "type": "json",
-          "description": "Design keys to change, merged into the current design."
+          "description": "Rules: field tag|status|joined|source|opened|clicked|email|name|field, op, value (and key for field)."
         }
       }
     },
     {
-      "name": "templates.duplicate",
-      "description": "Copy a template as '{name} (copy)' with the same subject, preheader, blocks and design.",
-      "destructive": false,
-      "module": "templates",
-      "params": {
-        "template_id": {
-          "type": "string",
-          "required": true,
-          "description": "Template id."
-        }
-      }
-    },
-    {
-      "name": "templates.delete",
-      "description": "Delete a template; campaigns started from it keep their content.",
+      "name": "segments.delete",
+      "description": "Delete a segment (draft issues aimed at it go back to everyone).",
       "destructive": true,
-      "module": "templates",
+      "module": "segments",
       "params": {
-        "template_id": {
+        "segment": {
           "type": "string",
-          "required": true,
-          "description": "Template id."
+          "description": "Segment id.",
+          "required": true
         }
       }
     },
     {
-      "name": "campaigns.list",
-      "description": "Campaigns as the Campaigns screen shows them (last edited first; scheduled ones by send time), with the total.",
+      "name": "segments.preview",
+      "description": "How many people rules would match, with a few of them.",
       "destructive": false,
+      "module": "segments",
       "readOnly": true,
-      "module": "campaigns",
+      "params": {
+        "rules": {
+          "type": "json",
+          "description": "Rules.",
+          "required": true
+        },
+        "match": {
+          "type": "enum",
+          "values": [
+            "all",
+            "any"
+          ],
+          "description": "Every rule, or any rule."
+        }
+      }
+    },
+    {
+      "name": "issues.list",
+      "description": "Issues (drafts, scheduled, sending, sent) with their numbers.",
+      "destructive": false,
+      "module": "issues",
+      "readOnly": true,
       "params": {
         "status": {
           "type": "enum",
           "values": [
-            "draft",
+            "all",
+            "drafts",
             "scheduled",
             "sending",
-            "sent",
-            "failed",
-            "cancelled"
+            "sent"
           ],
-          "description": "Only this status (the screen's filter chips)."
+          "description": "Which."
+        },
+        "search": {
+          "type": "string",
+          "description": "Subject contains."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "issue",
+            "welcome"
+          ],
+          "description": "issue (default) or the welcome email."
         },
         "limit": {
           "type": "number",
-          "description": "Page size (default 200, the screen's page)."
+          "description": "At most (default 100)."
         },
         "offset": {
           "type": "number",
-          "description": "Rows to skip (default 0)."
+          "description": "Skip."
         }
       }
     },
     {
-      "name": "campaigns.get",
-      "description": "One campaign: content, design, audience (who a send records) and whether it is editable.",
+      "name": "issues.get",
+      "description": "One issue in full: blocks, design, audience (and how many it reaches), numbers, your jobs on it.",
       "destructive": false,
+      "module": "issues",
       "readOnly": true,
-      "module": "campaigns",
       "params": {
-        "campaign_id": {
+        "issue": {
           "type": "string",
-          "required": true,
-          "description": "Campaign id."
-        },
-        "include_data_urls": {
-          "type": "boolean",
-          "description": "Show uploaded images in full instead of shortened."
+          "description": "Issue id.",
+          "required": true
         }
       }
     },
     {
-      "name": "campaigns.preview",
-      "description": "The email as the Review tab renders it, personalised for the first subscribed contact.",
+      "name": "issues.create",
+      "description": "A new draft: blank, from a template, or a copy of an issue. Any issues.update field can be given too.",
       "destructive": false,
-      "readOnly": true,
-      "module": "campaigns",
+      "module": "issues",
       "params": {
-        "campaign_id": {
+        "template": {
           "type": "string",
-          "required": true,
-          "description": "Campaign id."
+          "description": "Template id to start from."
         },
-        "format": {
-          "type": "enum",
-          "values": [
-            "text",
-            "html",
-            "both"
-          ],
-          "description": "Plain text (default), HTML, or both."
-        }
-      }
-    },
-    {
-      "name": "campaigns.create",
-      "description": "Create a draft campaign, blank or from a template (copies its content and counts one use).",
-      "destructive": false,
-      "module": "campaigns",
-      "params": {
-        "name": {
+        "from_issue": {
           "type": "string",
-          "description": "Campaign name (default 'New campaign', or '{template name} — campaign')."
-        },
-        "template_id": {
-          "type": "string",
-          "description": "Template to start from."
-        }
-      }
-    },
-    {
-      "name": "campaigns.update",
-      "description": "Edit a campaign that is not sent, as the editor saves it: any of its fields, its blocks or its design.",
-      "destructive": false,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id."
-        },
-        "name": {
-          "type": "string",
-          "description": "Campaign name (only you see it)."
+          "description": "Issue id to copy."
         },
         "subject": {
           "type": "string",
@@ -330,155 +684,96 @@
         },
         "preheader": {
           "type": "string",
+          "description": "Preview text."
+        },
+        "blocks": {
+          "type": "json",
+          "description": "The blocks (app.guide lists the types)."
+        },
+        "design": {
+          "type": "json",
+          "description": "Design overrides."
+        },
+        "audience": {
+          "type": "json",
+          "description": "Who gets it."
+        }
+      }
+    },
+    {
+      "name": "issues.update",
+      "description": "Change a draft or scheduled issue: subject, preview text, blocks (all of them), design (merged), audience, sender, web copy.",
+      "destructive": false,
+      "module": "issues",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject line (personal tags work)."
+        },
+        "preheader": {
+          "type": "string",
           "description": "Preview text shown after the subject."
+        },
+        "blocks": {
+          "type": "json",
+          "description": "Every block, in order (replaces). To change one, use blocks.edit."
+        },
+        "design": {
+          "type": "json",
+          "description": "Design keys to change (merged; \"\" goes back to the brand)."
+        },
+        "audience": {
+          "type": "json",
+          "description": "{\"mode\":\"all\"} | {\"mode\":\"tags\",\"tags\":[...]} | {\"mode\":\"segment\",\"segment\":\"<id>\"}, optional \"exclude_tags\"."
+        },
+        "tags": {
+          "type": "string",
+          "description": "Shortcut: send to these tags."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Shortcut: send to this segment."
         },
         "from_name": {
           "type": "string",
-          "description": "From name for this campaign (empty uses Settings)."
+          "description": "From name for this issue (empty uses Settings)."
         },
         "from_email": {
           "type": "string",
-          "description": "From email for this campaign (empty uses Settings)."
+          "description": "From address (an email service only; a mailbox always sends as itself)."
         },
         "reply_to": {
           "type": "string",
           "description": "Reply-to address."
         },
-        "target_all": {
+        "web": {
           "type": "boolean",
-          "description": "true = everyone subscribed; false = by tag."
+          "description": "Publish a web copy when sent (needs the web address)."
         },
-        "target_tags": {
+        "notes": {
           "type": "string",
-          "description": "Comma-separated tags used when target_all is false."
-        },
-        "blocks": {
-          "type": "json",
-          "description": "Replacement array of blocks; to change one block use blocks.edit."
-        },
-        "design": {
-          "type": "json",
-          "description": "Design keys to change, merged into the current design."
-        }
-      }
-    },
-    {
-      "name": "campaigns.duplicate",
-      "description": "Copy a campaign (any status) as a new draft '{name} (copy)'.",
-      "destructive": false,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id."
-        }
-      }
-    },
-    {
-      "name": "campaigns.delete",
-      "description": "Delete a campaign of any status, with its recorded recipients.",
-      "destructive": true,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id."
-        }
-      }
-    },
-    {
-      "name": "campaigns.schedule",
-      "description": "Schedule a campaign for a future time; the app then records the send exactly as Send now does.",
-      "destructive": false,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id."
-        },
-        "scheduled_at": {
-          "type": "datetime",
-          "required": true,
-          "description": "Future date and time, ISO 8601 ending in Z or an offset, e.g. 2026-12-01T09:00:00Z."
-        }
-      }
-    },
-    {
-      "name": "campaigns.cancel",
-      "description": "Cancel a scheduled send; the campaign stays as a cancelled draft and can be scheduled again.",
-      "destructive": true,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id (must be scheduled)."
-        }
-      }
-    },
-    {
-      "name": "campaigns.send-now",
-      "description": "Send now as the app's Send does: records the campaign's audience (everyone subscribed, or by its tags) and marks it sent; no email is delivered.",
-      "destructive": true,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id (not already sent)."
-        }
-      }
-    },
-    {
-      "name": "campaigns.ai-write",
-      "description": "AI-write a campaign as the editor's AI writer does, replacing its subject, preheader and blocks.",
-      "destructive": false,
-      "module": "campaigns",
-      "params": {
-        "campaign_id": {
-          "type": "string",
-          "required": true,
-          "description": "Campaign id (not sent)."
-        },
-        "prompt": {
-          "type": "string",
-          "required": true,
-          "description": "What the email is about."
-        },
-        "tone": {
-          "type": "enum",
-          "values": [
-            "friendly",
-            "professional",
-            "playful",
-            "concise",
-            "warm",
-            "persuasive"
-          ],
-          "description": "Tone (default friendly)."
-        },
-        "audience": {
-          "type": "string",
-          "description": "Who it is for, e.g. 'early customers'."
+          "description": "Private notes."
         }
       }
     },
     {
       "name": "blocks.edit",
-      "description": "Add (append), change, move or remove one block in a campaign or template, as the editor canvas does.",
+      "description": "Change one block of an issue or template: add, update (merge fields), move or remove, by --index (from 0) or --block id.",
       "destructive": false,
       "module": "blocks",
       "params": {
-        "campaign_id": {
+        "issue": {
           "type": "string",
-          "description": "Campaign to edit (or give template_id)."
+          "description": "Issue id (or template)."
         },
-        "template_id": {
+        "template": {
           "type": "string",
-          "description": "Template to edit (or give campaign_id)."
+          "description": "Template id."
         },
         "action": {
           "type": "enum",
@@ -488,83 +783,848 @@
             "move",
             "remove"
           ],
-          "required": true,
-          "description": "What to do."
+          "description": "What to do.",
+          "required": true
         },
         "index": {
           "type": "number",
-          "description": "Block position from 0 (update, move, remove)."
+          "description": "Position from 0 (add: where to insert; default the end)."
+        },
+        "block": {
+          "type": "string",
+          "description": "Block id instead of index."
         },
         "to": {
           "type": "number",
-          "description": "New position from 0 (move)."
+          "description": "move: the new position."
         },
-        "block": {
+        "data": {
           "type": "json",
-          "description": "add: a block with a type (missing fields get the editor's defaults); update: the fields to change."
+          "description": "add: the block; update: the fields to change."
+        }
+      }
+    },
+    {
+      "name": "issues.duplicate",
+      "description": "A new draft copied from an issue (any status).",
+      "destructive": false,
+      "module": "issues",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject for the copy."
+        }
+      }
+    },
+    {
+      "name": "issues.delete",
+      "description": "Delete an issue and its send history.",
+      "destructive": true,
+      "module": "issues",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "issues.preview",
+      "description": "The email as a person gets it: html, text, or the whole message (headers, inline images) for sending yourself.",
+      "destructive": false,
+      "module": "issues",
+      "readOnly": true,
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        },
+        "format": {
+          "type": "enum",
+          "values": [
+            "html",
+            "text",
+            "both",
+            "message"
+          ],
+          "description": "What to answer (default html)."
+        },
+        "subscriber": {
+          "type": "string",
+          "description": "Render it for this subscriber (id or email)."
+        },
+        "to": {
+          "type": "string",
+          "description": "message: the address it goes to."
+        }
+      }
+    },
+    {
+      "name": "issues.checks",
+      "description": "What stands between the issue and the inbox: blocking problems and warnings (placeholders, empty links, missing alt text, size, limits).",
+      "destructive": false,
+      "module": "issues",
+      "readOnly": true,
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "send.now",
+      "description": "Send to the audience now. Ask the person first.",
+      "destructive": true,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "send.test",
+      "description": "Send a test to the person (or the addresses given) with [Test] before the subject.",
+      "destructive": false,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        },
+        "to": {
+          "type": "string",
+          "description": "Up to 5 addresses, comma-separated (default the sender address)."
+        },
+        "subscriber": {
+          "type": "string",
+          "description": "Fill personal tags as for this subscriber."
+        }
+      }
+    },
+    {
+      "name": "send.schedule",
+      "description": "Send at a time (the person can unschedule). Refused while issues.checks has blocking problems.",
+      "destructive": false,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        },
+        "at": {
+          "type": "datetime",
+          "required": true,
+          "description": "When, with its zone, e.g. 2026-12-20T09:00:00+08:00."
+        }
+      }
+    },
+    {
+      "name": "send.unschedule",
+      "description": "Back to draft.",
+      "destructive": false,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "send.pause",
+      "description": "Pause a send.",
+      "destructive": false,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "send.resume",
+      "description": "Resume a paused send.",
+      "destructive": false,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "send.stop",
+      "description": "Stop a send: emails not sent yet are skipped.",
+      "destructive": false,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "send.retry-failed",
+      "description": "Send again to the recipients whose email failed (never to bounced addresses).",
+      "destructive": true,
+      "module": "send",
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "issues.report",
+      "description": "How an issue did: sent, failed, bounced, unsubscribed, opens and clicks (when counted), clicks per link, against your average.",
+      "destructive": false,
+      "module": "issues",
+      "readOnly": true,
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "issues.recipients",
+      "description": "Who an issue went to and what happened to each.",
+      "destructive": false,
+      "module": "issues",
+      "readOnly": true,
+      "params": {
+        "issue": {
+          "type": "string",
+          "description": "Issue id.",
+          "required": true
+        },
+        "filter": {
+          "type": "enum",
+          "values": [
+            "all",
+            "sent",
+            "failed",
+            "bounced",
+            "queued",
+            "opened",
+            "clicked",
+            "unsubscribed",
+            "skipped"
+          ],
+          "description": "Which."
+        },
+        "search": {
+          "type": "string",
+          "description": "Email or name contains."
+        },
+        "link": {
+          "type": "string",
+          "description": "Only people who clicked this link (a url from issues.report)."
+        },
+        "limit": {
+          "type": "number",
+          "description": "At most (default 100)."
+        },
+        "offset": {
+          "type": "number",
+          "description": "Skip."
+        }
+      }
+    },
+    {
+      "name": "templates.list",
+      "description": "Templates, most used first, with an outline of each.",
+      "destructive": false,
+      "module": "templates",
+      "readOnly": true,
+      "params": {}
+    },
+    {
+      "name": "templates.get",
+      "description": "One template in full.",
+      "destructive": false,
+      "module": "templates",
+      "readOnly": true,
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "Template id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "templates.preview",
+      "description": "A template as an email (html).",
+      "destructive": false,
+      "module": "templates",
+      "readOnly": true,
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "Template id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "templates.create",
+      "description": "A new template: blank, or saved from an issue.",
+      "destructive": false,
+      "module": "templates",
+      "params": {
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "from_issue": {
+          "type": "string",
+          "description": "Issue id to save as a template."
+        },
+        "about": {
+          "type": "string",
+          "description": "One line about it."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject."
+        },
+        "preheader": {
+          "type": "string",
+          "description": "Preview text."
+        },
+        "blocks": {
+          "type": "json",
+          "description": "Blocks."
+        },
+        "design": {
+          "type": "json",
+          "description": "Design overrides."
+        }
+      }
+    },
+    {
+      "name": "templates.update",
+      "description": "Change a template.",
+      "destructive": false,
+      "module": "templates",
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "Template id.",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "about": {
+          "type": "string",
+          "description": "One line about it."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject."
+        },
+        "preheader": {
+          "type": "string",
+          "description": "Preview text."
+        },
+        "blocks": {
+          "type": "json",
+          "description": "Every block (replaces)."
+        },
+        "design": {
+          "type": "json",
+          "description": "Design keys to change."
+        }
+      }
+    },
+    {
+      "name": "templates.duplicate",
+      "description": "Copy a template.",
+      "destructive": false,
+      "module": "templates",
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "Template id.",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the copy."
+        }
+      }
+    },
+    {
+      "name": "templates.delete",
+      "description": "Delete a template (issues made from it keep their content).",
+      "destructive": true,
+      "module": "templates",
+      "params": {
+        "template": {
+          "type": "string",
+          "description": "Template id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "templates.restore",
+      "description": "Bring back starter templates that were deleted.",
+      "destructive": false,
+      "module": "templates",
+      "params": {}
+    },
+    {
+      "name": "assets.list",
+      "description": "Uploaded images, newest first.",
+      "destructive": false,
+      "module": "assets",
+      "readOnly": true,
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "At most (default 60)."
+        },
+        "offset": {
+          "type": "number",
+          "description": "Skip."
+        }
+      }
+    },
+    {
+      "name": "assets.upload",
+      "description": "Upload an image (PNG, JPEG, GIF, WebP) from a local file or a URL; use its id in image blocks.",
+      "destructive": false,
+      "module": "assets",
+      "params": {
+        "path": {
+          "type": "string",
+          "description": "Absolute path of a local image."
+        },
+        "url": {
+          "type": "string",
+          "description": "Or an http(s) URL to download."
+        },
+        "alt": {
+          "type": "string",
+          "description": "What the image shows."
+        },
+        "name": {
+          "type": "string",
+          "description": "A name."
+        }
+      }
+    },
+    {
+      "name": "assets.update",
+      "description": "Change an image’s alt text (what it shows) or its name.",
+      "destructive": false,
+      "module": "assets",
+      "params": {
+        "asset": {
+          "type": "string",
+          "description": "Image id.",
+          "required": true
+        },
+        "alt": {
+          "type": "string",
+          "description": "What the image shows."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        }
+      }
+    },
+    {
+      "name": "assets.delete",
+      "description": "Delete an image (refused while a draft, template or the brand uses it).",
+      "destructive": true,
+      "module": "assets",
+      "params": {
+        "asset": {
+          "type": "string",
+          "description": "Image id.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "channel.get",
+      "description": "The sending channel (no secrets): which, its sender address, daily limit, emails in the last 24 hours, last error.",
+      "destructive": false,
+      "module": "channel",
+      "readOnly": true,
+      "params": {}
+    },
+    {
+      "name": "channel.presets",
+      "description": "The ways to send: mailboxes, email services, custom SMTP, and you (agent), with what each needs and where the person gets it.",
+      "destructive": false,
+      "module": "channel",
+      "readOnly": true,
+      "params": {}
+    },
+    {
+      "name": "channel.setup",
+      "description": "Set up sending. Gmail: --preset gmail --username you@gmail.com --password \"<app password>\" --test true (saves only if the test arrives).",
+      "destructive": false,
+      "module": "channel",
+      "params": {
+        "test": {
+          "type": "boolean",
+          "description": "Send a test email first and save only if it arrives (agent: save, then you are asked to send the test)."
+        },
+        "preset": {
+          "type": "string",
+          "description": "gmail, workspace, icloud, yahoo, zoho, fastmail, microsoft365, resend, postmark, brevo, mailgun, ses, smtp2go, mailjet, sendgrid, custom or agent.",
+          "required": true
+        },
+        "username": {
+          "type": "string",
+          "description": "Login (a mailbox: the full address)."
+        },
+        "password": {
+          "type": "string",
+          "description": "Password, app password or SMTP key."
+        },
+        "api_key": {
+          "type": "string",
+          "description": "API key (Resend, Postmark, Brevo)."
+        },
+        "from_email": {
+          "type": "string",
+          "description": "The address emails come from (email services: on a domain verified with them)."
+        },
+        "host": {
+          "type": "string",
+          "description": "SMTP host (custom, SES, Zoho, Mailgun)."
+        },
+        "port": {
+          "type": "number",
+          "description": "SMTP port (465 or 587)."
+        },
+        "security": {
+          "type": "enum",
+          "values": [
+            "ssl",
+            "starttls"
+          ],
+          "description": "ssl for 465, starttls for 587."
+        },
+        "daily_limit": {
+          "type": "number",
+          "description": "Most emails in any 24 hours."
+        },
+        "per_minute": {
+          "type": "number",
+          "description": "Most emails a minute (0 = the preset’s pace)."
+        }
+      }
+    },
+    {
+      "name": "channel.test",
+      "description": "Send a short test email through the channel; sending an issue needs one that worked. With the agent channel you are asked (a test_send job).",
+      "destructive": false,
+      "module": "channel",
+      "params": {
+        "to": {
+          "type": "string",
+          "description": "Address (default the sender address)."
+        }
+      }
+    },
+    {
+      "name": "channel.disconnect",
+      "description": "Remove the sending channel and its password.",
+      "destructive": true,
+      "module": "channel",
+      "params": {}
+    },
+    {
+      "name": "delivery.next",
+      "description": "Channel \"agent\": take the next batch of finished emails to send with your email tool (raw = the whole message, base64url, for Gmail’s API).",
+      "destructive": false,
+      "module": "delivery",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "How many (1-50, default 10)."
+        },
+        "issue": {
+          "type": "string",
+          "description": "Only this issue."
+        },
+        "raw": {
+          "type": "boolean",
+          "description": "Include raw MIME (default true; false gives html, text and inline_images)."
+        }
+      }
+    },
+    {
+      "name": "delivery.report",
+      "description": "Say what happened to every email you took: [{\"send\":\"<id>\",\"ok\":true}] or {\"ok\":false,\"error\":\"...\",\"bounced\":true}.",
+      "destructive": false,
+      "module": "delivery",
+      "params": {
+        "results": {
+          "type": "json",
+          "description": "One result per email.",
+          "required": true
         }
       }
     },
     {
       "name": "settings.get",
-      "description": "Sender name and email, reply-to, the footer organization and address, and the integration state the Settings screen shows.",
+      "description": "Sender, footer, brand, web address (tunnel: the free one and how it is going), open/click counting, double opt-in, signup form, welcome email.",
       "destructive": false,
-      "readOnly": true,
       "module": "settings",
+      "readOnly": true,
       "params": {}
     },
     {
       "name": "settings.update",
-      "description": "Change the sender name and email, reply-to, or footer organization and address, as Save on the Settings screen does.",
+      "description": "Change settings (only what is given).",
       "destructive": false,
       "module": "settings",
       "params": {
-        "from_name": {
+        "sender_name": {
           "type": "string",
-          "description": "Sender name."
+          "description": "From name."
         },
-        "from_email": {
+        "sender_email": {
           "type": "string",
-          "description": "Sender email address."
+          "description": "From address."
         },
         "reply_to": {
           "type": "string",
-          "description": "Reply-to email address."
+          "description": "Reply-to address."
         },
-        "organization_name": {
+        "newsletter_name": {
           "type": "string",
-          "description": "Organization name shown in the email footer."
+          "description": "The newsletter’s name."
         },
-        "organization_address": {
+        "about": {
           "type": "string",
-          "description": "Mailing address shown in the email footer."
+          "description": "One line about it (signup page)."
+        },
+        "org_name": {
+          "type": "string",
+          "description": "Your or your organisation’s name (footer)."
+        },
+        "org_address": {
+          "type": "string",
+          "description": "Postal address (footer; the law in many countries asks for it)."
+        },
+        "footer_note": {
+          "type": "string",
+          "description": "A line in the footer, e.g. why they get it."
+        },
+        "brand": {
+          "type": "json",
+          "description": "Brand design keys (see app.guide design)."
+        },
+        "track_opens": {
+          "type": "boolean",
+          "description": "Count opens (estimated; needs the web address)."
+        },
+        "track_clicks": {
+          "type": "boolean",
+          "description": "Count link clicks (needs the web address)."
+        },
+        "double_opt_in": {
+          "type": "boolean",
+          "description": "Signups confirm by email first."
+        },
+        "welcome_on": {
+          "type": "boolean",
+          "description": "Send the welcome email to new subscribers."
+        },
+        "form": {
+          "type": "json",
+          "description": "Signup form: heading, text, button, success, success_direct, tags, ask_name."
+        },
+        "auto_check_replies": {
+          "type": "boolean",
+          "description": "After each send, ask you (the agent) to check the inbox for unsubscribes and bounces."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "The person’s time zone (IANA name)."
+        },
+        "public_url": {
+          "type": "string",
+          "description": "The person’s own https address that reaches this app (stops the free one)."
+        },
+        "address_change_seen": {
+          "type": "boolean",
+          "description": "The person saw that the free address changed."
         }
       }
     },
     {
-      "name": "ai.draft",
-      "description": "Draft a newsletter (subject + body) from a topic via the host's language model (503 when none is connected).",
+      "name": "settings.check-public",
+      "description": "Check that the web address reaches this app.",
       "destructive": false,
-      "module": "ai",
-      "params": {
-        "topic": {
-          "type": "string",
-          "required": true,
-          "description": "What the newsletter should be about."
-        },
-        "tone": {
-          "type": "string",
-          "description": "Optional tone, e.g. 'playful'."
-        }
-      }
-    },
-    {
-      "name": "integrations.status",
-      "description": "Whether the CraftBot LLM bridge is configured (used to show an honest AI-writer connected/disconnected state).",
-      "destructive": false,
-      "readOnly": true,
-      "module": "integrations",
+      "module": "settings",
       "params": {}
+    },
+    {
+      "name": "settings.tunnel-start",
+      "description": "Get a free web address: a Cloudflare quick tunnel to this app’s public pages (downloads cloudflared once, checked). It changes when this computer restarts. Follow it in settings.get tunnel. Ask the person first.",
+      "destructive": true,
+      "module": "settings",
+      "params": {}
+    },
+    {
+      "name": "settings.tunnel-stop",
+      "description": "Turn the free web address off. The signup page and the links in emails already sent stop working. Ask the person first.",
+      "destructive": true,
+      "module": "settings",
+      "params": {}
+    },
+    {
+      "name": "growth.get",
+      "description": "Signup page and embed code, double opt-in, the welcome email, people waiting to confirm, where subscribers came from.",
+      "destructive": false,
+      "module": "growth",
+      "readOnly": true,
+      "params": {}
+    },
+    {
+      "name": "growth.welcome",
+      "description": "The welcome email issue (made from the starter on first use); edit it with issues.update.",
+      "destructive": false,
+      "module": "growth",
+      "params": {}
+    },
+    {
+      "name": "jobs.list",
+      "description": "Work the person asked you for (open by default).",
+      "destructive": false,
+      "module": "jobs",
+      "readOnly": true,
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "all",
+            "done"
+          ],
+          "description": "Which."
+        },
+        "limit": {
+          "type": "number",
+          "description": "At most."
+        }
+      }
+    },
+    {
+      "name": "jobs.get",
+      "description": "One job: what to do, the brief, the issue.",
+      "destructive": false,
+      "module": "jobs",
+      "readOnly": true,
+      "params": {
+        "job": {
+          "type": "string",
+          "description": "Job id."
+        },
+        "request": {
+          "type": "string",
+          "description": "Or the task’s payload.request."
+        }
+      }
+    },
+    {
+      "name": "jobs.start",
+      "description": "Open a job (the person sees you working on it).",
+      "destructive": false,
+      "module": "jobs",
+      "params": {
+        "job": {
+          "type": "string",
+          "description": "Job id."
+        },
+        "request": {
+          "type": "string",
+          "description": "Or the task’s payload.request."
+        }
+      }
+    },
+    {
+      "name": "jobs.done",
+      "description": "Close a job with a note for the person.",
+      "destructive": false,
+      "module": "jobs",
+      "params": {
+        "job": {
+          "type": "string",
+          "description": "Job id."
+        },
+        "request": {
+          "type": "string",
+          "description": "Or the task’s payload.request."
+        },
+        "note": {
+          "type": "string",
+          "description": "What you did, what they should look at."
+        },
+        "result": {
+          "type": "json",
+          "description": "Counts or details, e.g. {\"unsubscribed\":3}."
+        }
+      }
+    },
+    {
+      "name": "jobs.fail",
+      "description": "Close a job you could not do, saying why.",
+      "destructive": false,
+      "module": "jobs",
+      "params": {
+        "job": {
+          "type": "string",
+          "description": "Job id."
+        },
+        "request": {
+          "type": "string",
+          "description": "Or the task’s payload.request."
+        },
+        "note": {
+          "type": "string",
+          "description": "Why.",
+          "required": true
+        }
+      }
     }
   ]
 }
