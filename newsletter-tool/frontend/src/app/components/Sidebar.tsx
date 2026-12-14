@@ -1,328 +1,120 @@
-import { useState } from 'react'
-import {
-  FiCalendar,
-  FiHome,
-  FiMail,
-  FiMenu,
-  FiSend,
-  FiSettings,
-  FiUsers,
-  FiX,
-  FiZap,
-} from 'react-icons/fi'
-import type { IconType } from 'react-icons'
-import type { Section } from '../types'
+/**
+ * The sidebar, as in 1.0: the newsletter's name on top, the five sections,
+ * and at the foot what the app runs on (how it sends, writing help, the
+ * agent). Collapses to icons on narrow screens; a drawer on phones.
+ */
+import { Sparkle, ChevronsLeft, ChevronsRight, House, Mail, Menu, Newspaper, PenLine, Settings, Sprout, Users } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { cn } from '../../kit/index.ts';
+import { useApp } from '../lib/context.tsx';
+import { href } from '../lib/router.ts';
+import type { Page } from '../lib/router.ts';
+import { count } from '../lib/format.ts';
 
-interface SidebarProps {
-  active: Section
-  onChange: (section: Section) => void
-  isMobile: boolean
-  collapsed: boolean
-  onToggle: () => void
-  llmConnected: boolean
+const NAV: { page: Page; label: string; icon: LucideIcon; also?: Page[] }[] = [
+  { page: 'home', label: 'Home', icon: House },
+  { page: 'issues', label: 'Issues', icon: Newspaper, also: ['issue', 'report', 'template'] },
+  { page: 'subscribers', label: 'Subscribers', icon: Users },
+  { page: 'growth', label: 'Growth', icon: Sprout },
+  { page: 'settings', label: 'Settings', icon: Settings },
+];
+
+function Dot({ tone }: { tone: 'green' | 'red' | 'gray' | 'amber' }): React.JSX.Element {
+  return <span aria-hidden className={cn('size-2 shrink-0 rounded-full', tone === 'green' && 'bg-[var(--nl-green)]', tone === 'red' && 'bg-[var(--nl-red)]', tone === 'amber' && 'bg-[var(--nl-amber)]', tone === 'gray' && 'bg-[var(--nl-faint)]')} />;
 }
 
-interface NavItem {
-  id: Section
-  label: string
-  icon: IconType
-}
-
-const NAV: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: FiHome },
-  { id: 'campaigns', label: 'Campaigns', icon: FiSend },
-  { id: 'subscribers', label: 'Subscribers', icon: FiUsers },
-  { id: 'templates', label: 'Templates', icon: FiMail },
-  { id: 'schedule', label: 'Schedule', icon: FiCalendar },
-  { id: 'settings', label: 'Settings', icon: FiSettings },
-]
-
-export function Sidebar({
-  active,
-  onChange,
-  isMobile,
-  collapsed,
-  onToggle,
-  llmConnected,
-}: SidebarProps) {
-  if (isMobile) return <MobileBottomBar active={active} onChange={onChange} />
+export function Sidebar({ page, collapsed, onCollapse, onNewIssue, drawer }: { page: Page; collapsed: boolean; onCollapse: (v: boolean) => void; onNewIssue: () => void; drawer?: boolean }): React.JSX.Element {
+  const { status, setMenu } = useApp();
+  const name = status?.newsletter || 'Newsletter';
+  const ch = status?.channel;
+  const sendTone: 'green' | 'red' | 'gray' | 'amber' = ch === undefined || !ch.set_up ? 'gray' : ch.error ? 'red' : ch.verified ? 'green' : 'amber';
+  // A short name fits the rail: 'Other SMTP server' reads as plain SMTP.
+  const chName = ch?.preset === 'custom' ? 'SMTP' : ch?.name ?? '';
+  const sendText = ch === undefined || !ch.set_up ? 'Sending not set up' : ch.error ? `${chName}: needs attention` : ch.verified ? (ch.kind === 'agent' ? 'Sends with your agent' : `Sends with ${chName}`) : ch.kind === 'agent' ? 'Waiting for your agent' : `${chName}: send a test`;
+  const waiting = status !== null && status.jobs_open > 0 ? count(status.jobs_open, 'job') : '';
+  const agentText = status === null ? 'Agent' : status.agent_seen === '' ? 'Agent not connected' : waiting !== '' ? `Agent: ${waiting} open` : status.agent_recent ? 'Agent connected' : 'Agent away';
+  const close = (): void => setMenu(false);
   return (
-    <DesktopSidebar
-      active={active}
-      onChange={onChange}
-      collapsed={collapsed}
-      onToggle={onToggle}
-      llmConnected={llmConnected}
-    />
-  )
-}
-
-function DesktopSidebar({
-  active,
-  onChange,
-  collapsed,
-  onToggle,
-  llmConnected,
-}: {
-  active: Section
-  onChange: (s: Section) => void
-  collapsed: boolean
-  onToggle: () => void
-  llmConnected: boolean
-}) {
-  const width = collapsed ? 64 : 232
-  return (
-    <aside
-      style={{
-        width,
-        minWidth: width,
-        height: '100vh',
-        backgroundColor: 'var(--bg-secondary)',
-        borderRight: '1px solid var(--border-primary)',
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'sticky',
-        top: 0,
-        transition: 'width var(--transition-base)',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 'var(--space-2)',
-          padding: 'var(--space-4)',
-          borderBottom: '1px solid var(--border-primary)',
-        }}
-      >
-        <div
-          style={{
-            width: 32,
-            height: 32,
-            background: 'var(--bg-tertiary)',
-            borderRadius: 8,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--text-primary)',
-            flexShrink: 0,
-            border: '1px solid var(--border-primary)',
-          }}
-          aria-hidden
-        >
-          <FiSend size={16} />
-        </div>
-        {!collapsed && (
-          <div
-            style={{
-              fontWeight: 700,
-              fontSize: 'var(--font-size-lg)',
-              color: 'var(--text-primary)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-            }}
-          >
-            Newsletter
-          </div>
-        )}
-        <button
-          onClick={onToggle}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          style={{
-            marginLeft: 'auto',
-            background: 'transparent',
-            border: 'none',
-            color: 'var(--text-secondary)',
-            cursor: 'pointer',
-            padding: 4,
-            display: collapsed ? 'none' : 'inline-flex',
-          }}
-        >
-          <FiX size={16} />
-        </button>
-      </div>
-
-      {collapsed && (
-        <button
-          onClick={onToggle}
-          aria-label="Expand sidebar"
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: 'var(--text-secondary)',
-            cursor: 'pointer',
-            padding: 'var(--space-3)',
-            display: 'flex',
-            justifyContent: 'center',
-          }}
-        >
-          <FiMenu size={16} />
-        </button>
-      )}
-
-      <nav style={{ flex: 1, padding: 'var(--space-3) var(--space-2)' }}>
-        {NAV.map((item) => (
-          <NavLink
-            key={item.id}
-            label={item.label}
-            Icon={item.icon}
-            isActive={active === item.id}
-            collapsed={collapsed}
-            onClick={() => onChange(item.id)}
-          />
-        ))}
-      </nav>
-
-      <div
-        style={{
-          padding: 'var(--space-3)',
-          borderTop: '1px solid var(--border-primary)',
-          display: collapsed ? 'none' : 'flex',
-          flexDirection: 'column',
-          gap: 'var(--space-2)',
-          fontSize: 'var(--font-size-xs)',
-          color: 'var(--text-muted)',
-        }}
-      >
-        <StatusRow label="AI generator" connected={llmConnected} icon={FiZap} />
-      </div>
-    </aside>
-  )
-}
-
-function NavLink({
-  label,
-  Icon,
-  isActive,
-  collapsed,
-  onClick,
-}: {
-  label: string
-  Icon: IconType
-  isActive: boolean
-  collapsed: boolean
-  onClick: () => void
-}) {
-  const [hover, setHover] = useState(false)
-  return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      aria-current={isActive ? 'page' : undefined}
-      title={collapsed ? label : undefined}
-      style={{
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 'var(--space-3)',
-        padding: '10px 12px',
-        marginBottom: 2,
-        background: isActive
-          ? 'var(--bg-tertiary)'
-          : hover
-          ? 'var(--bg-tertiary)'
-          : 'transparent',
-        color: 'var(--text-primary)',
-        border: 'none',
-        borderRadius: 'var(--radius-md)',
-        cursor: 'pointer',
-        textAlign: 'left',
-        fontFamily: 'var(--font-sans)',
-        fontSize: 'var(--font-size-sm)',
-        fontWeight: isActive ? 600 : 500,
-        transition: 'var(--transition-fast)',
-        justifyContent: collapsed ? 'center' : 'flex-start',
-        opacity: isActive || hover ? 1 : 0.78,
-      }}
-    >
-      <Icon size={16} />
-      {!collapsed && <span>{label}</span>}
-    </button>
-  )
-}
-
-function StatusRow({
-  label,
-  connected,
-  icon: Icon,
-}: {
-  label: string
-  connected: boolean
-  icon: IconType
-}) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <Icon size={12} />
-      <span style={{ flex: 1 }}>{label}</span>
-      <span
-        style={{
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          background: connected ? 'var(--color-success)' : 'var(--color-gray-500)',
-        }}
-        aria-label={connected ? 'connected' : 'not connected'}
-      />
-    </div>
-  )
-}
-
-function MobileBottomBar({
-  active,
-  onChange,
-}: {
-  active: Section
-  onChange: (s: Section) => void
-}) {
-  return (
-    <nav
-      role="navigation"
-      style={{
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        display: 'flex',
-        gap: 0,
-        background: 'var(--bg-secondary)',
-        borderTop: '1px solid var(--border-primary)',
-        padding: 4,
-        zIndex: 50,
-        overflowX: 'auto',
-      }}
-    >
-      {NAV.map((item) => {
-        const Icon = item.icon
-        const isActive = active === item.id
-        return (
-          <button
-            key={item.id}
-            onClick={() => onChange(item.id)}
-            aria-current={isActive ? 'page' : undefined}
-            style={{
-              flex: '1 0 64px',
-              minHeight: 56,
-              padding: '6px 4px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 4,
-              border: 'none',
-              background: isActive ? 'var(--bg-tertiary)' : 'transparent',
-              color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-              cursor: 'pointer',
-              fontSize: 11,
-              fontWeight: isActive ? 600 : 500,
-              borderRadius: 6,
-            }}
-          >
-            <Icon size={18} />
-            <span style={{ whiteSpace: 'nowrap' }}>{item.label}</span>
+    <nav aria-label="Sections" className={cn('flex h-full shrink-0 flex-col border-r border-[var(--nl-hair)] bg-[var(--nl-side)] transition-[width] duration-200', collapsed ? 'w-[60px]' : 'w-[232px]', drawer === true && 'w-[260px] shadow-[var(--nl-shadow-lg)]')}>
+      <div className={cn('flex h-[60px] shrink-0 items-center gap-2.5 px-3', collapsed && 'justify-center px-0')}>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--nl-radius-sm)] border border-[var(--nl-line)] bg-[var(--nl-page)] text-[var(--nl-ink)]">
+          <Mail size={16} strokeWidth={1.9} aria-hidden />
+        </span>
+        {!collapsed && <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">{name}</span>}
+        {!collapsed && drawer !== true && (
+          <button type="button" aria-label="Collapse the sidebar" title="Collapse the sidebar" onClick={() => onCollapse(true)} className="nl-focus flex size-7 items-center justify-center rounded-[var(--nl-radius-sm)] text-[var(--nl-muted)] hover:bg-[var(--nl-hover)] hover:text-[var(--nl-ink)] max-lg:hidden">
+            <ChevronsLeft size={16} aria-hidden />
           </button>
-        )
-      })}
+        )}
+      </div>
+      <div className={cn('px-3 pb-2', collapsed && 'px-2.5')}>
+        <button
+          type="button"
+          onClick={() => {
+            close();
+            onNewIssue();
+          }}
+          title="New issue"
+          aria-label="New issue"
+          className={cn('nl-focus flex h-9 w-full cursor-pointer items-center gap-2 rounded-[var(--nl-radius-sm)] border border-[var(--nl-line)] bg-[var(--nl-panel)] px-3 text-[13px] font-semibold text-[var(--nl-ink)] transition hover:bg-[var(--nl-hover)]', collapsed && 'justify-center px-0')}
+        >
+          <PenLine size={15} strokeWidth={2} aria-hidden />
+          {!collapsed && 'New issue'}
+        </button>
+      </div>
+      <ul className={cn('flex flex-col gap-0.5 px-2 pt-1', collapsed && 'items-center')}>
+        {NAV.map((n) => {
+          const active = n.page === page || (n.also ?? []).includes(page);
+          const badge = n.page === 'issues' && status !== null && status.sending > 0 ? 'sending' : '';
+          return (
+            <li key={n.page} className={collapsed ? '' : 'w-full'}>
+              <a
+                href={href(n.page)}
+                onClick={close}
+                title={collapsed ? n.label : undefined}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'nl-focus relative flex h-9 items-center gap-2.5 rounded-[var(--nl-radius-sm)] px-2.5 text-[13.5px] transition-colors',
+                  collapsed && 'w-10 justify-center px-0',
+                  active ? 'bg-[var(--nl-active)] font-semibold text-[var(--nl-ink)]' : 'text-[var(--nl-ink-2)] hover:bg-[var(--nl-hover)] hover:text-[var(--nl-ink)]',
+                )}
+              >
+                <n.icon size={17} strokeWidth={active ? 2.1 : 1.8} aria-hidden className="shrink-0" />
+                {!collapsed && <span className="min-w-0 flex-1 truncate">{n.label}</span>}
+                {badge !== '' && (collapsed ? <span aria-label="Sending now" className="nl-pulse absolute right-1.5 top-1.5 size-2 rounded-full bg-[var(--nl-accent)]" /> : <span className="flex items-center gap-1 text-[11.5px] font-medium text-[var(--nl-accent-text)]"><span aria-hidden className="nl-pulse size-1.5 rounded-full bg-[var(--nl-accent)]" />Sending</span>)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex-1" />
+      <div className={cn('flex flex-col gap-0.5 border-t border-[var(--nl-hair)] px-2 py-2.5', collapsed && 'items-center')}>
+        <a href={href('settings', { tab: 'sending' })} onClick={close} title={sendText} className={cn('nl-focus flex h-8 items-center gap-2.5 rounded-[var(--nl-radius-sm)] px-2.5 text-[12.5px] text-[var(--nl-ink-2)] hover:bg-[var(--nl-hover)]', collapsed && 'w-10 justify-center px-0')}>
+          <Mail size={14} strokeWidth={1.8} aria-hidden className="shrink-0 text-[var(--nl-muted)]" />
+          {!collapsed && <span className="min-w-0 flex-1 truncate">{sendText}</span>}
+          <Dot tone={sendTone} />
+        </a>
+        <a href={href('settings', { tab: 'agent' })} onClick={close} title={`${agentText}${waiting !== '' && status?.agent_seen === '' ? ` · ${waiting} waiting` : ''}${status?.ai ? ' · writing help on' : ''}`} className={cn('nl-focus flex h-8 items-center gap-2.5 rounded-[var(--nl-radius-sm)] px-2.5 text-[12.5px] text-[var(--nl-ink-2)] hover:bg-[var(--nl-hover)]', collapsed && 'w-10 justify-center px-0')}>
+          <Sparkle size={14} strokeWidth={1.8} aria-hidden className="shrink-0 text-[var(--nl-muted)]" />
+          {!collapsed && <span className="min-w-0 flex-1 truncate">{agentText}</span>}
+          <Dot tone={status?.agent_recent ? 'green' : 'gray'} />
+        </a>
+        {collapsed && drawer !== true && (
+          <button type="button" aria-label="Expand the sidebar" title="Expand the sidebar" onClick={() => onCollapse(false)} className="nl-focus mt-1 flex size-8 items-center justify-center rounded-[var(--nl-radius-sm)] text-[var(--nl-muted)] hover:bg-[var(--nl-hover)] hover:text-[var(--nl-ink)] max-lg:hidden">
+            <ChevronsRight size={16} aria-hidden />
+          </button>
+        )}
+      </div>
     </nav>
-  )
+  );
+}
+
+/** On a phone: the button that opens the sidebar drawer. */
+export function MenuButton(): React.JSX.Element {
+  const { setMenu } = useApp();
+  return (
+    <button type="button" aria-label="Open the menu" onClick={() => setMenu(true)} className="nl-focus -ml-1 flex size-9 shrink-0 items-center justify-center rounded-[var(--nl-radius-sm)] text-[var(--nl-ink)] hover:bg-[var(--nl-hover)] md:hidden">
+      <Menu size={19} strokeWidth={1.9} aria-hidden />
+    </button>
+  );
 }

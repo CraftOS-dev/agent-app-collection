@@ -1,68 +1,108 @@
 /**
- * App entry for the V2 platform.
+ * Newsletter Tool: one person's email newsletter. Subscribers, issues
+ * written in blocks, templates, real sending, reports; an AI agent works on
+ * the same things through the CLI and shows up live.
  *
- * Bootstraps the ORIGINAL V1 newsletter-tool frontend unchanged — same
- * components, same "CraftBot Browser Interface" design system, same
- * behavior. The only adaptation to the V2 (PocketBase) platform is a
- * client-side API adapter (./services/apiAdapter) that translates the V1
- * REST calls the components make into the V2 backend (PocketBase
- * collections + ops). Nothing about the look or interactions changes.
- *
- * The adapter import is FIRST on purpose — it sets
- * window.__CRAFTBOT_BACKEND_URL__ to a sentinel host at module-eval time,
- * before the component modules (which read that global at their own top
- * level) are evaluated.
+ * Layout (1.0's): a sidebar (the five sections, how the app sends, writing
+ * help, the agent) beside the page. The editor takes the whole page.
  */
-import { installApiAdapter } from './services/apiAdapter';
-import { useEffect } from 'react';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { MainView } from './components/MainView';
-import { AppController } from './AppController';
-import { uiCapture } from './services/UICapture';
-import './styles/global.css';
-import './styles/theme-bridge.css';
+import { useEffect, useState } from 'react';
+import { cn } from '../kit/index.ts';
+import { NewIssue } from './components/NewIssue.tsx';
+import { Sidebar } from './components/Sidebar.tsx';
+import { api } from './lib/api.ts';
+import { AppProvider, useApp } from './lib/context.tsx';
+import { startLive } from './lib/live.ts';
+import { useRoute } from './lib/router.ts';
+import { EditorPage } from './pages/Editor.tsx';
+import { GrowthPage } from './pages/Growth.tsx';
+import { HomePage } from './pages/Home.tsx';
+import { IssuesPage } from './pages/Issues.tsx';
+import { ReportPage } from './pages/Report.tsx';
+import { SettingsPage } from './pages/Settings.tsx';
+import { SubscribersPage } from './pages/Subscribers.tsx';
+import './theme.css';
 
-// Patch fetch before any component effect can fire a request.
-installApiAdapter();
-
-// Preserve V1 main.tsx behavior: point instrumentation at the (sentinel)
-// backend with auto-capture; the adapter neutralizes those calls.
-const backendUrl =
-  ((window as unknown as { __CRAFTBOT_BACKEND_URL__?: string }).__CRAFTBOT_BACKEND_URL__ ?? '') +
-  '/api';
-uiCapture.initialize(backendUrl, true, 2000);
-
-// Initialize the controller (module singleton, exactly as in V1).
-const controller = new AppController();
+const COLLAPSE = 'nl.sidebar';
 
 export function App(): React.JSX.Element {
+  useEffect(() => startLive(), []);
+  return (
+    <AppProvider>
+      <Layout />
+    </AppProvider>
+  );
+}
+
+function Layout(): React.JSX.Element {
+  const app = useApp();
+  const { page, query } = useRoute();
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(COLLAPSE) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [newIssue, setNewIssue] = useState(false);
+  const collapse = (v: boolean): void => {
+    setCollapsed(v);
+    try {
+      localStorage.setItem(COLLAPSE, v ? '1' : '0');
+    } catch {
+      /* private mode */
+    }
+  };
+  // Tell the agent where the person is (app.context).
+  const id = query.get('id') ?? '';
+  const person = query.get('person') ?? '';
   useEffect(() => {
-    controller.initialize();
+    const t = setTimeout(() => void api.reportView({ view: page, issue: page === 'issue' || page === 'report' ? id : undefined, subscriber: person || undefined }).catch(() => undefined), 400);
+    return () => clearTimeout(t);
+  }, [page, id, person]);
 
-    uiCapture.registerComponent('App', {
-      initialized: true,
-      componentName: 'App',
-    });
-
-    return () => {
-      controller.cleanup();
-      uiCapture.unregisterComponent('App');
-    };
-  }, []);
+  const fullBleed = page === 'issue' || page === 'template';
+  let body: React.JSX.Element;
+  switch (page) {
+    case 'issues':
+      body = <IssuesPage onNew={() => setNewIssue(true)} />;
+      break;
+    case 'issue':
+      body = <EditorPage kind="issue" id={id} />;
+      break;
+    case 'template':
+      body = <EditorPage kind="template" id={id} />;
+      break;
+    case 'report':
+      body = <ReportPage id={id} />;
+      break;
+    case 'subscribers':
+      body = <SubscribersPage />;
+      break;
+    case 'growth':
+      body = <GrowthPage />;
+      break;
+    case 'settings':
+      body = <SettingsPage />;
+      break;
+    default:
+      body = <HomePage onNew={() => setNewIssue(true)} />;
+  }
 
   return (
-    <div className="app">
-      <MainView controller={controller} />
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        theme="colored"
-      />
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--nl-page)] text-[var(--nl-ink)]">
+      <div className={cn('max-md:hidden', fullBleed && 'max-lg:hidden')}>
+        <Sidebar page={page} collapsed={collapsed || fullBleed} onCollapse={collapse} onNewIssue={() => setNewIssue(true)} />
+      </div>
+      {app.menu && (
+        <div className="fixed inset-0 z-[65] md:hidden" style={{ background: 'var(--nl-overlay)' }} onPointerDown={(e) => e.target === e.currentTarget && app.setMenu(false)}>
+          <div className="nl-drawer h-full w-fit">
+            <Sidebar page={page} collapsed={false} onCollapse={() => undefined} onNewIssue={() => setNewIssue(true)} drawer />
+          </div>
+        </div>
+      )}
+      <main className="nl-scroll flex min-w-0 flex-1 flex-col overflow-y-auto">{body}</main>
+      <NewIssue open={newIssue} onClose={() => setNewIssue(false)} />
     </div>
   );
 }

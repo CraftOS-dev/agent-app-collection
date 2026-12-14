@@ -15,7 +15,8 @@ If this file and the source disagree, the source wins.
 |---|---|---|
 | `operations.json` | **agent** | the operations agents may call: name, module, typed params, flags. |
 | `events.json` | **agent** | the work the app may ask an agent for: event type = capability, typed payload, cooldown. |
-| `AGENT_APP.md` | **agent** | the app's index: plan, modules, entities, every operation, the work playbooks, conventions. |
+| `AGENT_APP.md` | **agent** | the app's manual, which every agent operating it reads first (`a2app <app> manual`): what it is for, its modules and conventions, then the work playbooks. Never a list of entities or operations: the screens show those. |
+| `reference/areas.json` | **agent** | optional: the modules agents see, as the app's areas, each with its `name`, `summary`, operation `groups` and `collections` (read by `tools/agent-app-migrate`). Without it each operation group is a module. |
 | `reference/requirements.md`, `reference/tasks.md` | **agent** | the binding spec and the build ledger. |
 | `pb/pb_hooks/a2app_routes.pb.js` | **agent** (generated) | `POST /api/ops/<name>` for every declared operation, running the app's own handler through the adapter's `op()`. Regenerate with `tools/agent-app-migrate` in the marketplace repo, or add a line by hand for a new operation. |
 | `pb/pb_hooks/*` (no `_` prefix) | **agent** | the app's own routes (`/api/ops/<group>/<verb>`, which its screens call), libraries and jobs. |
@@ -31,7 +32,7 @@ If this file and the source disagree, the source wins.
 
 ## How an agent reaches the app
 
-- **Operate:** `a2app <app>` → modules → `a2app <app> <module> <operation> --param value`. Destructive operations answer `approval_required` first; the person approves; the call is repeated with `--approve <key>`.
+- **Operate:** `a2app <app> manual` first, then `a2app <app>` → modules → `a2app <app> <module> <operation> --param value`. A module's screen lists every operation with its parameters; `<operation> --help` explains each one. `--items '[{…},{…}]'` runs one operation for many records. A destructive operation called with another person's agent credential answers `approval_required` with a link; the person approves on the account page, and the agent runs the same command again for the result. The app's `.agent-token` runs at once.
 - **Records:** `a2app <app> data <collection> list|get|create|update|delete` for the collections the manifest lists.
 - **Work the app asks for:** `a2app <app> tasks next` (or `agent-app <app> bridge start`), then `tasks progress` / `tasks complete`. AGENT_APP.md § Work the app asks for says how to do each capability.
 - **Who the agent is:** the app's `.agent-token`, sent as `X-A2App-Token`, makes the agent the app's operator (PocketBase's superuser), exactly as agents have always operated these apps.
@@ -43,7 +44,7 @@ If this file and the source disagree, the source wins.
 2. Declare it in `operations.json` (`module`, `params`, `destructive`, `readOnly`).
 3. Serve it to agents: add a line to `a2app_routes.pb.js` —
    `routerAdd("POST", "/api/ops/<name>", (e) => require(\`${__hooks}/_a2app_impl.js\`).op(e, "<name>", (ev) => (<the same handler>)(ev)));`
-4. Document it in AGENT_APP.md § Operations. The gate's "operations resolve" step fails a declaration without a route.
+4. Give it a short `description` and typed `params`: the module's screen shows them, so AGENT_APP.md does not repeat them. The gate's "operations resolve" step fails a declaration without a route.
 
 ## Asking for agent work
 
@@ -72,4 +73,4 @@ agent-app <dir> dev / promote     # safe evolve with a fresh database replayed f
 - `require()` costs ~1.6 ms per call; keep it out of per-row loops.
 - Never `.reverse()` a query result in place (`Array.from(rows).reverse()`).
 - **`$app.store()` is shared by every request and cron job at once.** An object saved there becomes one Go map that all of them use, so changing what `get()` returned (`obj[k] = v`, `delete`, `.push`, `obj.a[k] = v`) kills the whole app with `fatal error: concurrent map writes` as soon as two requests overlap. Treat anything read from the store as read-only, and change it with `$app.store().setFunc(key, function (old) { … return newValue; })`: build a new object from `old` (never modify `old`), and never call `$app.store()` inside that function. `getOrSet(key, fn)` for a value made once. The toolkit's own hooks follow this; `tests/concurrency-smoke.mjs` in the toolkit checks it under load.
-- Every module's describe level must fit 2,000 characters untrimmed: keep operation descriptions short (the long form lives in AGENT_APP.md).
+- Every describe screen must fit 5,000 characters uncut, and the gate fails one that is cut: keep operation descriptions short, and split a large area in `reference/areas.json`. The manual is served up to 12,000 characters, cut at a `## ` heading, so its intro, Modules and Conventions come first and stay inside that.

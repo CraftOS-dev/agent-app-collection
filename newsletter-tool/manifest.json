@@ -3,34 +3,42 @@
   "name": "Newsletter Tool",
   "agentAppVersion": "0.1.0",
   "adapterVersion": "0.2.0",
-  "appVersion": "1.0.0",
+  "appVersion": "2.0.0",
   "authMode": "none",
   "modules": [
     {
       "name": "app",
-      "summary": "guide",
+      "summary": "guide, status, context",
       "entities": []
     },
     {
-      "name": "dashboard",
+      "name": "home",
       "summary": "get",
       "entities": []
     },
     {
       "name": "subscribers",
-      "summary": "list, add, import, export",
-      "entities": [
-        "subscribers"
-      ]
-    },
-    {
-      "name": "templates",
-      "summary": "list, get, create, update, duplicate, delete",
+      "summary": "list, get, add, update, unsubscribe, import, export…",
       "entities": []
     },
     {
-      "name": "campaigns",
-      "summary": "list, get, preview, create, update, duplicate, delete…",
+      "name": "tags",
+      "summary": "list, rename, remove",
+      "entities": []
+    },
+    {
+      "name": "segments",
+      "summary": "list, save, delete, preview",
+      "entities": []
+    },
+    {
+      "name": "issues",
+      "summary": "list, get, create, update, duplicate, delete, preview, checks, report, recipients",
+      "entities": []
+    },
+    {
+      "name": "send",
+      "summary": "now, test, schedule, unschedule, pause, resume, stop, retry-failed",
       "entities": []
     },
     {
@@ -39,18 +47,38 @@
       "entities": []
     },
     {
+      "name": "templates",
+      "summary": "list, get, create, update, duplicate, delete, restore",
+      "entities": []
+    },
+    {
+      "name": "assets",
+      "summary": "list, upload, update, delete",
+      "entities": []
+    },
+    {
+      "name": "channel",
+      "summary": "get, presets, setup, test, disconnect",
+      "entities": []
+    },
+    {
+      "name": "delivery",
+      "summary": "next, report",
+      "entities": []
+    },
+    {
       "name": "settings",
-      "summary": "get, update",
+      "summary": "get, update, check-public, tunnel-start, tunnel-stop",
       "entities": []
     },
     {
-      "name": "ai",
-      "summary": "draft",
+      "name": "growth",
+      "summary": "get, welcome",
       "entities": []
     },
     {
-      "name": "integrations",
-      "summary": "status",
+      "name": "jobs",
+      "summary": "list, get, start, done, fail",
       "entities": []
     }
   ],

@@ -8,7 +8,9 @@
 <!--
   The account page of an app built on the marketplace kit (SYSTEM-OWNED; served
   at /_a2app/account by _a2app_agents.js). A person approves an agent's sign-in
-  here (#approve/<code>) and sees and revokes their agents (home). It uses the
+  here (#approve/<code>), approves or declines what an agent asked to do
+  (#approval=<id>, the link the agent sends), and sees and revokes their agents
+  (home). It uses the
   app's own sign-in: the PocketBase token the app keeps in this browser
   (localStorage "pocketbase_auth", the PocketBase SDK's default), sent as
   Authorization, so an approved agent acts as the person who approved it.
@@ -53,6 +55,9 @@
   form label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 13px; }
   input[type=email], input[type=password] { width: 100%; font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   [hidden] { display: none !important; }
+  pre.json { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; }
+  .done { background: var(--code-bg); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  h2 { font-size: 15px; margin: 16px 0 8px; }
 </style>
 </head>
 <body>
@@ -291,7 +296,132 @@
     if (d.redirect) window.location.assign(d.redirect);
   }
 
+  /* ------------------------------------------------------------ approvals */
+
+  function spoken(name) {
+    return String(name).replace(/[._-]+/g, " ");
+  }
+
+  function asText(v) {
+    return typeof v === "string" ? v : JSON.stringify(v, null, 2);
+  }
+
+  function argsView(args) {
+    var keys = Object.keys(args || {});
+    if (keys.length === 0) return el("p", { "class": "note", text: "No details: it runs as is." });
+    var rows = [];
+    keys.forEach(function (k) {
+      var v = args[k];
+      rows.push(el("dt", { text: k === "items" && Array.isArray(v) ? "items (" + v.length + " at once)" : k }));
+      rows.push(el("dd", {}, [typeof v === "string" ? document.createTextNode(v) : el("pre", { "class": "json", text: asText(v) })]));
+    });
+    return el("dl", {}, rows);
+  }
+
+  // A harness page that embeds this one hears what was decided, so it can
+  // carry on without the person having to say so.
+  function tellHost(request) {
+    if (window.parent !== window) window.parent.postMessage({ a2app: "approval", id: request.id, status: request.status }, "*");
+  }
+
+  function outcome(request) {
+    var who = request.agentName || "The agent";
+    if (request.status === "done") {
+      return [
+        el("p", { "class": "done", text: "Approved and done. " + who + " gets the result the next time it asks." }),
+        request.result === undefined || request.result === null ? null : el("pre", { "class": "json", text: asText(request.result) }),
+      ];
+    }
+    if (request.status === "failed") {
+      var e = request.error || {};
+      return [
+        el("p", { "class": "error", text: "Approved, but it did not go through: " + (e.message || e.code || "the app refused it") }),
+        el("p", { "class": "note", text: who + " is told why the next time it asks." }),
+      ];
+    }
+    if (request.status === "changed") return [el("p", { text: "Nothing ran: what it would do changed since the agent asked. " + who + " asks again." })];
+    if (request.status === "declined") return [el("p", { text: "Declined. Nothing ran." })];
+    return [];
+  }
+
+  function approval(id) {
+    document.getElementById("title").textContent = "Approve an action";
+    api("GET", "/api/_a2app/approvals/" + encodeURIComponent(id)).then(function (r) {
+      if (r.status === 401) return signIn("Sign in to " + app.name + " to decide what your agent asked to do.");
+      if (!r.ok) return failed(message(r, "No request with that link is waiting. It may have expired: ask the agent to try again."));
+      var request = r.json.approval;
+      var result = el("div", {}, []);
+      var parts = [
+        el("p", {}, [
+          el("strong", { text: request.agentName || "An agent" }),
+          document.createTextNode(" asks to "),
+          el("strong", { text: spoken(request.operation) }),
+          document.createTextNode(" in " + app.name + "."),
+        ]),
+        el("p", { "class": "note", text: "Asked " + ago(request.createdAt) + "." }),
+        el("h2", { text: "Details" }),
+        argsView(request.args),
+      ];
+      if (request.preview !== undefined) {
+        parts.push(el("h2", { text: "What it would do now" }));
+        parts.push(el("pre", { "class": "json", text: asText(request.preview) }));
+      }
+      if (request.status === "pending") {
+        var yes = el("button", { type: "button", "class": "primary", text: "Approve" });
+        var no = el("button", { type: "button", text: "Decline" });
+        var error = el("p", { "class": "error" });
+        var decide = function (ok) {
+          yes.disabled = true;
+          no.disabled = true;
+          error.textContent = ok ? "Running it…" : "";
+          api("POST", "/api/_a2app/approvals/" + encodeURIComponent(request.id), { approve: ok }).then(function (d) {
+            if (!d.ok) {
+              error.textContent = message(d, "Couldn't record your decision.");
+              yes.disabled = false;
+              no.disabled = false;
+              return;
+            }
+            tellHost(d.json.approval);
+            result.innerHTML = "";
+            outcome(d.json.approval).forEach(function (n) { if (n) result.appendChild(n); });
+          });
+        };
+        yes.addEventListener("click", function () { decide(true); });
+        no.addEventListener("click", function () { decide(false); });
+        result.appendChild(el("p", { "class": "note", text: "It runs once, as " + (request.agentName || "the agent") + ", the moment you approve. Nothing runs if you decline." }));
+        result.appendChild(el("div", { "class": "row" }, [yes, no]));
+        result.appendChild(error);
+      } else {
+        outcome(request).forEach(function (n) { if (n) result.appendChild(n); });
+      }
+      parts.push(result);
+      show(el("div", { "class": "card" }, parts));
+    });
+  }
+
+  /** Requests waiting for this person, above the agents. Nothing when none. */
+  function waiting(then) {
+    api("GET", "/api/_a2app/approvals?status=pending").then(function (r) {
+      var list = r.ok && Array.isArray(r.json.approvals) ? r.json.approvals : [];
+      if (list.length === 0) return then(null);
+      var items = list.map(function (a) {
+        return el("li", {}, [
+          el("div", {}, [
+            el("div", { "class": "name", text: (a.agentName || "An agent") + " asks to " + spoken(a.operation) }),
+            el("div", { "class": "note", text: "Asked " + ago(a.createdAt) }),
+          ]),
+          el("a", { href: "#approval=" + encodeURIComponent(a.id), "class": "button primary", text: "Review" }),
+        ]);
+      });
+      then(el("div", { "class": "card" }, [el("h2", { text: "Waiting for your approval (" + list.length + ")" }), el("ul", { "class": "agents" }, items)]));
+    });
+  }
+
   function home() {
+    waiting(function (card) { homeWith(card); });
+  }
+
+  function homeWith(pendingCard) {
     document.getElementById("title").textContent = "Your agents in " + app.name;
     api("GET", "/api/_a2app/credentials").then(function (r) {
       if (r.status === 401) return signIn("Sign in to " + app.name + " to see the agents you've connected.");
@@ -300,7 +430,7 @@
       document.getElementById("subtitle").textContent = who ? "Signed in as " + who + "." : "";
       var list = Array.isArray(r.json.credentials) ? r.json.credentials : [];
       if (list.length === 0) {
-        return show(el("div", { "class": "card" }, [
+        return show(pendingCard, el("div", { "class": "card" }, [
           el("p", { text: "No agents are connected." }),
           el("p", { "class": "note", text: "To connect one, start the sign-in from your agent. It shows you a link to approve here." }),
         ]));
@@ -323,7 +453,7 @@
           revoke,
         ]);
       });
-      show(el("div", { "class": "card" }, [el("ul", { "class": "agents" }, items)]));
+      show(pendingCard, el("div", { "class": "card" }, [el("ul", { "class": "agents" }, items)]));
     });
   }
 
@@ -331,6 +461,7 @@
     var hash = window.location.hash.replace(/^#/, "");
     var m = /^approve\/(.+)$/.exec(hash);
     document.getElementById("subtitle").textContent = "";
+    if (hash.indexOf("approval=") === 0) return approval(decodeURIComponent(hash.slice("approval=".length)));
     if (m) return approve(decodeURIComponent(m[1]));
     if (hash === "approve") return failed("Open the full link your agent showed you: it ends with the request's code.");
     return home();

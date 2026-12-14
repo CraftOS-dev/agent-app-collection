@@ -1,6 +1,72 @@
 {
-  "events": [],
+  "events": [
+    {
+      "type": "issue_draft_requested",
+      "capability": "issue_draft_requested",
+      "description": "The person asked you to write a newsletter issue from their brief. Claim the task (a2app tasks next), then jobs.start --request <payload.request>, read the brief and issues.get --issue <job.issue>, then write it with issues.update (subject, preheader, blocks; app.guide lists the block types). Keep their voice; never invent facts or links, leave [placeholders]. Finish with jobs.done --note saying what to check. Never send it. Then a2app tasks complete <task id>; the task is held about a minute at a time, so send a2app tasks progress <task id> while you work.",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "The job (jobs.get --request <this>)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "issue_review_requested",
+      "capability": "issue_review_requested",
+      "description": "The person asked you to review a newsletter issue before it goes out. Claim the task (a2app tasks next), then jobs.start --request <payload.request>; read issues.get, issues.checks and issues.preview for the issue. Fix plain mistakes (spelling, broken links, leftover [placeholders] you can fill from the issue itself) with issues.update or blocks.edit. Put everything else (subject line ideas, unclear parts, facts to verify) in jobs.done --note. Never send it. Then a2app tasks complete <task id>; the task is held about a minute at a time, so send a2app tasks progress <task id> while you work.",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "The job (jobs.get --request <this>)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "delivery_requested",
+      "capability": "delivery_requested",
+      "description": "Sending is set to you: emails are waiting for your email tool. Claim the task (a2app tasks next), then jobs.start --request <payload.request> and jobs.get. For a test (kind test_send): with no issue, send result.message (its raw is the whole email) to result.to; with an issue, send issues.preview --format message to each address in result.to. Otherwise loop: delivery.next gives finished emails (raw = the whole message, base64url, which Gmail's API sends as is); send each exactly as given, one email per person, then delivery.report with every result. Stop when nothing is left, then jobs.done. Then a2app tasks complete <task id>; the task is held about a minute at a time, so send a2app tasks progress <task id> while you work.",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "The job (jobs.get --request <this>)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "replies_check_requested",
+      "capability": "replies_check_requested",
+      "description": "Check the mailbox the newsletter sends from. Claim the task (a2app tasks next), then jobs.start --request <payload.request>. Unsubscribe requests (subject \"Unsubscribe <token>\", or replies asking to stop): subscribers.unsubscribe --token or --email. Bounce messages: subscribers.mark-bounced --email --reason. Spam complaints: subscribers.mark-complained --email. Then jobs.done --note with how many of each and any replies the person should read. Change nothing else. Then a2app tasks complete <task id>; the task is held about a minute at a time, so send a2app tasks progress <task id> while you work.",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "The job (jobs.get --request <this>)"
+        }
+      },
+      "cooldownSeconds": 10
+    },
+    {
+      "type": "list_import_requested",
+      "capability": "list_import_requested",
+      "description": "The person asked you to bring their subscriber list in from somewhere else (a file, a sheet, another newsletter platform). Claim the task (a2app tasks next), then jobs.start --request <payload.request>, read the brief, get the list, check it with subscribers.import-preview, then subscribers.import --consent true only if the person confirmed these people agreed to get the newsletter. jobs.done --note with what was added, updated and left out. Then a2app tasks complete <task id>; the task is held about a minute at a time, so send a2app tasks progress <task id> while you work.",
+      "payload": {
+        "request": {
+          "type": "string",
+          "required": true,
+          "description": "The job (jobs.get --request <this>)"
+        }
+      },
+      "cooldownSeconds": 10
+    }
+  ],
   "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
+    "guide": "Start with `app app.guide`: the app's own manual. `app app.help --op <name>` lists an operation's parameters. The full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
   }
 }

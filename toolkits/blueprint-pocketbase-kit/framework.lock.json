@@ -1,6 +1,6 @@
 {
   "maintainedIn": "marketplace",
-  "note": "Provenance only. The adapter files began as this copy of the framework's PocketBase blueprint, which was never committed upstream; since 2026-11-27 they are edited in the marketplace (scripts/sync-upstream.mjs says why). The hashes below are of the original copy.",
+  "note": "The protocol core (pb/pb_hooks/_a2app_rules.js) is built from the Agent App Framework's reference adapter sources by scripts/sync-upstream.mjs; `core` records the build. The PocketBase glue around it (_a2app.pb.js, _a2app_impl.js, agent sign-in, compatibility hooks) began as a copy of the framework's PocketBase blueprint and is maintained in the marketplace: the apps run their operations as their own routes through op(). The hashes under `files` are of that original copy.",
   "repository": "https://github.com/CraftOS-dev/Agent-App",
   "source": "toolkits/blueprint-pocketbase-react/template",
   "commit": "b6d039db6a5cd2f2fd38f0e919eeccb339c82ccd",
@@ -17,5 +17,12 @@
   "patched": {
     "pb-serve.mjs": "sets CRAFTBOT_APP_ENV for the apps' engine hooks",
     "pb/pb_hooks/_a2app_impl.js": "keeps the identity schemaVersion until the declarations or collections change"
+  },
+  "core": {
+    "file": "pb/pb_hooks/_a2app_rules.js",
+    "builtBy": "adapters/adapter-core/scripts/build-pocketbase-core.mjs",
+    "commit": "347d4b11bb5ce12efae6ccc550e4db5b7c09eb1c",
+    "uncommittedChanges": false,
+    "sha256": "sha256:f5b86227ad10669566632992cb58e257a9822d3ed5d6da0a454443950015e872"
   }
 }
