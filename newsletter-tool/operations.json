@@ -882,7 +882,7 @@
     },
     {
       "name": "send.now",
-      "description": "Send to the audience now. The person approves this call.",
+      "description": "Send to the audience now. Ask the person first.",
       "destructive": true,
       "module": "send",
       "params": {
@@ -1499,14 +1499,14 @@
     },
     {
       "name": "settings.tunnel-start",
-      "description": "Get a free web address: a Cloudflare quick tunnel to this app’s public pages (downloads cloudflared once, checked). It changes when this computer restarts. Follow it in settings.get tunnel. The person approves this call.",
+      "description": "Get a free web address: a Cloudflare quick tunnel to this app’s public pages (downloads cloudflared once, checked). It changes when this computer restarts. Follow it in settings.get tunnel. Ask the person first.",
       "destructive": true,
       "module": "settings",
       "params": {}
     },
     {
       "name": "settings.tunnel-stop",
-      "description": "Turn the free web address off. The signup page and the links in emails already sent stop working. The person approves this call.",
+      "description": "Turn the free web address off. The signup page and the links in emails already sent stop working. Ask the person first.",
       "destructive": true,
       "module": "settings",
       "params": {}

@@ -93,7 +93,7 @@ function help(app, p) {
   const name = u.str(p, 'op', '');
   if (name === '') {
     const out = {};
-    for (const o of ops) (out[o.module] = out[o.module] || []).push(o.name + (o.destructive ? ' (needs the person\u2019s approval)' : '') + ': ' + o.description);
+    for (const o of ops) (out[o.module] = out[o.module] || []).push(o.name + (o.destructive ? ' (destructive: ask the person first)' : '') + ': ' + o.description);
     return { operations: out, more: 'app.help --op {name} lists one operation\u2019s parameters.' };
   }
   const op = ops.find((o) => o.name === name || o.name.split('.')[1] === name);
@@ -103,7 +103,7 @@ function help(app, p) {
     const v = op.params[k];
     params[k] = (v.required ? 'required ' : '') + v.type + (v.values ? ' (' + v.values.join('|') + ')' : '') + ': ' + (v.description || '');
   }
-  return { operation: op.name, module: op.module, description: op.description, needs_approval: !!op.destructive, params: params };
+  return { operation: op.name, module: op.module, description: op.description, destructive: !!op.destructive, params: params };
 }
 
 module.exports = { status: status, ui: ui, context: context, touchAgent: touchAgent, help: help };

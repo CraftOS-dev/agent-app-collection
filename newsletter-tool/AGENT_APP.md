@@ -85,13 +85,16 @@ in the marketplace repository; the binding spec: `reference/requirements.md`.
   empty value goes back to the brand.
 
 ### Approval and safety
-- Destructive operations answer `approval_required` until the person
-  approves that exact call: `send.now`, `send.retry-failed`,
+- Destructive operations: `send.now`, `send.retry-failed`,
   `issues.delete`, `subscribers.delete`, `segments.delete`,
   `templates.delete`, `assets.delete`, `channel.disconnect`,
-  `settings.tunnel-start`, `settings.tunnel-stop`. Drafting,
-  editing, scheduling (the person sees it and can unschedule), tagging and
-  importing (with consent) are not.
+  `settings.tunnel-start`, `settings.tunnel-stop`. Ask the person and wait
+  for a clear yes before each one. Called with the app's `.agent-token`
+  they run at once; with an agent credential the person approved at sign-in
+  they answer `approval_required` with a link, the person approves on the
+  account page, and you run the same call again. Drafting, editing,
+  scheduling (the person sees it and can unschedule), tagging and importing
+  (with consent) are not destructive.
 - `subscribers.import` needs `--consent true`: only when the person
   confirmed everyone agreed to get the newsletter.
 - Never put a password or API key in a note; `channel.setup` takes it and
@@ -134,7 +137,7 @@ in the marketplace repository; the binding spec: `reference/requirements.md`.
   issue they are editing. Tell them what you changed.
 - `issues.update` on a sent issue is refused (409): duplicate it.
 - Sends started by the screens begin after 10 seconds (the Undo window);
-  yours start at once after approval.
+  yours start at once.
 - `tools/gen.mjs` writes `ops.pb.js`, `a2app_routes.pb.js`, `operations.json`
   and the operation tables in this file and the spec from `tools/opdefs.mjs`:
   change an operation there, then run `node tools/gen.mjs`.
@@ -186,7 +189,7 @@ the screens listen to).
 | `subscribers.mark-bounced` | Their email bounced: no more emails. | `subscriber`, `email`, `token`, `reason` | — |
 | `subscribers.mark-complained` | They marked an email as spam: no more emails. | `subscriber`, `email`, `token`, `reason` | — |
 | `subscribers.bulk` | Tag, untag or unsubscribe many, by ids or a filter. | `action`! (tag|untag|unsubscribe), `tags`, `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean), `reason` | — |
-| `subscribers.delete` | Delete people and their history for good. | `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean) | destructive (the person approves) |
+| `subscribers.delete` | Delete people and their history for good. | `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean) | destructive (ask the person first) |
 | `subscribers.import-preview` | What a CSV import would do: mapping and counts. | `csv`!, `mapping` (json), `has_header` (boolean) | read-only |
 | `subscribers.import` | Import a CSV (consent=true required). | `csv`!, `consent`! (boolean), `mapping` (json), `has_header` (boolean), `tags`, `update_existing` (boolean), `file_name` | — |
 | `subscribers.export` | The list (or a filter) as CSV text. | `ids`, `status` (all|active|pending|subscribed|unsubscribed|bounced|complained), `tag`, `segment`, `search`, `source`, `everyone` (boolean) | read-only |
@@ -205,7 +208,7 @@ the screens listen to).
 | --- | --- | --- | --- |
 | `segments.list` | Saved segments with how many people are in each, and the rule fields. | — | read-only |
 | `segments.save` | Create or change a segment: rules like [{"field":"tag","op":"has","value":"vip"},{"field":"opened","op":"within_days","value":"30"}]. | `segment`, `name`, `match` (all|any), `rules` (json) | — |
-| `segments.delete` | Delete a segment (draft issues aimed at it go back to everyone). | `segment`! | destructive (the person approves) |
+| `segments.delete` | Delete a segment (draft issues aimed at it go back to everyone). | `segment`! | destructive (ask the person first) |
 | `segments.preview` | How many people rules would match, with a few of them. | `rules`! (json), `match` (all|any) | read-only |
 
 ### issues
@@ -217,7 +220,7 @@ the screens listen to).
 | `issues.create` | A new draft: blank, from a template, or a copy of an issue. Any issues.update field can be given too. | `template`, `from_issue`, `subject`, `preheader`, `blocks` (json), `design` (json), `audience` (json) | — |
 | `issues.update` | Change a draft or scheduled issue: subject, preview text, blocks (all of them), design (merged), audience, sender, web copy. | `issue`!, `subject`, `preheader`, `blocks` (json), `design` (json), `audience` (json), `tags`, `segment`, `from_name`, `from_email`, `reply_to`, `web` (boolean), `notes` | — |
 | `issues.duplicate` | A new draft copied from an issue (any status). | `issue`!, `subject` | — |
-| `issues.delete` | Delete an issue and its send history. | `issue`! | destructive (the person approves) |
+| `issues.delete` | Delete an issue and its send history. | `issue`! | destructive (ask the person first) |
 | `issues.preview` | The email as a person gets it: html, text, or the whole message (headers, inline images) for sending yourself. | `issue`!, `format` (html|text|both|message), `subscriber`, `to` | read-only |
 | `issues.checks` | What stands between the issue and the inbox: blocking problems and warnings (placeholders, empty links, missing alt text, size, limits). | `issue`! | read-only |
 | `issues.report` | How an issue did: sent, failed, bounced, unsubscribed, opens and clicks (when counted), clicks per link, against your average. | `issue`! | read-only |
@@ -233,14 +236,14 @@ the screens listen to).
 
 | Operation | What it does | Params | Flags |
 | --- | --- | --- | --- |
-| `send.now` | Send to the audience now. The person approves this call. | `issue`! | destructive (the person approves) |
+| `send.now` | Send to the audience now. Ask the person first. | `issue`! | destructive (ask the person first) |
 | `send.test` | Send a test to the person (or the addresses given) with [Test] before the subject. | `issue`!, `to`, `subscriber` | — |
 | `send.schedule` | Send at a time (the person can unschedule). Refused while issues.checks has blocking problems. | `issue`!, `at`! (datetime) | — |
 | `send.unschedule` | Back to draft. | `issue`! | — |
 | `send.pause` | Pause a send. | `issue`! | — |
 | `send.resume` | Resume a paused send. | `issue`! | — |
 | `send.stop` | Stop a send: emails not sent yet are skipped. | `issue`! | — |
-| `send.retry-failed` | Send again to the recipients whose email failed (never to bounced addresses). | `issue`! | destructive (the person approves) |
+| `send.retry-failed` | Send again to the recipients whose email failed (never to bounced addresses). | `issue`! | destructive (ask the person first) |
 
 ### templates
 
@@ -252,7 +255,7 @@ the screens listen to).
 | `templates.create` | A new template: blank, or saved from an issue. | `name`, `from_issue`, `about`, `subject`, `preheader`, `blocks` (json), `design` (json) | — |
 | `templates.update` | Change a template. | `template`!, `name`, `about`, `subject`, `preheader`, `blocks` (json), `design` (json) | — |
 | `templates.duplicate` | Copy a template. | `template`!, `name` | — |
-| `templates.delete` | Delete a template (issues made from it keep their content). | `template`! | destructive (the person approves) |
+| `templates.delete` | Delete a template (issues made from it keep their content). | `template`! | destructive (ask the person first) |
 | `templates.restore` | Bring back starter templates that were deleted. | — | — |
 
 ### assets
@@ -262,7 +265,7 @@ the screens listen to).
 | `assets.list` | Uploaded images, newest first. | `limit` (number), `offset` (number) | read-only |
 | `assets.upload` | Upload an image (PNG, JPEG, GIF, WebP) from a local file or a URL; use its id in image blocks. | `path`, `url`, `alt`, `name` | — |
 | `assets.update` | Change an image’s alt text (what it shows) or its name. | `asset`!, `alt`, `name` | — |
-| `assets.delete` | Delete an image (refused while a draft, template or the brand uses it). | `asset`! | destructive (the person approves) |
+| `assets.delete` | Delete an image (refused while a draft, template or the brand uses it). | `asset`! | destructive (ask the person first) |
 
 ### channel
 
@@ -272,7 +275,7 @@ the screens listen to).
 | `channel.presets` | The ways to send: mailboxes, email services, custom SMTP, and you (agent), with what each needs and where the person gets it. | — | read-only |
 | `channel.setup` | Set up sending. Gmail: --preset gmail --username you@gmail.com --password "<app password>" --test true (saves only if the test arrives). | `test` (boolean), `preset`!, `username`, `password`, `api_key`, `from_email`, `host`, `port` (number), `security` (ssl|starttls), `daily_limit` (number), `per_minute` (number) | — |
 | `channel.test` | Send a short test email through the channel; sending an issue needs one that worked. With the agent channel you are asked (a test_send job). | `to` | — |
-| `channel.disconnect` | Remove the sending channel and its password. | — | destructive (the person approves) |
+| `channel.disconnect` | Remove the sending channel and its password. | — | destructive (ask the person first) |
 
 ### delivery
 
@@ -288,8 +291,8 @@ the screens listen to).
 | `settings.get` | Sender, footer, brand, web address (tunnel: the free one and how it is going), open/click counting, double opt-in, signup form, welcome email. | — | read-only |
 | `settings.update` | Change settings (only what is given). | `sender_name`, `sender_email`, `reply_to`, `newsletter_name`, `about`, `org_name`, `org_address`, `footer_note`, `brand` (json), `track_opens` (boolean), `track_clicks` (boolean), `double_opt_in` (boolean), `welcome_on` (boolean), `form` (json), `auto_check_replies` (boolean), `timezone`, `public_url`, `address_change_seen` (boolean) | — |
 | `settings.check-public` | Check that the web address reaches this app. | — | — |
-| `settings.tunnel-start` | Get a free web address: a Cloudflare quick tunnel to this app’s public pages (downloads cloudflared once, checked). It changes when this computer restarts. Follow it in settings.get tunnel. The person approves this call. | — | destructive (the person approves) |
-| `settings.tunnel-stop` | Turn the free web address off. The signup page and the links in emails already sent stop working. The person approves this call. | — | destructive (the person approves) |
+| `settings.tunnel-start` | Get a free web address: a Cloudflare quick tunnel to this app’s public pages (downloads cloudflared once, checked). It changes when this computer restarts. Follow it in settings.get tunnel. Ask the person first. | — | destructive (ask the person first) |
+| `settings.tunnel-stop` | Turn the free web address off. The signup page and the links in emails already sent stop working. Ask the person first. | — | destructive (ask the person first) |
 
 ### growth
 
@@ -378,5 +381,5 @@ Build and verification tasks live in `reference/tasks.md`; the binding spec is `
 - [x] Issues: block editor, templates, brand, checks, tests, schedule, reports, calendar
 - [x] Growth: signup page and form, double opt-in, welcome email
 - [x] A free web address in one click (Cloudflare quick tunnel, kept running across app restarts), or the person's own
-- [x] The agent: every action as an operation, five kinds of work it is asked for, approvals on sending and deleting
+- [x] The agent: every action as an operation, five kinds of work it is asked for, sending and deleting only after the person says yes
 - [x] Upgrade from 1.0 in place (`1765584000_newsletter_v2.js`)

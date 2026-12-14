@@ -18,7 +18,7 @@ function guide(app) {
       'Work the person asks you for also arrives as a task: claim it (a2app tasks next), keep it with a2app tasks progress {task id} (it is held about a minute at a time), and after jobs.done run a2app tasks complete {task id}.',
     ],
     rules: [
-      'You write drafts freely. Sending to people (send.now, send.retry-failed) and deleting are destructive: the person approves each call (approval_required, then repeat with --approve).',
+      'You write drafts freely. Sending to people (send.now, send.retry-failed), deleting and the web address (settings.tunnel-start, settings.tunnel-stop) are destructive: ask the person and wait for a clear yes before each call. Called with the app’s .agent-token they run at once; with an agent credential the person approved at sign-in they answer approval_required with a link, and you run the same call again once the person approved it there.',
       'Never add or import people who did not agree to get the newsletter. subscribers.import needs consent=true: only when the person confirmed it.',
       'Someone who unsubscribed, bounced or complained stays off the list; only the person can subscribe them again.',
       'Write in the person’s voice. Never invent facts, numbers or links: leave [placeholders] in square brackets; issues.checks lists every one left (a template’s own placeholder stops the send).',

@@ -608,8 +608,8 @@ function unschedule(app, e, p) {
 
 /**
  * Send now. From the screens it starts after 10 seconds (the Undo window,
- * send.unschedule takes it back); from the agent (after the person
- * approved) it starts at once.
+ * send.unschedule takes it back); from the agent it starts at once (an
+ * agent asks the person first; see AGENT_APP.md, Approval and safety).
  */
 function send(app, e, p) {
   const u = U();

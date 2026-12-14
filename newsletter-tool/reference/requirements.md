@@ -170,6 +170,9 @@ One person who writes a newsletter (weekly or monthly) for tens to a few thousan
 - Template thumbnails are drawings of their blocks.
 - Counting opens is labelled an estimate wherever it shows.
 
+## Changes
+- 2026-12-14 (scope 4, C-8, F-AGT-5): the Agent App kit update ("approval on the person's page") makes a destructive operation wait for the person's approval only when an agent calls it with a credential the person approved at agent sign-in; the app's `.agent-token` (the host's own tools, acting for the person) runs it at once. The manual, `app.guide` and the operation descriptions tell every agent to ask the person and wait for a clear yes before each destructive call.
+
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview

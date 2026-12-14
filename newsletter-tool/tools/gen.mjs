@@ -76,7 +76,7 @@ const declared = OPS.filter((o) => o.agent !== false).map((o) => {
 writeFileSync(join(root, 'operations.json'), JSON.stringify({ operations: declared }, null, 2) + '\n');
 
 /* Docs: the generated blocks between <!-- gen:NAME --> and <!-- /gen:NAME -->. */
-const flags = (o) => [o.destructive ? 'destructive (the person approves)' : '', o.readOnly ? 'read-only' : ''].filter(Boolean).join(', ');
+const flags = (o) => [o.destructive ? 'destructive (ask the person first)' : '', o.readOnly ? 'read-only' : ''].filter(Boolean).join(', ');
 const paramText = (o) =>
   Object.entries(o.params || {})
     .map(([k, v]) => `\`${k}\`${v.required ? '!' : ''}${v.type === 'enum' ? ` (${v.values.join('|')})` : v.type !== 'string' ? ` (${v.type})` : ''}`)
