@@ -56,6 +56,51 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `activity` | 1 | — |
 | `records` | 0 | `events` |
 
+## Conventions
+
+### The frontend
+
+- `App.tsx`: layout, routes (`#/board?id=`, `#/inbox`, `#/review`, `#/insights`, `#/activity`, `#/settings`), global keys (C, /, Esc, Ctrl+Z), notices.
+- `lib/context.tsx`: one `app.state` call feeds the sidebar, badges, the agent's status and notices; the open card, the composer, the optimistic pause switch.
+- `lib/live.ts`: one realtime hub; views reload debounced and at most once per `minGap` (the app shares its request budget with the local agent).
+- `components/board/`: `BoardView.tsx` (columns, lanes, drag and drop with optimistic moves, filters, quick add; the `Glide` class component measures every card in `getSnapshotBeforeUpdate` and animates moves after the update, flying cards that change column above the columns; the dragged card is moved every frame outside React), `CardFace.tsx`, `ColumnSettings.tsx` (the contract), `BoardSettings.tsx` (general, columns, labels, rules builder).
+- `components/card/`: `CardPanel.tsx` (session, properties, text, checklist, activity, composer), `Review.tsx` (packet and decisions).
+- `components/`: `Sidebar.tsx`, `Composer.tsx`, `NewBoard.tsx`, `marks.tsx` (category and priority icons, state chip, age dots), `ui.tsx` (controls; `AgentAvatar` is the one agent mark).
+- `pages/`: `Inbox.tsx`, `Review.tsx`, `Insights.tsx` (SVG charts and the agent's report card), `Activity.tsx`, `Settings.tsx`.
+- `theme.css`: `--kb-*` tokens derived from the kit's `--agent-app-*` (`--kb-col`, `--kb-tile` and friends give the board its grey steps), Inter, the pointer cursor for clickables, drag and glide animations (off under reduced motion), markdown and field styles.
+- Phones (under 768px): the sidebar is a drawer (`app.menu`, opened by `MenuButton` at the start of every page header, closed on navigation); page headers shrink their buttons to icons and wrap their controls; the board shows its live status in a strip, columns snap one at a time, and a card is picked up with a 280 ms press and hold (a swipe scrolls, a tap opens it); Review stacks its list and the review with a back button.
+
+### External data
+
+None. Everything stays on this computer.
+
+### Background jobs
+
+- `kb_work` (every minute): leases that ran out go back to the queue with an attempt counted (or to the person after the column's max attempts), and the agent is asked again when work still waits.
+- `kb_rules` (hourly): idle and due-soon rules, at most once a day per card.
+- `kb_prune` (03:23 daily): activity older than a year.
+
+### Gotchas
+
+- Hooks do not hot-reload: restart the app after a hook change.
+- PocketBase filters take plain field names: `column = {:c}`, never backticks (SQL in `rows()` may quote).
+- The system rate limit is 300 `/api/ops/` calls a minute per address, shared by the UI and the local agent: keep views on `useLive` (debounced, `minGap`) and the shell on the single `app.state` call.
+- The PocketBase SDK cancels a request when another goes to the same path: `api.ts` sends `requestKey: null`.
+- The kit's Shell wraps the app in `min-h-screen`: the app root sizes itself (`h-[100dvh]`).
+- `theme.css` loads before Tailwind, so it declares Tailwind's layer order first (`@layer theme, base, components, utilities`); `.kb-field`, `.kb-tile` and `.kb-col` live in `@layer components` so utilities (`border-0`, the selected card's accent border) override them.
+- A move is the one place column-entry effects happen (`lib_cards.place`): stamps, sessions ending, review by drag, the handoff to the agent, rules. Rules' own moves pass `fromRule` so rules never chain.
+- Sort the queue in code: priority 0 means none and must come last, so a plain `priority` sort would put it first.
+- Never call `.reverse()` (or other in-place array methods) on what `findRecordsByFilter` returns: it is a Go slice, and goja mirrors it (A B C becomes A B A). Copy first: `Array.from(rows).reverse()`.
+- Touch drags: a touch keeps sending its moves to the element it started on, and they stop when that element leaves the page. The dragged card stays mounted (hidden) during a drag; cards use `touch-action: manipulation` and a non-passive `touchmove` listener blocks scrolling only once a drag has started.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: The person's own actions; Entities; Operations, with the work the app asks for; Changing this app (its code).
+
+## The person's own actions
+
+These run only from the app's screens and are not offered to agents: `settings.update`, `boards.create`, `boards.update`, `boards.delete`, `columns.add`, `columns.update`, `columns.move`, `columns.remove`, `labels.save`, `labels.remove`, `rules.save`, `rules.remove`, `cards.assign`, `cards.archive`, `cards.restore`, `cards.delete`, `cards.accept`, `cards.answer`, `cards.approve_plan`, `cards.stop`, `cards.retry`, `activity.revert`, `activity.undo`.
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -143,10 +188,6 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 ### activity
 
 - `activity.list` *(read-only)* — The activity log, newest first: every change with who made it (you, the agent, a rule), before and after, the run, and whether it can be reverted. Params: `board` (string), `card` (string), `actor` (you|agent|rule|system), `before` (string), `limit` (number).
-
-### The person's own actions
-
-These run only from the app's screens and are not offered to agents: `settings.update`, `boards.create`, `boards.update`, `boards.delete`, `columns.add`, `columns.update`, `columns.move`, `columns.remove`, `labels.save`, `labels.remove`, `rules.save`, `rules.remove`, `cards.assign`, `cards.archive`, `cards.restore`, `cards.delete`, `cards.accept`, `cards.answer`, `cards.approve_plan`, `cards.stop`, `cards.retry`, `activity.revert`, `activity.undo`.
 
 ### Work the app asks for
 
@@ -238,42 +279,9 @@ labels, templates), `lib_auto.js` (rules), `lib_app.js` (settings, the
 agent's status and report card, state, inbox, insights, activity, revert),
 `lib_guide.js`, `lib_rules.js`, `lib_util.js`.
 
-## Conventions
+## Changing this app
 
-### The frontend
-
-- `App.tsx`: layout, routes (`#/board?id=`, `#/inbox`, `#/review`, `#/insights`, `#/activity`, `#/settings`), global keys (C, /, Esc, Ctrl+Z), notices.
-- `lib/context.tsx`: one `app.state` call feeds the sidebar, badges, the agent's status and notices; the open card, the composer, the optimistic pause switch.
-- `lib/live.ts`: one realtime hub; views reload debounced and at most once per `minGap` (the app shares its request budget with the local agent).
-- `components/board/`: `BoardView.tsx` (columns, lanes, drag and drop with optimistic moves, filters, quick add; the `Glide` class component measures every card in `getSnapshotBeforeUpdate` and animates moves after the update, flying cards that change column above the columns; the dragged card is moved every frame outside React), `CardFace.tsx`, `ColumnSettings.tsx` (the contract), `BoardSettings.tsx` (general, columns, labels, rules builder).
-- `components/card/`: `CardPanel.tsx` (session, properties, text, checklist, activity, composer), `Review.tsx` (packet and decisions).
-- `components/`: `Sidebar.tsx`, `Composer.tsx`, `NewBoard.tsx`, `marks.tsx` (category and priority icons, state chip, age dots), `ui.tsx` (controls; `AgentAvatar` is the one agent mark).
-- `pages/`: `Inbox.tsx`, `Review.tsx`, `Insights.tsx` (SVG charts and the agent's report card), `Activity.tsx`, `Settings.tsx`.
-- `theme.css`: `--kb-*` tokens derived from the kit's `--agent-app-*` (`--kb-col`, `--kb-tile` and friends give the board its grey steps), Inter, the pointer cursor for clickables, drag and glide animations (off under reduced motion), markdown and field styles.
-- Phones (under 768px): the sidebar is a drawer (`app.menu`, opened by `MenuButton` at the start of every page header, closed on navigation); page headers shrink their buttons to icons and wrap their controls; the board shows its live status in a strip, columns snap one at a time, and a card is picked up with a 280 ms press and hold (a swipe scrolls, a tap opens it); Review stacks its list and the review with a back button.
-
-### External data
-
-None. Everything stays on this computer.
-
-### Background jobs
-
-- `kb_work` (every minute): leases that ran out go back to the queue with an attempt counted (or to the person after the column's max attempts), and the agent is asked again when work still waits.
-- `kb_rules` (hourly): idle and due-soon rules, at most once a day per card.
-- `kb_prune` (03:23 daily): activity older than a year.
-
-### Gotchas
-
-- Hooks do not hot-reload: restart the app after a hook change.
-- PocketBase filters take plain field names: `column = {:c}`, never backticks (SQL in `rows()` may quote).
-- The system rate limit is 300 `/api/ops/` calls a minute per address, shared by the UI and the local agent: keep views on `useLive` (debounced, `minGap`) and the shell on the single `app.state` call.
-- The PocketBase SDK cancels a request when another goes to the same path: `api.ts` sends `requestKey: null`.
-- The kit's Shell wraps the app in `min-h-screen`: the app root sizes itself (`h-[100dvh]`).
-- `theme.css` loads before Tailwind, so it declares Tailwind's layer order first (`@layer theme, base, components, utilities`); `.kb-field`, `.kb-tile` and `.kb-col` live in `@layer components` so utilities (`border-0`, the selected card's accent border) override them.
-- A move is the one place column-entry effects happen (`lib_cards.place`): stamps, sessions ending, review by drag, the handoff to the agent, rules. Rules' own moves pass `fromRule` so rules never chain.
-- Sort the queue in code: priority 0 means none and must come last, so a plain `priority` sort would put it first.
-- Never call `.reverse()` (or other in-place array methods) on what `findRecordsByFilter` returns: it is a Go slice, and goja mirrors it (A B C becomes A B A). Copy first: `Array.from(rows).reverse()`.
-- Touch drags: a touch keeps sending its moves to the element it started on, and they stop when that element leaves the page. The dragged card stays mounted (hidden) during a drag; cards use `touch-action: manipulation` and a non-passive `touchmove` listener blocks scrolling only once a drag has started.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

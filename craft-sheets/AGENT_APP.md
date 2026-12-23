@@ -38,6 +38,82 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `rows` | 4 | — |
 | `columns` | 4 | — |
 
+## Conventions
+
+### Formula language
+
+Text starting with `=` is a formula; anything else is shown as typed. A literal reads as true/false (any case), a number (`42`, ` 42 `, `1e3`, `-3.5`; also `inf` and `nan`, which show the value `#NUM!`), or text.
+
+- **References:** `A1`, ranges `A1:B5` (either corner first, any case). There are no `$` absolute references, no other-sheet references (`Sheet2!A1`) and no named ranges: these give `#ERROR!` or `#NAME?`.
+- **Operators**, loosest first:
+  - comparison `= <> < <= > >=` (gives TRUE/FALSE);
+  - `&` (join as text);
+  - `+ -`;
+  - `* /`;
+  - a leading `+`/`-`;
+  - `^` (right-associative, binding tighter than a leading minus).
+- **Literals:**
+  - numbers are `12`, `1.5` or `.5`; `1e3`, `5%` and `1.` inside a formula give `#ERROR!`;
+  - text is in double quotes with backslash escapes (`"say \"hi\""`); Excel's doubled quote `""` gives `#ERROR!`;
+  - `TRUE`/`FALSE` inside a formula are the numbers 1 and 0 (`=TRUE` shows 1).
+- **Functions** (21 names, any case; anything else is `#NAME?`): SUM, AVERAGE (AVG), MIN, MAX, COUNT, COUNTA, PRODUCT, MEDIAN, ROUND, ABS, SQRT, POWER, MOD, LEN, CONCAT (CONCATENATE), IF, AND, OR, NOT. A wrong argument count gives `#VALUE!`.
+- **Errors:**
+
+  | Code | Meaning |
+  |------|---------|
+  | `#DIV/0!` | division or MOD by zero, AVERAGE of nothing, `0^-1` |
+  | `#CIRC!` | circular reference: every cell in the loop and every cell using one |
+  | `#NAME?` | unknown name or function |
+  | `#VALUE!` | text in arithmetic, a range used as one value, wrong argument count |
+  | `#REF!` | bad reference |
+  | `#NUM!` | SQRT of a negative, overflow, MEDIAN of nothing |
+  | `#ERROR!` | the formula cannot be read |
+
+  An error flows on to every formula that uses the cell, including through a range in SUM or COUNT.
+- **Differences from Excel:**
+  - `=-2^2` is -4.
+  - MOD takes the sign of the divisor (`MOD(-7,3)` = 2).
+  - ROUND rounds halves toward +∞ (`ROUND(-2.5)` = -2) and drops a fractional digit count.
+  - MIN, MAX and PRODUCT of nothing are 0; MEDIAN of nothing is `#NUM!`.
+  - COUNT counts booleans; COUNTA over a range counts error cells too.
+  - IF without an else gives FALSE; any non-empty text other than "false" counts as TRUE.
+  - AND() is TRUE and OR() is FALSE; empty cells in their ranges are skipped.
+  - Text comparison is case-sensitive (`"a"="A"` is FALSE); text that looks like a number compares as a number.
+  - An empty cell is 0 in arithmetic and "" in text.
+  - Results are rounded to 10 decimal places (`=0.1+0.2` is 0.3, and `=1/3` reads 0.3333333333).
+  - A chain of more than 3,400 cells each referring to the next gives `#ERROR!`. The browser's own limit depends on the formula: about 3,400 for plain links, about 800 when each link goes through a function such as SUM.
+
+### Rules the operations enforce
+
+- **Growth cap:** no operation grows a sheet past 5,000 rows or 256 columns (the app's import limit). `rows.add`, `rows.insert`, `columns.add`, `columns.insert`, `cells.paste` and `cells.copy` refuse with 400; `sheets.import-csv` cuts and reports `truncated`.
+- **Minimums:** at least one row and one column remain; columns are at least 64 px and rows at least 20 px (sizes are rounded).
+- **Freeze** is 0 or 1 row and 0 or 1 column, as the toolbar toggles allow.
+- **`if_updated`:** every write takes the optional `if_updated`, the sheet's `updated` value from an earlier result. The write then refuses with 409 if the sheet changed since (for `cells.copy`, the sheet pasted into). Every result carries the new `updated`, so a series of writes can chain it.
+- **Destructive:** `sheets.delete`, `rows.delete`, `columns.delete`. Approval is required because you have no undo: the person's Undo lives in their browser tab and cannot undo your changes. Every write returns what it changed, before and after, so you can put things back with another operation.
+- **Errors:** 400 for a bad or out-of-grid parameter (the message names it and the grid's size), 404 for an unknown sheet or a `ref` that does not match, 409 for an ambiguous sheet name or a stale `if_updated`.
+
+### The person's open tab
+
+The screen loads a sheet when it opens or when the person switches to its tab. After that it keeps its own copy and saves the **whole sheet** on every edit; it does not listen for changes. So:
+
+- the person sees your changes only after switching to another tab and back, or reloading;
+- their next edit (or their Undo) on a copy they had open before your change silently writes their older copy over yours;
+- sheets you create appear in their tab strip after a reload (or when they add, delete or import a sheet themselves);
+- if you delete the sheet they have open, their next edit fails with "Failed to save changes".
+
+Every write result repeats this as `note`. Tell the person what you changed and to switch tabs or reload, and ask them not to edit that sheet while you work. Use `if_updated` to catch an edit made between your read and your write.
+
+### Quirks of the app (the operations reproduce them on purpose)
+
+- **Text rewriting of references.** Reference rewriting on insert or delete is a text rule over the formula: every letters-then-digits token shifts, including text inside quotes (`="Room B2"` becomes `="Room B3"` after a row is inserted above row 2). Shifted references come out upper case.
+- **Column names.** Deleting a column keeps the other columns' names, so a header named "C" may sit in column B. Names are labels only; references always use the position letter.
+- **Tab order and names.** New tabs are named "Sheet N" from the tab count, so names can repeat. Tab order is creation order; nothing reorders tabs.
+- **Paste.** A plain-text paste (`cells.paste`) keeps empty cells it wrote as stored empty cells. With match case off, Replace interprets `$&`, `$1` and `$$` in the replacement text (`$&` inserts the match); with match case on, the replacement is literal.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with recipes for the common jobs; Changing this app (its code).
+
 ## Entities
 
 No collection is offered as a raw entity: `sheets` is hidden from `a2app <app>
@@ -180,77 +256,9 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
   - `sheets.create` makes "Sheet N", 12 text columns × 30 rows (`--name` to choose); `sheets.rename`; `sheets.freeze --first_row true --first_column false`.
   - `sheets.delete` is destructive. Deleting the last tab leaves a fresh empty "Sheet 1", as the screen does.
 
-## Conventions
+## Changing this app
 
-### Formula language
-
-Text starting with `=` is a formula; anything else is shown as typed. A literal reads as true/false (any case), a number (`42`, ` 42 `, `1e3`, `-3.5`; also `inf` and `nan`, which show the value `#NUM!`), or text.
-
-- **References:** `A1`, ranges `A1:B5` (either corner first, any case). There are no `$` absolute references, no other-sheet references (`Sheet2!A1`) and no named ranges: these give `#ERROR!` or `#NAME?`.
-- **Operators**, loosest first:
-  - comparison `= <> < <= > >=` (gives TRUE/FALSE);
-  - `&` (join as text);
-  - `+ -`;
-  - `* /`;
-  - a leading `+`/`-`;
-  - `^` (right-associative, binding tighter than a leading minus).
-- **Literals:**
-  - numbers are `12`, `1.5` or `.5`; `1e3`, `5%` and `1.` inside a formula give `#ERROR!`;
-  - text is in double quotes with backslash escapes (`"say \"hi\""`); Excel's doubled quote `""` gives `#ERROR!`;
-  - `TRUE`/`FALSE` inside a formula are the numbers 1 and 0 (`=TRUE` shows 1).
-- **Functions** (21 names, any case; anything else is `#NAME?`): SUM, AVERAGE (AVG), MIN, MAX, COUNT, COUNTA, PRODUCT, MEDIAN, ROUND, ABS, SQRT, POWER, MOD, LEN, CONCAT (CONCATENATE), IF, AND, OR, NOT. A wrong argument count gives `#VALUE!`.
-- **Errors:**
-
-  | Code | Meaning |
-  |------|---------|
-  | `#DIV/0!` | division or MOD by zero, AVERAGE of nothing, `0^-1` |
-  | `#CIRC!` | circular reference: every cell in the loop and every cell using one |
-  | `#NAME?` | unknown name or function |
-  | `#VALUE!` | text in arithmetic, a range used as one value, wrong argument count |
-  | `#REF!` | bad reference |
-  | `#NUM!` | SQRT of a negative, overflow, MEDIAN of nothing |
-  | `#ERROR!` | the formula cannot be read |
-
-  An error flows on to every formula that uses the cell, including through a range in SUM or COUNT.
-- **Differences from Excel:**
-  - `=-2^2` is -4.
-  - MOD takes the sign of the divisor (`MOD(-7,3)` = 2).
-  - ROUND rounds halves toward +∞ (`ROUND(-2.5)` = -2) and drops a fractional digit count.
-  - MIN, MAX and PRODUCT of nothing are 0; MEDIAN of nothing is `#NUM!`.
-  - COUNT counts booleans; COUNTA over a range counts error cells too.
-  - IF without an else gives FALSE; any non-empty text other than "false" counts as TRUE.
-  - AND() is TRUE and OR() is FALSE; empty cells in their ranges are skipped.
-  - Text comparison is case-sensitive (`"a"="A"` is FALSE); text that looks like a number compares as a number.
-  - An empty cell is 0 in arithmetic and "" in text.
-  - Results are rounded to 10 decimal places (`=0.1+0.2` is 0.3, and `=1/3` reads 0.3333333333).
-  - A chain of more than 3,400 cells each referring to the next gives `#ERROR!`. The browser's own limit depends on the formula: about 3,400 for plain links, about 800 when each link goes through a function such as SUM.
-
-### Rules the operations enforce
-
-- **Growth cap:** no operation grows a sheet past 5,000 rows or 256 columns (the app's import limit). `rows.add`, `rows.insert`, `columns.add`, `columns.insert`, `cells.paste` and `cells.copy` refuse with 400; `sheets.import-csv` cuts and reports `truncated`.
-- **Minimums:** at least one row and one column remain; columns are at least 64 px and rows at least 20 px (sizes are rounded).
-- **Freeze** is 0 or 1 row and 0 or 1 column, as the toolbar toggles allow.
-- **`if_updated`:** every write takes the optional `if_updated`, the sheet's `updated` value from an earlier result. The write then refuses with 409 if the sheet changed since (for `cells.copy`, the sheet pasted into). Every result carries the new `updated`, so a series of writes can chain it.
-- **Destructive:** `sheets.delete`, `rows.delete`, `columns.delete`. Approval is required because you have no undo: the person's Undo lives in their browser tab and cannot undo your changes. Every write returns what it changed, before and after, so you can put things back with another operation.
-- **Errors:** 400 for a bad or out-of-grid parameter (the message names it and the grid's size), 404 for an unknown sheet or a `ref` that does not match, 409 for an ambiguous sheet name or a stale `if_updated`.
-
-### The person's open tab
-
-The screen loads a sheet when it opens or when the person switches to its tab. After that it keeps its own copy and saves the **whole sheet** on every edit; it does not listen for changes. So:
-
-- the person sees your changes only after switching to another tab and back, or reloading;
-- their next edit (or their Undo) on a copy they had open before your change silently writes their older copy over yours;
-- sheets you create appear in their tab strip after a reload (or when they add, delete or import a sheet themselves);
-- if you delete the sheet they have open, their next edit fails with "Failed to save changes".
-
-Every write result repeats this as `note`. Tell the person what you changed and to switch tabs or reload, and ask them not to edit that sheet while you work. Use `if_updated` to catch an edit made between your read and your write.
-
-### Quirks of the app (the operations reproduce them on purpose)
-
-- **Text rewriting of references.** Reference rewriting on insert or delete is a text rule over the formula: every letters-then-digits token shifts, including text inside quotes (`="Room B2"` becomes `="Room B3"` after a row is inserted above row 2). Shifted references come out upper case.
-- **Column names.** Deleting a column keeps the other columns' names, so a header named "C" may sit in column B. Names are labels only; references always use the position letter.
-- **Tab order and names.** New tabs are named "Sheet N" from the tab count, so names can repeat. Tab order is creation order; nothing reorders tabs.
-- **Paste.** A plain-text paste (`cells.paste`) keeps empty cells it wrote as stored empty cells. With match case off, Replace interprets `$&`, `$1` and `$$` in the replacement text (`$&` inserts the match); with match case on, the replacement is literal.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Gotchas (for whoever changes this app)
 

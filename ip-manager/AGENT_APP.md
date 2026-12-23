@@ -39,6 +39,54 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `reports` | 1 | — |
 | `records` | 0 | `office_connections`, `goods_services`, `dimension_values`, `disclosure_reviews`, `scoring_criteria`, `disputes`, `office_calendars`, `fee_schedule`, `clearances`, `approval_rounds`, `royalty_reports`, `watch_hits`, `involvements`, `saved_views`, `audit_log`, `notifications`, `sync_runs`, `ics_tokens` |
 
+## Conventions
+
+### External data
+
+| Source | Used for | Auth | Called from |
+|--------|----------|------|-------------|
+| USPTO Open Data Portal `api.uspto.gov` | US patent application data and file wrapper events | API key (X-API-KEY) | lib_offices.js |
+| USPTO TSDR `tsdrapi.uspto.gov` | US trademark status | API key (USPTO-API-KEY) | lib_offices.js |
+| EPO OPS `ops.epo.org` | EP register, events, INPADOC family | OAuth client credentials | lib_offices.js |
+| EUIPO API `api.euipo.europa.eu` (or sandbox) | EU trade marks and designs | OAuth client credentials + X-IBM-Client-Id | lib_offices.js |
+| JPO API `ip-data.jpo.go.jp` | JP patents, designs, trademarks progress and registration | password grant; daily call budget | lib_offices.js |
+| ECB `www.ecb.europa.eu` eurofxref-daily.xml | FX reference rates | none | lib_fx.js |
+| Cabinet Office `www8.cao.go.jp` syukujitsu.csv | Official Japanese holidays | none | lib_calendar.js |
+| CraftBot bridge `send_gmail`, `send_slack_message` | Digest delivery when the channel is email or Slack | CraftBot connections | lib_digest.js |
+
+Rules: hooks only (never the frontend), always a `timeout`, non-200 is a clean error recorded on the connection and in `sync_runs`. Office changes never write directly: they become `office_change` inbox items. No generated data substitutes a real source.
+
+### Live data (every view follows agent writes)
+
+Anything written by anyone, including CraftBot or another agent through the REST API or the operations, shows on open pages without a refresh. `frontend/src/app/lib/live.ts` is the only way views load data:
+
+- `useCollection` (import it from `lib/live.ts`, never from the kit directly): the kit's realtime list plus subscriptions to every collection its `expand` reads.
+- `useLiveAsync(fn, deps, sources)`: computed views (Today summary, renewal forecast, coverage, matter info, copyright terms) re-run quietly when a source collection changes.
+- `useLiveReload(sources, onChange, enabled)`: previews, the Rights explorer, the report on screen, search and the digest preview re-run on changes; previews keep the person's ticks (`mergeSelection`).
+- `useLiveRecords(collection, snapshot)`: dialogs and drawers handed a record (deadline dialogs, Why this date) follow it live.
+
+A new view that loads data must use one of these and list the collections it reads.
+
+### Hooks layout
+
+- `lib_util.js` dates, records, JSON field reads (`u.j`), roles, audit, notifications, refs
+- `lib_calendar.js` office holiday calendars and roll forward
+- `lib_fx.js` conversion through EUR rates
+- `lib_engine.js` rule evaluation, proposals, commit, regenerate, close/extend, expiry, renewals, agreement obligations
+- `lib_rights.js` dimension trees, availability, conflicts
+- `lib_offices.js` office clients, snapshot diff, sync
+- `lib_digest.js` digest, reminders, lapse sweep, ICS
+- `lib_reports.js` summary, search, forecast, coverage, reports, CSV import
+- `ip_system.pb.js` record hooks, audit hooks, crons (hourly reminders/digest, daily office sync, 3-hourly FX, monthly JP holidays + JPO keep-alive)
+- `ops.pb.js` every declared operation
+- `cache_control.pb.js` no-store on the SPA shell
+
+Goja rules that bite here: require libs inside every callback; read JSON fields with `u.j(record, field, fallback)` (record.get returns bytes); no destructuring or `for..of Object.entries`; hooks must never mention the agent request queue collection by name.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -249,49 +297,9 @@ Declared in `operations.json`; discoverable at `GET /api/_ops`. All are `POST /a
 
 Role gates are enforced in the route handlers (`u.deny(e, level)`), not only in the UI.
 
-## Conventions
+## Changing this app
 
-### External data
-
-| Source | Used for | Auth | Called from |
-|--------|----------|------|-------------|
-| USPTO Open Data Portal `api.uspto.gov` | US patent application data and file wrapper events | API key (X-API-KEY) | lib_offices.js |
-| USPTO TSDR `tsdrapi.uspto.gov` | US trademark status | API key (USPTO-API-KEY) | lib_offices.js |
-| EPO OPS `ops.epo.org` | EP register, events, INPADOC family | OAuth client credentials | lib_offices.js |
-| EUIPO API `api.euipo.europa.eu` (or sandbox) | EU trade marks and designs | OAuth client credentials + X-IBM-Client-Id | lib_offices.js |
-| JPO API `ip-data.jpo.go.jp` | JP patents, designs, trademarks progress and registration | password grant; daily call budget | lib_offices.js |
-| ECB `www.ecb.europa.eu` eurofxref-daily.xml | FX reference rates | none | lib_fx.js |
-| Cabinet Office `www8.cao.go.jp` syukujitsu.csv | Official Japanese holidays | none | lib_calendar.js |
-| CraftBot bridge `send_gmail`, `send_slack_message` | Digest delivery when the channel is email or Slack | CraftBot connections | lib_digest.js |
-
-Rules: hooks only (never the frontend), always a `timeout`, non-200 is a clean error recorded on the connection and in `sync_runs`. Office changes never write directly: they become `office_change` inbox items. No generated data substitutes a real source.
-
-### Live data (every view follows agent writes)
-
-Anything written by anyone, including CraftBot or another agent through the REST API or the operations, shows on open pages without a refresh. `frontend/src/app/lib/live.ts` is the only way views load data:
-
-- `useCollection` (import it from `lib/live.ts`, never from the kit directly): the kit's realtime list plus subscriptions to every collection its `expand` reads.
-- `useLiveAsync(fn, deps, sources)`: computed views (Today summary, renewal forecast, coverage, matter info, copyright terms) re-run quietly when a source collection changes.
-- `useLiveReload(sources, onChange, enabled)`: previews, the Rights explorer, the report on screen, search and the digest preview re-run on changes; previews keep the person's ticks (`mergeSelection`).
-- `useLiveRecords(collection, snapshot)`: dialogs and drawers handed a record (deadline dialogs, Why this date) follow it live.
-
-A new view that loads data must use one of these and list the collections it reads.
-
-### Hooks layout
-
-- `lib_util.js` dates, records, JSON field reads (`u.j`), roles, audit, notifications, refs
-- `lib_calendar.js` office holiday calendars and roll forward
-- `lib_fx.js` conversion through EUR rates
-- `lib_engine.js` rule evaluation, proposals, commit, regenerate, close/extend, expiry, renewals, agreement obligations
-- `lib_rights.js` dimension trees, availability, conflicts
-- `lib_offices.js` office clients, snapshot diff, sync
-- `lib_digest.js` digest, reminders, lapse sweep, ICS
-- `lib_reports.js` summary, search, forecast, coverage, reports, CSV import
-- `ip_system.pb.js` record hooks, audit hooks, crons (hourly reminders/digest, daily office sync, 3-hourly FX, monthly JP holidays + JPO keep-alive)
-- `ops.pb.js` every declared operation
-- `cache_control.pb.js` no-store on the SPA shell
-
-Goja rules that bite here: require libs inside every callback; read JSON fields with `u.j(record, field, fallback)` (record.get returns bytes); no destructuring or `for..of Object.entries`; hooks must never mention the agent request queue collection by name.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

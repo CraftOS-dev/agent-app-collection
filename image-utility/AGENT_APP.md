@@ -72,6 +72,92 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `requests` | 4 | `requests` |
 | `assets` | 3 | `assets` |
 
+## Conventions
+
+### The image engine
+
+`engine/` holds an embedded CPython 3.11.9 (`python/img-engine.exe`) with
+Pillow 13.0.0 (AVIF, WebP, Little CMS, FreeType built in), NumPy 2.4.6,
+pyoxipng 9.1.1, mozjpeg-lossless-optimization 1.3.2 (+ cffi) and,
+when installed, onnxruntime 1.31.1 with the u2netp / isnet-general-use
+models; the app's engine code is `engine/img_engine/`. Provenance, versions
+and licenses: `engine/licenses/NOTICE.md` (with the license texts).
+
+- `img_engine/`: `render.py` (the photo's edits with a prefix cache in
+  memory, editing edit k re-renders from k, while tracking the affine map
+  from original photo pixels to the result through flips, turns,
+  straightening, crop offsets, resizes and canvas padding; then the
+  layers), `layers.py` (each layer drawn as a rotated, supersampled tile
+  and composited bottom first; tiling for watermarks; redactions solid,
+  pixelated or blurred under a rotated mask; logos), `geom.py`, `load.py`
+  (sRGB, 16-bit and CMYK, EXIF orientation applied, JPEG draft loading for
+  previews, probe, histogram), `tone.py` (LUT-based adjustments, 12 looks,
+  Auto), `draw.py` (strokes, arrowheads and text supersampled 4x,
+  redaction, canvas), `ai.py`
+  (masks), `encode.py` (formats, named quality levels per codec, metadata
+  policies, target size, palette PNG + oxipng, MozJPEG optimization,
+  animation, ICO), `jobs.py` (render, export, analyze, mask, filters,
+  compare, zip), `server.py` (the job loop).
+- One long-lived process per data folder, started on the first job, exits
+  with PocketBase or on `<data>/img-engine/stop`. Jobs are JSON files
+  (`inbox` to `outbox`, written to a temporary name and renamed); absolute
+  paths of 240 characters or more are passed in Windows' long form, so a
+  deep app folder never looks like a missing file.
+- Pipeline rules: the original is never written; colour is converted to
+  sRGB on load and tagged on export; EXIF orientation is applied to the
+  pixels and written as 1; metadata `basic` keeps camera, date, author,
+  copyright and the alt text as the description; GPS is removed unless
+  `strip_gps=false`; transparency goes to JPEG over the matte colour; a size
+  target tries the floor quality (JPEG/WebP 40, AVIF 30) first and shrinks
+  the image when even that does not fit, then searches up.
+- First run: only `img_engine/` and `licenses/` ship. `lib_setup.js` (cron
+  lane `img_engine_setup`) downloads about 32 MB once, pinned by URL, size
+  and SHA-256, checks each file (curl.exe, certutil.exe, tar.exe), unpacks
+  under an "unpacking" mark and moves it into place; it starts within a
+  minute of the first boot (never in a `CRAFTBOT_APP_ENV=shadow` boot),
+  resumes a partial download and after a failure waits for
+  `engine.install` (Retry on Home and in Settings). Background removal
+  (`bg`, about 20 MB; `bg_detailed`, 179 MB) downloads only when the person
+  asks (`engine.install what=bg`; the agent cannot). Installing it stops the
+  engine so onnxruntime loads on the next job. While the engine is on its
+  way, imports are kept `pending` and read when it is ready; other calls
+  answer `engine_unavailable` with the progress.
+
+### External data
+
+None at run time. Images come from the person (uploads, paths, paste) or
+the AI agent (paths). The only downloads are the engine's first-run setup
+and the optional background models (www.python.org, files.pythonhosted.org,
+github.com release assets; see The image engine).
+
+### Background jobs
+
+- `img_engine_setup` (every minute): the first-run download and requested add-ons; returns at once when nothing is wanted.
+- `img_worker` (every minute): images waiting for the engine, then queued batches one image at a time; between jobs it waits on a wake flag until second 56, so a batch you run starts at once.
+- `img_prune` (03:41 daily): previews and work files older than a week (made again on demand).
+- On boot, a batch that was running is queued again.
+
+### Gotchas
+
+- Hooks do not hot-reload: restart the app after any hook change. Engine code changes take effect when the engine restarts (it stops with the app).
+- `onBootstrap` runs before the app's migrations on a brand-new database: anything it reads must tolerate missing collections.
+- Record ids made in the hooks must match PocketBase's pattern (15 lowercase letters and digits: `u.newId()`); `$security.randomString` has capitals.
+- PocketBase sort strings use `-field`, not `field desc`.
+- A JSON body's one-element list (`["trim"]`) is a list; only a multipart field's one-element list of JSON text is unwrapped (`lib_util.json`).
+- The render cache's meta file is shared by calls with and without a thumbnail: the cached path sets `thumb_path` per call.
+- PocketBase limits request bodies to 32 MB by default; `images.import` raises it to 2 GB (`$apis.bodyLimit`).
+- Windows MAX_PATH: the engine converts long absolute paths to `\\?\` form and back; keep stored file names short.
+- The UI subscribes to all collections once at startup (`lib/live.ts`); the SDK drops subscriptions made during its first connection.
+- Colors: `lib/themeColors.ts` derives every `--iu-*` color (and the checkerboard tones) from the kit theme tokens with contrast checks; never hardcode a color in components (the stage's light and dark backdrops are the exceptions, by design).
+- The visual system is CAD Workshop's: build screens from `components/ui.tsx`; corners from `--iu-r-sm|r|r-md|r-lg`; dense tables use `.iu-table`.
+- Overlay tools capture left drags; Space and the middle button pan in the capture phase, before a tool sees the press. With Select on, a press on empty space lets go of the layer and pans.
+- Layers are composited after every photo edit whatever their place in the stack list; their order among themselves is the stack order. A layer's `updated` stamp is how the workspace knows the server has its change.
+- A step's `n` is text (up to 3 characters: 1, 2, A).
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 Coordinates are full-resolution pixels of the image as it enters an edit.
@@ -296,56 +382,9 @@ masks), `lib_images.js` (import, probe, refresh), `lib_export.js`,
 engine process), `lib_setup.js` (first-run download), `lib_guide.js`,
 `lib_rules.js`, `lib_util.js`.
 
-## Conventions
+## Changing this app
 
-### The image engine
-
-`engine/` holds an embedded CPython 3.11.9 (`python/img-engine.exe`) with
-Pillow 13.0.0 (AVIF, WebP, Little CMS, FreeType built in), NumPy 2.4.6,
-pyoxipng 9.1.1, mozjpeg-lossless-optimization 1.3.2 (+ cffi) and,
-when installed, onnxruntime 1.31.1 with the u2netp / isnet-general-use
-models; the app's engine code is `engine/img_engine/`. Provenance, versions
-and licenses: `engine/licenses/NOTICE.md` (with the license texts).
-
-- `img_engine/`: `render.py` (the photo's edits with a prefix cache in
-  memory, editing edit k re-renders from k, while tracking the affine map
-  from original photo pixels to the result through flips, turns,
-  straightening, crop offsets, resizes and canvas padding; then the
-  layers), `layers.py` (each layer drawn as a rotated, supersampled tile
-  and composited bottom first; tiling for watermarks; redactions solid,
-  pixelated or blurred under a rotated mask; logos), `geom.py`, `load.py`
-  (sRGB, 16-bit and CMYK, EXIF orientation applied, JPEG draft loading for
-  previews, probe, histogram), `tone.py` (LUT-based adjustments, 12 looks,
-  Auto), `draw.py` (strokes, arrowheads and text supersampled 4x,
-  redaction, canvas), `ai.py`
-  (masks), `encode.py` (formats, named quality levels per codec, metadata
-  policies, target size, palette PNG + oxipng, MozJPEG optimization,
-  animation, ICO), `jobs.py` (render, export, analyze, mask, filters,
-  compare, zip), `server.py` (the job loop).
-- One long-lived process per data folder, started on the first job, exits
-  with PocketBase or on `<data>/img-engine/stop`. Jobs are JSON files
-  (`inbox` to `outbox`, written to a temporary name and renamed); absolute
-  paths of 240 characters or more are passed in Windows' long form, so a
-  deep app folder never looks like a missing file.
-- Pipeline rules: the original is never written; colour is converted to
-  sRGB on load and tagged on export; EXIF orientation is applied to the
-  pixels and written as 1; metadata `basic` keeps camera, date, author,
-  copyright and the alt text as the description; GPS is removed unless
-  `strip_gps=false`; transparency goes to JPEG over the matte colour; a size
-  target tries the floor quality (JPEG/WebP 40, AVIF 30) first and shrinks
-  the image when even that does not fit, then searches up.
-- First run: only `img_engine/` and `licenses/` ship. `lib_setup.js` (cron
-  lane `img_engine_setup`) downloads about 32 MB once, pinned by URL, size
-  and SHA-256, checks each file (curl.exe, certutil.exe, tar.exe), unpacks
-  under an "unpacking" mark and moves it into place; it starts within a
-  minute of the first boot (never in a `CRAFTBOT_APP_ENV=shadow` boot),
-  resumes a partial download and after a failure waits for
-  `engine.install` (Retry on Home and in Settings). Background removal
-  (`bg`, about 20 MB; `bg_detailed`, 179 MB) downloads only when the person
-  asks (`engine.install what=bg`; the agent cannot). Installing it stops the
-  engine so onnxruntime loads on the next job. While the engine is on its
-  way, imports are kept `pending` and read when it is ready; other calls
-  answer `engine_unavailable` with the progress.
+For whoever changes the app's code. Working the app does not need it.
 
 ### The workspace (frontend)
 
@@ -380,37 +419,6 @@ and licenses: `engine/licenses/NOTICE.md` (with the license texts).
   `HistoryPanel.tsx`, `AgentPanel.tsx`.
 - `components/Importer.tsx` (dialog, drop anywhere, paste), `Shell.tsx`
   (rail and phone bar), `EngineSetup.tsx` (setup progress, add-ons).
-
-### External data
-
-None at run time. Images come from the person (uploads, paths, paste) or
-the AI agent (paths). The only downloads are the engine's first-run setup
-and the optional background models (www.python.org, files.pythonhosted.org,
-github.com release assets; see The image engine).
-
-### Background jobs
-
-- `img_engine_setup` (every minute): the first-run download and requested add-ons; returns at once when nothing is wanted.
-- `img_worker` (every minute): images waiting for the engine, then queued batches one image at a time; between jobs it waits on a wake flag until second 56, so a batch you run starts at once.
-- `img_prune` (03:41 daily): previews and work files older than a week (made again on demand).
-- On boot, a batch that was running is queued again.
-
-### Gotchas
-
-- Hooks do not hot-reload: restart the app after any hook change. Engine code changes take effect when the engine restarts (it stops with the app).
-- `onBootstrap` runs before the app's migrations on a brand-new database: anything it reads must tolerate missing collections.
-- Record ids made in the hooks must match PocketBase's pattern (15 lowercase letters and digits: `u.newId()`); `$security.randomString` has capitals.
-- PocketBase sort strings use `-field`, not `field desc`.
-- A JSON body's one-element list (`["trim"]`) is a list; only a multipart field's one-element list of JSON text is unwrapped (`lib_util.json`).
-- The render cache's meta file is shared by calls with and without a thumbnail: the cached path sets `thumb_path` per call.
-- PocketBase limits request bodies to 32 MB by default; `images.import` raises it to 2 GB (`$apis.bodyLimit`).
-- Windows MAX_PATH: the engine converts long absolute paths to `\\?\` form and back; keep stored file names short.
-- The UI subscribes to all collections once at startup (`lib/live.ts`); the SDK drops subscriptions made during its first connection.
-- Colors: `lib/themeColors.ts` derives every `--iu-*` color (and the checkerboard tones) from the kit theme tokens with contrast checks; never hardcode a color in components (the stage's light and dark backdrops are the exceptions, by design).
-- The visual system is CAD Workshop's: build screens from `components/ui.tsx`; corners from `--iu-r-sm|r|r-md|r-lg`; dense tables use `.iu-table`.
-- Overlay tools capture left drags; Space and the middle button pan in the capture phase, before a tool sees the press. With Select on, a press on empty space lets go of the layer and pans.
-- Layers are composited after every photo edit whatever their place in the stack list; their order among themselves is the stack order. A layer's `updated` stamp is how the workspace knows the server has its change.
-- A step's `n` is text (up to 3 characters: 1, 2, A).
 
 ### Ownership map
 

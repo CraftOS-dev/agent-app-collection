@@ -149,6 +149,62 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `export` | 1 | — |
 | `records` | 0 | `doc_lines`, `statement_imports`, `statement_lines`, `csv_profiles` |
 
+## Conventions
+
+### External data
+
+- European Central Bank reference rates (`www.ecb.europa.eu`, daily and
+  90-day XML) on request (`fx.fetch`). Nothing else leaves the machine.
+
+### Money, dates and the ledger (`lib_money.js`, `lib_ledger.js`)
+
+- Never floats for money: parse decimals exactly into minor units (half
+  away from zero), multiply once, split totals with the largest-remainder
+  method so parts always sum.
+- Other currencies convert at the latest rate on or before the date; a
+  transfer between currencies takes its home value from the home-currency
+  side (implied rate); payments of foreign documents book the difference
+  against the document's booked value to Exchange gains and losses.
+- Tax: per line or per document rounding, inclusive or exclusive;
+  reverse-charge codes book input and output tax that cancel.
+- Locks: `checkLock` for every writer; the agent also stops at its own
+  lock date. Reconciled postings keep account, amount and date.
+
+### Gotchas
+
+- Hooks do not hot-reload: restart the app after any hook change.
+- Handlers run in isolated VMs: no helpers at file scope in `*.pb.js`;
+  `require()` costs about 1.6 ms per call.
+- The hooks' regexp engine doubles matches of lookahead patterns like
+  `\B(?=(\d{3})+(?!\d))`: thousands separators are added by hand
+  (`lib_money.format`).
+- Year-first dates are never ambiguous: `lib_import.dateOf` accepts them
+  whatever day/month order the file uses.
+- A payment line only matches documents issued no more than 3 days after
+  it; after a document is paid, other lines that pointed at it get a fresh
+  suggestion.
+- Inside `lib_activity.run` use the tracked handle (`t`) for every write,
+  or the change is not undoable; parents are never deleted by cascade
+  (children are deleted first through the handle).
+- What is on screen (`app.ui`) is kept in server memory, not in the
+  database, so it does not churn realtime.
+- Dialogs are non-modal Radix dialogs with their own overlay: a modal one
+  traps focus and blocks pointer events, which made pickers and menus
+  (portaled to `<body>`) unusable inside dialogs. Popovers carry
+  `data-lf-popover` so clicks in them do not close the dialog.
+- `exactOptionalPropertyTypes` is on: optional props are typed
+  `?: T | undefined`.
+- Colors come only from `--lf-*` tokens; never hardcode a color in a
+  component (the printed invoice uses fixed print colors). Charts use
+  `--lf-pos`/`--lf-neg` for money in and out and `--lf-c1..c8` only to tell
+  categories apart.
+- Chart axes (`charts.tsx` `ticks`) always end at a tick at or above the
+  highest value, or the tallest bar is clipped.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 - `settings` (one row): books, invoice details, lock dates, `policy`
@@ -438,26 +494,9 @@ tracked app handle that records every save and delete, so each change is
 undone as a unit (and refused when something it touched changed later, or
 it falls in a locked period).
 
-## Conventions
+## Changing this app
 
-### External data
-
-- European Central Bank reference rates (`www.ecb.europa.eu`, daily and
-  90-day XML) on request (`fx.fetch`). Nothing else leaves the machine.
-
-### Money, dates and the ledger (`lib_money.js`, `lib_ledger.js`)
-
-- Never floats for money: parse decimals exactly into minor units (half
-  away from zero), multiply once, split totals with the largest-remainder
-  method so parts always sum.
-- Other currencies convert at the latest rate on or before the date; a
-  transfer between currencies takes its home value from the home-currency
-  side (implied rate); payments of foreign documents book the difference
-  against the document's booked value to Exchange gains and losses.
-- Tax: per line or per document rounding, inclusive or exclusive;
-  reverse-charge codes book input and output tax that cancel.
-- Locks: `checkLock` for every writer; the agent also stops at its own
-  lock date. Reconciled postings keep account, amount and date.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Background jobs
 
@@ -467,37 +506,6 @@ it falls in a locked period).
   and bills (proposed or draft unless automatic).
 - `lf_prune` (03:41 daily): activity and answered questions older than a
   year (the books themselves are never pruned).
-
-### Gotchas
-
-- Hooks do not hot-reload: restart the app after any hook change.
-- Handlers run in isolated VMs: no helpers at file scope in `*.pb.js`;
-  `require()` costs about 1.6 ms per call.
-- The hooks' regexp engine doubles matches of lookahead patterns like
-  `\B(?=(\d{3})+(?!\d))`: thousands separators are added by hand
-  (`lib_money.format`).
-- Year-first dates are never ambiguous: `lib_import.dateOf` accepts them
-  whatever day/month order the file uses.
-- A payment line only matches documents issued no more than 3 days after
-  it; after a document is paid, other lines that pointed at it get a fresh
-  suggestion.
-- Inside `lib_activity.run` use the tracked handle (`t`) for every write,
-  or the change is not undoable; parents are never deleted by cascade
-  (children are deleted first through the handle).
-- What is on screen (`app.ui`) is kept in server memory, not in the
-  database, so it does not churn realtime.
-- Dialogs are non-modal Radix dialogs with their own overlay: a modal one
-  traps focus and blocks pointer events, which made pickers and menus
-  (portaled to `<body>`) unusable inside dialogs. Popovers carry
-  `data-lf-popover` so clicks in them do not close the dialog.
-- `exactOptionalPropertyTypes` is on: optional props are typed
-  `?: T | undefined`.
-- Colors come only from `--lf-*` tokens; never hardcode a color in a
-  component (the printed invoice uses fixed print colors). Charts use
-  `--lf-pos`/`--lf-neg` for money in and out and `--lf-c1..c8` only to tell
-  categories apart.
-- Chart axes (`charts.tsx` `ticks`) always end at a tick at or above the
-  highest value, or the tallest bar is clipped.
 
 ### Ownership map
 
