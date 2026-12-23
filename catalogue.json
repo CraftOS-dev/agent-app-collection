@@ -9,7 +9,7 @@
       "source": {
         "type": "github",
         "url": "https://github.com/ahmad-ajmal/DevelopmentStudio",
-        "commit": "1cee4fd91a7eae2661b659fca65bc10c125d43df",
+        "commit": "b8236498acc3add9d2697337d9499189940696a0",
         "path": "."
       },
       "tags": ["development", "IDE", "coding", "agents", "Git"],
@@ -238,7 +238,7 @@
       "source": {
         "type": "github",
         "url": "https://github.com/ahmad-ajmal/NetSentry",
-        "commit": "24a868d30f48d91db8714a8fced7d3975c7d4a92",
+        "commit": "e42b573d402d80aa3bf364f4c21aa846bd9bed54",
         "path": "."
       },
       "tags": ["server", "security", "self-hosting", "monitoring", "devops", "multi-user"],
