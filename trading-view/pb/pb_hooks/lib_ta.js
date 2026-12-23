@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
  * Technical indicators. The same code runs in the server (alerts, screener,
- * the AI agent's chart readings) and in the chart: frontend/src/app/lib/ta.js
+ * the AI agent's chart readings) and in the chart: ui/src/app/lib/ta.js
  * is this file with `export` in place of `module.exports`, so a value the
  * agent quotes is the value the person sees. Keep the two identical.
  *

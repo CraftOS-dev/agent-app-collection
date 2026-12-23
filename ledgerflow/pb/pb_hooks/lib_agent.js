@@ -60,7 +60,7 @@ function fireIfNeeded(app, q) {
     app.store().set(key(q, 'dirty'), false);
     return { fired: false, reason: 'already asked', request: String(app.store().get(key(q, 'request')) || '') };
   }
-  const trig = require(`${__hooks}/_triggers_lib.js`);
+  const trig = require(`${__hooks}/agent_requests.js`);
   const res = trig.fire(app, def.trigger, {}, 'hook');
   if (res && res.ok) {
     app.store().set(key(q, 'fired_at'), Date.now());

@@ -75,7 +75,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-70 (F-SET-5, F-SET-6, F-SET-7, F-SET-8): the rule catalogue with tests and admin edits, fees and rights dimensions, the audit log viewer, and My account (`orgRules.tsx`, `rules.test`, `orgFees.tsx`, `orgDimensions.tsx`, `orgAudit.tsx`, `orgAccount.tsx`).
 - [x] T-71 (F-REC-1, F-REC-2): one delete flow for every record with the server's impact preview, role rules and audit, and audit hooks for every create, change and delete (`deleteRecord.tsx`, `records.delete`, `lib_records.js`, `eipm_system.pb.js`).
 - [x] T-72 (F-REC-3, F-REC-4, F-AGT-6, F-AGT-7): documents on every record with upload, and the hand-offs "Docket this" (`document_docketing_requested`) and "Read the contract" (`agreement_extraction_requested`), with their playbooks (`documents.tsx`, `rightsAgreementForm.tsx`).
-- [x] T-73 (F-AGT-1, F-AGT-2, F-AGT-3, F-AGT-4): the 96 operations in `operations.json`, served by `a2app_routes.pb.js` through the View's own handlers, `app.guide`, `meta`, name and reference resolution in `lib_ops.js`, and the adapter's approval for the six destructive operations.
+- [x] T-73 (F-AGT-1, F-AGT-2, F-AGT-3, F-AGT-4): the 96 operations in `operations.json`, served by `operations.js` through the View's own handlers, `app.guide`, `meta`, name and reference resolution in `lib_ops.js`, and the adapter's approval for the six destructive operations.
 - [x] T-74 (F-AGT-15): the request status shown live wherever CraftBot is asked (`craftbot.tsx` AgentStatus on the kit's agent-request hooks).
 
 ## Verification

@@ -151,7 +151,7 @@ lib_norm (CRM, kept whole plus three helpers): `email, validEmail, emails, domai
 
 ## npm dependency
 
-`pdfjs-dist` 6.4.299 in `frontend/package.json` dependencies (the text engine reads `frontend/node_modules/pdfjs-dist`, as Research OS does; the diligence reader needs the same package). Node 22.13 or later on the host PATH.
+`pdfjs-dist` 6.4.299 in `ui/package.json` dependencies (the text engine reads `ui/node_modules/pdfjs-dist`, as Research OS does; the diligence reader needs the same package). Node 22.13 or later on the host PATH.
 
 ## Tests and gate
 

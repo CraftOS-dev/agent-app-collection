@@ -129,7 +129,7 @@ function run(app, r, due, mode) {
   if (mode === 'missed') state = 'missed';
   else if (mode !== 'now' && inQuiet(app, now.time)) state = 'quiet';
   else {
-    const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, TRIGGER[kind], params, 'hook');
+    const fired = require(`${__hooks}/agent_requests.js`).fire(app, TRIGGER[kind], params, 'hook');
     if (fired && fired.ok === true) request = fired.id;
     else {
       state = 'refused';

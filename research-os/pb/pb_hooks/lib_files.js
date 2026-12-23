@@ -573,9 +573,9 @@ function engineTest(ctx) {
   }
   let pdfjs = '';
   try {
-    pdfjs = JSON.parse(toString($os.readFile($filepath.join(__hooks, '..', '..', 'frontend', 'node_modules', 'pdfjs-dist', 'package.json')))).version;
+    pdfjs = JSON.parse(toString($os.readFile($filepath.join(__hooks, '..', '..', 'ui', 'node_modules', 'pdfjs-dist', 'package.json')))).version;
   } catch {
-    error = error || 'pdf.js is not installed (frontend/node_modules).';
+    error = error || 'pdf.js is not installed (ui/node_modules).';
   }
   const waiting = u().count(ctx.app, "SELECT COUNT(*) AS n FROM files WHERE text_state IN ('waiting', 'extracting')");
   return { ok: error === '', node: node, pdfjs: pdfjs, error: error, waiting: waiting };

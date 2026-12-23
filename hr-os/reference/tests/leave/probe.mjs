@@ -1,7 +1,7 @@
 // Probe one page: log op requests, their status and time, console messages.
 //   node tests/probe.mjs <email> <hash path> [waitMs]
 import { createRequire } from 'node:module';
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const [email = 'hr@northwind.test', path = 'leave/calendar', wait = '6000'] = process.argv.slice(2);
 const BASE = 'http://127.0.0.1:' + (process.env.HR_PORT ?? 3184) + '/';

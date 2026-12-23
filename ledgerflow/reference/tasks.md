@@ -38,7 +38,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-33 (F-SET-9): export of the books as Beancount, an hledger journal or CSV of every posting for a date range (`lib_export.js`, `export.books`).
 - [x] T-34 (F-ASK-1, F-ASK-2, F-AGT-5): the Ask AI panel with suggestions, what is on screen as context (`app.ui`), the question states, links and delete, and the `agent_asked` recipe (`components/AskPanel.tsx`, `asks.*`).
 - [x] T-35 (F-KEY-1, F-KEY-2): the Ctrl K palette (go to, create, find accounts, contacts, documents, entries or an amount) and the E, N and I keys (`components/Palette.tsx`, `App.tsx`).
-- [x] T-36 (F-AGT-1, F-AGT-2, F-AGT-11): the 139 operations in `operations.json`, served to agents by `a2app_routes.pb.js` through the same handlers the View calls, and `app.guide` with conventions and recipes (`lib_guide.js`). Destructive operations go through the adapter's approval.
+- [x] T-36 (F-AGT-1, F-AGT-2, F-AGT-11): the 139 operations in `operations.json`, served to agents by `operations.js` through the same handlers the View calls, and `app.guide` with conventions and recipes (`lib_guide.js`). Destructive operations go through the adapter's approval.
 - [x] T-37 (F-AGT-8, F-AGT-9): the person-only refusals (policy, locks, approve, delete files, write off, finish or undo a reconciliation, sign off and reopen, automatic schedules) and the AI agent's own lock date (`lib_ledger.checkLock`).
 - [x] T-38 (F-AGT-10): the four agent queues with one trigger each, the minute job `lf_agent` retrying refused fires, and hand-back after 4 minutes quiet or 25 minutes (`lib_agent.js`). The nightly `lf_prune` removes old activity and old answered questions.
 

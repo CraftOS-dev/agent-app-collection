@@ -3,7 +3,7 @@
  * AGENT OPERATIONS — the logic behind agent_ops.pb.js.
  *
  * The person's page does all of its work in the browser
- * (frontend/src/app/services/apiAdapter.ts): pdf.js counts pages and draws the
+ * (ui/src/app/services/apiAdapter.ts): pdf.js counts pages and draws the
  * thumbnails, pdf-lib + JSZip build the downloads, and the server only stores
  * `pdfs` (the source file) and `split_jobs` (the history). These functions do
  * the same record work on the server for agents: the same collections, fields,

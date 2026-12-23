@@ -2,7 +2,7 @@
 /**
  * The money and tax engine of a check (BUILD_SPEC 6). Pure integer
  * arithmetic on minor units; the register screen runs the same rules
- * (frontend/src/app/lib/calc.ts, a line-for-line twin kept in step by
+ * (ui/src/app/lib/calc.ts, a line-for-line twin kept in step by
  * tools/calc_parity.mjs), so the total a server sees is the total the sale
  * records. The server re-prices every write and refuses a client total that
  * differs (total_changed).

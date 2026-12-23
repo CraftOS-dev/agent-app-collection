@@ -12,7 +12,7 @@ function U() {
 }
 
 function bridge() {
-  return require(`${__hooks}/_craftbot_bridge.js`);
+  return require(`${__hooks}/craftbot.js`);
 }
 
 function status() {

@@ -36,7 +36,7 @@ function messageJson(r) {
 }
 
 function fire(app, msg) {
-  const res = require(`${__hooks}/_triggers_lib.js`).fire(app, 'coach_message', { message: msg.id }, 'hook');
+  const res = require(`${__hooks}/agent_requests.js`).fire(app, 'coach_message', { message: msg.id }, 'hook');
   if (res && res.ok) {
     msg.set('request_id', res.id);
     msg.set('error', '');

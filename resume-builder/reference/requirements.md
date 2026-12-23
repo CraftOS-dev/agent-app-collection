@@ -43,7 +43,7 @@ The app deliberately has:
 One person building and tailoring their own resumes, typically around job applications: in bursts, then not for a while. They work at a desktop or laptop with a wide browser window and a mouse and keyboard. Phones and tablets are not served (see A-2).
 
 ### Constraints
-- C-1: A resume is one JSON document in `resume_state.data`. Its parts and their types are fixed: `title`, `personal`, `experiences`, `educations`, `skills`, `myTime`, `mostProudOf`, `philosophy`, `projects`, `certifications`, `publications`, `sectionVisibility`, `sectionOrder`, `style` and `updatedAt` (`frontend/src/app/types/resume.ts`).
+- C-1: A resume is one JSON document in `resume_state.data`. Its parts and their types are fixed: `title`, `personal`, `experiences`, `educations`, `skills`, `myTime`, `mostProudOf`, `philosophy`, `projects`, `certifications`, `publications`, `sectionVisibility`, `sectionOrder`, `style` and `updatedAt` (`ui/src/app/types/resume.ts`).
 - C-2: A record is a resume the app shows only when its `data` holds a `personal` part. The app shows it under the record id. A part the document lacks is shown from the built-in sample resume (Alex River).
 - C-3: A resume is one record, addressed by its record id. The app saves the active resume whole into that record and deletes that record. A new resume (New, Duplicate, Import) gets a 15-character record id when it is made, and its record is created at once with `key` and `data.id` equal to that id.
 - C-4: Dates are free text shown as typed ("Jan 2021", "Present"). Bullets are lines starting with "• ", joined by line breaks.
@@ -222,11 +222,11 @@ One person building and tailoring their own resumes, typically around job applic
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
-**The View.** `frontend/src/app` keeps every resume in one React context (`context/ResumeContext.tsx`). It loads and saves them through the PocketBase records API and caches the list in local storage.
+**The View.** `ui/src/app` keeps every resume in one React context (`context/ResumeContext.tsx`). It loads and saves them through the PocketBase records API and caches the list in local storage.
 
-**The agent side.** `pb/pb_hooks/agent_ops.pb.js` holds the app's own operation routes, `/api/ops/<group>/<verb>` (GET reads, POST writes). The logic lives in `lib_agent.js`. The generated `a2app_routes.pb.js` serves the same handlers to agents as `POST /api/ops/<name>`. The published route `POST /api/ops/resumes/duplicate` (`ops.pb.js`) is kept, runs the same `resumes.duplicate` handler, and is not declared.
+**The agent side.** `pb/pb_hooks/agent_ops.pb.js` holds the app's own operation routes, `/api/ops/<group>/<verb>` (GET reads, POST writes). The logic lives in `lib_agent.js`. The generated `operations.js` serves the same handlers to agents as `POST /api/ops/<name>`. The published route `POST /api/ops/resumes/duplicate` (`ops.pb.js`) is kept, runs the same `resumes.duplicate` handler, and is not declared.
 
 Modules → navigation map (everything is on one screen):
 
@@ -249,12 +249,12 @@ Modules → navigation map (everything is on one screen):
 
 ## UI Design
 - **Design system:**
-  - **Tokens:** the app's own tokens in `frontend/src/app/styles/index.css`:
+  - **Tokens:** the app's own tokens in `ui/src/app/styles/index.css`:
     - colors `--bg-app`, `--bg-panel`, `--bg-card`, `--bg-hover`, `--border-color`, `--text-primary/secondary/muted`, `--accent-primary`, `--accent-hover`;
     - radii 6, 10 and 16 px; three shadows;
     - font stacks: Inter for the UI, Outfit for display, Playfair Display, Space Mono.
   - **Theme:** `theme/themes.ts` overrides those colors at run time from the host theme (CraftBot, Normal, Ocean, Forest, Pastel or custom; dark or light). It also restyles inputs, selects and scrollbars.
-  - **Kit:** `app.css` imports Tailwind and the agent-app UI kit's tokens (kit 0.5.0 in `frontend/src/kit`: shell, error boundary, PocketBase client). The app's own screens use their own classes (`btn`, `form-control`, `select-input`, `form-card`, `modal-*`) and inline styles.
+  - **Kit:** `app.css` imports Tailwind and the agent-app UI kit's tokens (kit 0.5.0 in `ui/src/kit`: shell, error boundary, PocketBase client). The app's own screens use their own classes (`btn`, `form-control`, `select-input`, `form-card`, `modal-*`) and inline styles.
   - **Icons:** lucide-react.
   - **The resume sheet:** always white with dark text; each template draws with the resume's accent color.
 - **Layout:**
@@ -356,7 +356,7 @@ Modules → navigation map (everything is on one screen):
   - **Assets:** the View is one content-hashed script and one stylesheet. No font files are bundled (A-3), and photos are the person's own.
   - **Agent operations:** they read and write one record each; `resumes.list` reads every record.
 - **Q11 Caching & freshness:**
-  - **Static:** built assets have content-hashed names, and the SPA entry is served `Cache-Control: no-store` by the toolkit (`_compat_system.js`).
+  - **Static:** built assets have content-hashed names, and the SPA entry is served `Cache-Control: no-cache` by the toolkit.
   - **Data:** loaded once when the View opens and cached in local storage (`living_resume_maker_list_v2`, `living_resume_maker_active_v2`, and `living_resume_maker_unsaved_v2`, the ids of the resumes whose changes the database does not hold yet). There is no realtime subscription, so a change from an agent or another tab shows after a reload.
   - **Operation responses:** they carry no cache headers.
   - See ### Conventions and overrides.
@@ -395,13 +395,12 @@ Modules → navigation map (everything is on one screen):
   - **File reads:** `personal.set-photo` and `resumes.import` read local files only by absolute path, with image or `.json` extensions and size limits.
   - **Exports:** the Word and LaTeX exports insert the person's text unescaped, into their own downloaded file.
 - **Q17 Observability:**
-  - **App logs:** unexpected agent-operation errors log `[agent_ops] <op> failed: <message>`, and the toolkit logs `[handler-error] <METHOD> <path>: <message>`.
-  - **Browser logs:** the kit's console relay writes browser errors and warnings to `logs/frontend_console.log` (capped at 2 MB).
+  - **App logs:** unexpected agent-operation errors log `[agent_ops] <op> failed: <message>`, and the toolkit logs `<METHOD> <path> failed: <message>`.
   - **Health:** `/api/_a2app`, the adapter's identity document, answers once PocketBase, the migrations and the hooks are up.
 - **Q18 Version control:**
   - **History:** the published app was committed as one unit, and the framework conversion is its own change.
-  - **.gitignore:** excludes credentials, `pb/pb_data/`, the PocketBase binary under `pb/`, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
-  - **Published artifacts:** the published folder also carried a root `pocketbase.exe`, the built `pb/pb_public/` and `frontend/.vite/` metadata.
+  - **.gitignore:** excludes credentials, `pb/pb_data/`, the PocketBase binary under `pb/`, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - **Published artifacts:** the published folder also carried a root `pocketbase.exe`, the built `pb/pb_public/` and `ui/.vite/` metadata.
   - **Build:** the app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
 
 ### Conventions and overrides

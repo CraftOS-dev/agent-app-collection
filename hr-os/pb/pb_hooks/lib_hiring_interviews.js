@@ -88,7 +88,7 @@ function createEvent(ctx, iv) {
     end: { dateTime: iv.getString('end_at'), timeZone: tz },
     attendees: emails.map((e) => ({ email: e })),
   };
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const res = bridge.callAction('create_google_calendar_event', { event_data: event, calendar_id: 'primary', send_updates: 'all' }, { confirmIrreversible: true });
   if (!res || res.status !== 200 || res.error) return { ok: false, error: String((res && res.error) || 'The calendar did not answer.').slice(0, 300) };
   const d = res.data || {};

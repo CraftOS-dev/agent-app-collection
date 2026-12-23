@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { PORT, PARTNER, DEMO, newApi, section, ok, summary } from './lib.mjs';
 import { seedUi } from './ui_seed.mjs';
 
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '..', 'shots');

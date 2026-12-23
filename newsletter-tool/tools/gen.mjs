@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the routes and the agent declaration from tools/opdefs.mjs:
- *   pb/pb_hooks/ops.pb.js, pb/pb_hooks/a2app_routes.pb.js, operations.json
+ *   pb/pb_hooks/ops.pb.js, pb/pb_hooks/operations.js, operations.json
  * and checks every handler exists. Run: node tools/gen.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -48,7 +48,7 @@ const head = (what) => `/// <reference path="../pb_data/types.d.ts" />
  */
 `;
 
-let ops = head('The screens’ routes: /api/ops/<module>/<verb>. The agent’s routes (a2app_routes.pb.js) run the same handlers.') + '\n';
+let ops = head('The screens’ routes: /api/ops/<module>/<verb>. The agent’s operations (operations.js) run the same handlers.') + '\n';
 let mod = '';
 for (const op of OPS) {
   const m = op.name.split('.')[0];
@@ -60,12 +60,12 @@ for (const op of OPS) {
 }
 writeFileSync(join(hooks, 'ops.pb.js'), ops);
 
-let a2 = head('The agent’s routes: POST /api/ops/<module>.<verb> for every declared operation. The adapter has\n * already checked the caller, the arguments and (destructive) the person’s approval; op() answers\n * with the protocol envelope.') + '\n';
-for (const op of OPS) {
-  if (op.agent === false) continue;
-  a2 += `routerAdd("POST", "/api/ops/${op.name}", (e) => require(\`\${__hooks}/_a2app_impl.js\`).op(e, "${op.name}", (ev) => ${handler(op, 'ev')})${limit(op)});\n`;
-}
-writeFileSync(join(hooks, 'a2app_routes.pb.js'), a2);
+/* The agent’s operations: between `handlers: {` and its end, one line each. */
+const operationsFile = join(hooks, 'operations.js');
+const [before, rest] = readFileSync(operationsFile, 'utf8').replace(/\r\n/g, '\n').split(/(?<=\n  handlers: \{\n)/);
+const after = rest.slice(rest.indexOf('\n  },\n') + 1);
+const mine = OPS.filter((op) => op.agent !== false).map((op) => `    ${JSON.stringify(op.name)}: (ev) => ${handler(op, 'ev')},\n`);
+writeFileSync(operationsFile, before + mine.join('') + after);
 
 const declared = OPS.filter((o) => o.agent !== false).map((o) => {
   const out = { name: o.name, description: o.description, destructive: !!o.destructive, module: o.name.split('.')[0] };
@@ -109,4 +109,4 @@ function fill(file, name, body) {
 fill('AGENT_APP.md', 'operations', agentOps + `\nScreen-only routes (not declared to agents): ${screenOnly}.`);
 fill('reference/requirements.md', 'operations', design);
 fill('AGENT_APP.md', 'count', `${declared.length} operations in ${Object.keys(byModule).length} modules`);
-console.log(`ops.pb.js: ${OPS.length} routes; a2app_routes.pb.js + operations.json: ${declared.length} agent operations`);
+console.log(`ops.pb.js: ${OPS.length} routes; operations.js + operations.json: ${declared.length} agent operations`);

@@ -220,7 +220,7 @@ function issues(text) {
 
 async function pageCount(path) {
   try {
-    const pkg = join(here, '..', 'frontend', 'node_modules', 'pdfjs-dist');
+    const pkg = join(here, '..', 'ui', 'node_modules', 'pdfjs-dist');
     const pdfjs = await import(pathToFileURL(join(pkg, 'legacy', 'build', 'pdf.mjs')).href);
     const task = pdfjs.getDocument({ data: new Uint8Array(readFileSync(path)), isEvalSupported: false, useSystemFonts: false, disableFontFace: true, verbosity: 0 });
     const n = (await task.promise).numPages;

@@ -48,7 +48,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-43 (F-SET-7): CSV import of matters with a dry run (`components/adminImport.tsx`, `import.matters`).
 - [x] T-44 (F-SET-8): the audit log of core-record changes, with before and after (`ip_system.pb.js` audit hooks, `components/adminAudit.tsx`).
 - [x] T-45 (F-SET-9): My account with profile, calendar feed, digest and sign out (`components/adminAccount.tsx`).
-- [x] T-46 (F-AGT-1, F-AGT-7, F-AGT-8): the 50 operations in `operations.json`, served to agents by `a2app_routes.pb.js` through the same handlers. The CraftBot request lifecycle shows in the UI, and `renewals.decide` goes through the adapter's approval.
+- [x] T-46 (F-AGT-1, F-AGT-7, F-AGT-8): the 50 operations in `operations.json`, served to agents by `operations.js` through the same handlers. The CraftBot request lifecycle shows in the UI, and `renewals.decide` goes through the adapter's approval.
 
 ## Verification
 - [ ] Agent App Framework gate (`agent-app <dir> validate`) passes, including the describe budget on a dev instance.

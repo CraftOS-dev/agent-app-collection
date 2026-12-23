@@ -39,7 +39,7 @@ through three triggers (read a menu file into products for review, email a
 receipt, write the day's brief when a register is closed). The UI says "your
 AI agent"; what the agent does is marked `agent` in the audit trail. No emoji
 anywhere: categories wear line icons from a fixed set (`pb_hooks/lib_icons.js`,
-mirrored in `frontend/src/app/lib/icons.tsx`).
+mirrored in `ui/src/app/lib/icons.tsx`).
 
 **Start every agent session with `agent-app run <project> app.guide`**: it
 returns the conventions (money as text in, minor units out), today's trading
@@ -101,7 +101,7 @@ code; the app records them.
 - Lines your AI agent writes (`tickets.draft`, `sales.preview`) go through `lib_carts.resolveLines`: products by id, SKU, barcode or exact name, sizes and options by id or name, default options where a group has none named; a return line (`return_of`) is read as the counter sends it. So a quote always matches the ticket it becomes.
 - A sale's first statement in its transaction is the counter UPDATE (`lib_core.bump`): it takes SQLite's write lock, so receipt numbers stay gapless under concurrent registers, and a failed sale gives its number back. Never read a counter before bumping it.
 - `sales.finalize` is idempotent by `ref` + `body_hash`: a retry with the same body returns the stored sale (`replayed: true`); a different body answers `ref_conflict`. `expected_total` makes the server refuse a sale whose total changed since the counter priced it (`total_changed`).
-- The totals engine exists twice and must agree to the minor unit: `pb/pb_hooks/lib_calc.js` (server, authoritative) and `frontend/src/app/lib/calc.ts` (counter). Tax is computed once per RATE per receipt, the order discount is shared by largest remainder (BigInt beyond 2^53), cash rounding applies to the cash-settled part only. `tools/calc_parity.mjs` fuzzes both with 20,000 carts.
+- The totals engine exists twice and must agree to the minor unit: `pb/pb_hooks/lib_calc.js` (server, authoritative) and `ui/src/app/lib/calc.ts` (counter). Tax is computed once per RATE per receipt, the order discount is shared by largest remainder (BigInt beyond 2^53), cash rounding applies to the cash-settled part only. `tools/calc_parity.mjs` fuzzes both with 20,000 carts.
 - Return lines are priced from the original line's fixed shares (`returnShare`), so returning part of a discounted line refunds exactly its share and the last return takes the remainder.
 - The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up. Views reload (debounced) when their collections change; `AppDataProvider` (`lib/context.tsx`) loads settings, catalog, taxes, tenders, registers, staff and the status counts once for the page. An open page reloads itself when the served app script changes, waiting while a dialog is open or the cart is not empty.
 - Rate limits: the seed migration sets PocketBase's limits with `/api/ops/` at 1800 per minute, because every LAN register, kitchen screen and display reaches the app through the relay's one address. The platform's bootstrap leaves limits it finds enabled.
@@ -403,8 +403,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

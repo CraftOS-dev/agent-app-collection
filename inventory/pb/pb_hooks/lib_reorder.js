@@ -167,7 +167,7 @@ function maybeAsk(app) {
       }
       return { asked: false, reason: now.length === 0 ? 'nothing to reorder' : 'already asked about these' };
     }
-    const res = require(`${__hooks}/_triggers_lib.js`).fire(app, 'restock_review', {}, 'hook');
+    const res = require(`${__hooks}/agent_requests.js`).fire(app, 'restock_review', {}, 'hook');
     if (res && res.ok) {
       s.set('restock_sig', now.join(','));
       s.set('restock_asked_on', u.today());

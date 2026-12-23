@@ -32,7 +32,7 @@ function L(name) {
   return _m[name];
 }
 function bridge() {
-  return require(`${__hooks}/_craftbot_bridge.js`);
+  return require(`${__hooks}/craftbot.js`);
 }
 
 /** Is this the demo (nothing is sent, Gmail is never read)? */

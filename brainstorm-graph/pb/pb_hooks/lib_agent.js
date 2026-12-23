@@ -4,7 +4,7 @@
  *
  * Every operation does what one of the person's clicks does in the View. The
  * View's real behaviour lives in its browser-side data layer,
- * frontend/src/app/services/apiAdapter.ts: canvas placement, the
+ * ui/src/app/services/apiAdapter.ts: canvas placement, the
  * question/answer/idea <-> `kind` mapping, and what the AI buttons write after
  * calling the ops in ops.pb.js. The parts the View relies on are ported here
  * (each port names its source), and the three AI prompts are copied from
@@ -487,7 +487,7 @@ function editNode(app, params) {
 // ops.pb.js nodes.suggest (same prompt, same parsing, children saved as
 // 'idea'), then turns each new child into a 'question' and stores its x/y.
 function expandNode(app, params) {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const nodeId = idParam(params, 'node_id');
   if (nodeId === '') return badRequest('node_id is required');
   const node = findRecord(app, 'nodes', nodeId);
@@ -534,7 +534,7 @@ function expandNode(app, params) {
 // (same prompt; the answer is saved as an 'insight' child) and stores the
 // answer's x/y.
 function aiAnswer(app, params) {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const nodeId = idParam(params, 'node_id');
   if (nodeId === '') return badRequest('node_id is required');
   const node = findRecord(app, 'nodes', nodeId);
@@ -647,7 +647,7 @@ function exploreStep(app, bridge, session, branchId, strategy) {
 // frontier. It stops early when the frontier runs out or a later step gets
 // no answer from the model.
 function aiExplore(app, params) {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const sessionId = idParam(params, 'session_id');
   if (sessionId === '') return badRequest('session_id is required');
   const strategy = hasParam(params, 'strategy') && params.strategy !== '' ? String(params.strategy) : 'bfs';

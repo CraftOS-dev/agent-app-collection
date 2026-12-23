@@ -77,7 +77,7 @@ These run only from the app's screens and are not offered to agents: `setup.comp
 
 Exactly the way the other agent apps do it (`pb/pb_hooks/lib_agent.js`; the modules declare their triggers in `events_<module>.js` `triggers`, the full recipes are in `guide_<module>.js`, and `tools/gen_triggers.mjs` writes `triggers.json` from them, each instruction under 1,000 characters):
 
-- **A person asks.** The op where a person asks ("Ask your AI agent", Brief, Draft, Pass with an email, a question; the generic one is `agent.ask --trigger <name> --record <id>`) checks the record, fires the trigger through `_triggers_lib.fire` with the record's id in its params, keeps the request id on the record (its `agent` field: `{ <trigger>: { request, at, by, done_at, error } }`) and writes an audit line with the request id. It answers 409 in plain words when the record already waits for an answer, on a cooldown, or in a demo firm.
+- **A person asks.** The op where a person asks ("Ask your AI agent", Brief, Draft, Pass with an email, a question; the generic one is `agent.ask --trigger <name> --record <id>`) checks the record, fires the trigger through `agent_requests.fire` with the record's id in its params, keeps the request id on the record (its `agent` field: `{ <trigger>: { request, at, by, done_at, error } }`) and writes an audit line with the request id. It answers 409 in plain words when the record already waits for an answer, on a cooldown, or in a demo firm.
 - **Never twice.** While a request asked less than 24 hours ago has not landed (the result op marks it done) or been refused (`agent.cannot`), the same trigger is not fired for the same record again. A request nobody picked up in 24 hours shows Retry; a screen that saw the request done or rejected asks once more with `--again <that request id>`.
 - **Automatic triggers** (a deck that arrives by email, meeting briefs, founder updates by email, board briefs, the news, radar and map schedules, the anti-portfolio) fire only when their switch is on (Settings, Your AI agent, What asks it; `settings.update --agent_policy`; all off by default), with long cooldowns for the scheduled ones. A fire the platform refused (cooldown, hourly cap) is fired again by the minute job, once a minute per trigger, for up to a day.
 - **Screens** follow each request with the kit's `useAgentRequest` (sent, on it, done, could not); hooks never read `agent_requests`. A demo firm (`settings.mail.demo`) never fires: its asks answer "This is the demo firm: your AI agent is not asked."
@@ -961,7 +961,7 @@ Kernel trigger: `question_asked { ask_id }` (a person's question or instruction 
 
 ### Generated files (never edit by hand)
 
-- `pb/pb_hooks/routes.pb.js`, `operations.json`, `frontend/src/app/lib/ops.gen.ts`: `node tools/gen.mjs` (checks the catalog, the events, guide and cron registrations).
+- `pb/pb_hooks/routes.pb.js`, `operations.json`, `ui/src/app/lib/ops.gen.ts`: `node tools/gen.mjs` (checks the catalog, the events, guide and cron registrations).
 - `triggers.json`: `node tools/gen_triggers.mjs` (the triggers of the modules' `events_*.js`, one per task with params naming the record, each instruction under 1,000 characters; every trigger has its full recipe in a `guide_*.js`; refuses en and em dashes). Never change it after delivery without the owner (changed triggers need approval again in CraftBot).
 
 ### External data
@@ -986,8 +986,8 @@ Nothing pushes into the app: mail and calendar are pulled on cron. A provider fa
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

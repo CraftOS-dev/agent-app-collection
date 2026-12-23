@@ -27,10 +27,9 @@ See `reference/requirements.md` (binding). Feature checklist:
 
 ## Operations
 
-Declared in `operations.json`; discoverable at `GET /api/_ops`.
+Declared in `operations.json`.
 
 - `health` (GET /api/health)
-- `ops.list` (GET /api/_ops)
 - `resumes.list` (CRUD list resume_state)
 - `resumes.get` (CRUD get resume_state)
 - `resumes.create` (CRUD create resume_state)
@@ -44,5 +43,5 @@ Declared in `operations.json`; discoverable at `GET /api/_ops`.
 
 ## Ownership map
 
-- Editable: `frontend/src/app/`, `pb/pb_migrations/`, `pb/pb_hooks/ops.pb.js`, `operations.json`, `reference/requirements.md`, this file.
-- System-managed (never edit): `frontend/src/kit/`, `frontend/src/main.tsx`, `pb/pb_hooks/_system.pb.js`, `manifest.json`, build configs.
+- Editable: `ui/src/app/`, `pb/pb_migrations/`, `pb/pb_hooks/ops.pb.js`, `operations.json`, `reference/requirements.md`, this file.
+- System-managed (never edit): `ui/src/kit/`, `ui/src/main.tsx`, the files `.a2app/system-hashes.json` lists, build configs.

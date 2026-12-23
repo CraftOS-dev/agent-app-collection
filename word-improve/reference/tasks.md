@@ -13,7 +13,7 @@ Every task cites what it implements. These features already exist in the publish
   - Enter saves and Escape cancels;
   - saves `title` through the record API (`handleRenameSession`).
 - [x] T-4 (F-SES-5): delete from the "⋯" menu or the header, behind "Delete this session? This cannot be undone." (`AppController.deleteSession`, `handleDeleteSession`).
-- [x] T-5 (F-SES-6): the LLM state, from `GET /api/ops/integrations/status` (`ops.pb.js`, through `_craftbot_bridge.llmAvailable`: CraftBot's bridge or a running framework bridge). It shows as the sidebar footer and the "No language model connected" warning.
+- [x] T-5 (F-SES-6): the LLM state, from `GET /api/ops/integrations/status` (`ops.pb.js`, through `craftbot.llmAvailable`: CraftBot's bridge or a running framework bridge). It shows as the sidebar footer and the "No language model connected" warning.
 - [x] T-6 (F-NEW-1, F-NEW-2, F-NEW-3, F-NEW-4, F-NEW-5): the new-session form (`components/SessionInput.tsx`):
   - the textarea;
   - three mode chips;
@@ -22,7 +22,7 @@ Every task cites what it implements. These features already exist in the publish
   - the "Paste some text first" and "Add a custom instruction or pick a different mode" checks.
 - [x] T-7 (F-NEW-6): "Generate variants" (`AppController.createAndGenerate`):
   - creates the draft (`handleCreateSession`), then generates (`handleGenerate`, `generatePayload`, `applyGeneration`);
-  - one model call through `POST /api/ops/ai/generate` (`ops.pb.js`, `_craftbot_bridge.callLLM`), with the prompt from `sessionGenerationPrompt`;
+  - one model call through `POST /api/ops/ai/generate` (`ops.pb.js`, `craftbot.callLLM`), with the prompt from `sessionGenerationPrompt`;
   - shows "Generating variants…" while it runs, then the toast.
 - [x] T-8 (F-NEW-7): JSON answer parsing and validation (`parseJsonResponse`, `validateStructuredVariants`), with stub variants and the "(stub)" title when the answer is missing, unusable or short (`stubStructuredVariants`, `stubTitle`).
 - [x] T-9 (F-MRG-1, F-MRG-2, F-MRG-5): sentence and paragraph splitting (`splitParagraphs`, `splitSentences` with the abbreviation guard), then the alignment into merge rows (`buildSegments`, `detectReorderNote`):
@@ -38,7 +38,7 @@ Every task cites what it implements. These features already exist in the publish
   - routes `/api/ops/sessions/{list,get,result,create,regenerate,pick,delete}` in `pb/pb_hooks/agent_ops.pb.js`, with the operations in `lib_agent.js`;
   - `lib_agent_text.js` ports the shim's engine function by function;
   - `sessions.create` validates like the form, creates, generates and compiles, and reports `llm.answered`, `model_variants` and `stub_variants`;
-  - all 9 operations are declared in `operations.json` and served to agents by `a2app_routes.pb.js`.
+  - all 9 operations are declared in `operations.json` and served to agents by `operations.js`.
 - [x] T-15 (F-AGT-3, F-AGT-7): the read-only operations `sessions.list`, `sessions.get` and `sessions.result`:
   - the merge view with MergeView's numbering, labels, notes and pickability;
   - the live compile;

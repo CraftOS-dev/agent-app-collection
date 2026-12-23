@@ -67,8 +67,8 @@ HR OS's frontend turned into the Restaurant OS kernel frontend (BUILD_SPEC 0.2, 
 
 ## Gaps
 
-- `frontend/index.html` (not owned here) still has the title "HR OS"; the app sets `document.title` itself once it runs.
-- `frontend/package.json` `name` is still `agent-app-hr-os` (only dependencies are owned here).
+- `ui/index.html` (not owned here) still has the title "HR OS"; the app sets `document.title` itself once it runs.
+- `ui/package.json` `name` is still `agent-app-hr-os` (only dependencies are owned here).
 - The Devices add dialog has no kitchen station field: the kitchen builder sets `station` through `devices.update` (or the kitchen view picks it on the device).
 - The print frame has no image (rasterised) mode for printers without CJK fonts (BUILD_SPEC 10); the register and kitchen builders own their print pages.
 - Member invites use HR's `auth.accept-invite` flow (code plus link); members' outlets are set at invite time (the role menu changes roles only).

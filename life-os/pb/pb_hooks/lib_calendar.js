@@ -55,7 +55,7 @@ function sync(app) {
   const C = core();
   const s = C.settings(app);
   const today = C.today(app);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const res = bridge.callAction('list_google_calendar_events', { calendar_id: s.getString('calendar_id') || 'primary', time_min: localIso(C.addDays(today, -7)), time_max: localIso(C.addDays(today, 36)), max_results: 250 });
   const status = Number(res && res.status);
   const list = eventsOf(res);

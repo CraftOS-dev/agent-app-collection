@@ -40,7 +40,7 @@ Reference apps (read, never edit):
 - Store OS (newest catalog generator `tools/gen.mjs`, proposals with autonomy, one-trigger job queue, phone lists): `WS/store_os_4b6e444b/`.
 - Advance POS (approve PIN pattern): `WS/_verify/5e7a2c91/snapshot/pb/pb_hooks/lib_auth.js`.
 - Research OS (hook-spawned Node for files, confined tools): `WS/research_os_b3b8a83b/`.
-- Piano Coach (THE LOOK, section 12): `C:/Users/zfoong/Desktop/agent/code/git/living-ui-marketplace/piano-coach/frontend/src/app/` (read only; it is in the new framework format, copy only its frontend look and patterns).
+- Piano Coach (THE LOOK, section 12): `C:/Users/zfoong/Desktop/agent/code/git/living-ui-marketplace/piano-coach/ui/src/app/` (read only; it is in the new framework format, copy only its frontend look and patterns).
 - Frappe HRMS (feature parity checklist, section 2): https://github.com/frappe/hrms (doctypes under `hrms/hr/doctype` and `hrms/payroll/doctype`).
 - Design report: `C:/Users/zfoong/Desktop/agent/code/git/CraftBot/reports/HR and payroll landscape and design.md` (Part 2: IA tables, flows, data model, engine, ops, autonomy, documents) and its notes folder `research_notes/HR and payroll landscape and design/` (Japan, Malaysia, Singapore statutory detail, UI patterns, AI rules).
 
@@ -69,7 +69,7 @@ Copy the ERP kernel, adapt it, keep its contracts. Store OS's `tools/gen.mjs` is
 
 - `pb/pb_hooks/cat_<module>_<area>.js`: plain data arrays of operations (no PocketBase globals at module top level). **The catalog is auto-discovered**: `lib_catalog.js` lists `cat_*.js` with `$os.readDir(__hooks)`, `tools/gen.mjs` with `fs.readdirSync`. No shared FILES list.
 - `pb/pb_hooks/lib_<name>.js`: handlers, exported as `module.exports = { a: a, b: b }`. Helpers are `require`d INSIDE function bodies (top-level helper imports break in Goja) and cached per call.
-- `node tools/gen.mjs` writes `pb/pb_hooks/routes.pb.js`, `operations.json` and `frontend/src/app/lib/ops.gen.ts`. Never edit those three by hand.
+- `node tools/gen.mjs` writes `pb/pb_hooks/routes.pb.js`, `operations.json` and `ui/src/app/lib/ops.gen.ts`. Never edit those three by hand.
 - Op names are `group.verb` with exactly one dot, lower case, `[a-z0-9-]` (for example `payruns.calculate`, `leave.request`). Route `METHOD /api/ops/<group>/<verb>`.
 
 Operation fields (the generator enforces them):
@@ -320,8 +320,8 @@ Formats: `generic_csv`, `nacha_ppd` (US ACH), `aba` (AU Cemtext), `sepa_pain001`
 
 ## 11. Frontend architecture
 
-- Kit 0.6.0 preset (React 19, Tailwind 4, Vite 7, PocketBase SDK). Own code only in `frontend/src/app/`. Never edit `frontend/src/kit/`, `main.tsx`, `config.gen.ts`, `vite.config.ts`.
-- Hash routes (`#/people/E0001`). `frontend/src/app/routes.tsx` (kernel) imports every module's `pages/<module>/index.tsx`, each of which exports `routes: RouteDef[]` (`{ path: '/time/attendance', page: Component, title, perm }`) and optional `nav: NavChild[]`. Module builders own their `index.tsx` and every file in their folder.
+- Kit 0.6.0 preset (React 19, Tailwind 4, Vite 7, PocketBase SDK). Own code only in `ui/src/app/`. Never edit `ui/src/kit/`, `main.tsx`, `config.gen.ts`, `vite.config.ts`.
+- Hash routes (`#/people/E0001`). `ui/src/app/routes.tsx` (kernel) imports every module's `pages/<module>/index.tsx`, each of which exports `routes: RouteDef[]` (`{ path: '/time/attendance', page: Component, title, perm }`) and optional `nav: NavChild[]`. Module builders own their `index.tsx` and every file in their folder.
 - `lib/api.ts` (kernel): `op(name, params)` with the member token, typed by `ops.gen.ts`; errors as `{status, message, code, data}`; `useOp(name, params, deps)` with realtime refresh by collection (`lib/live.ts`, subscribe all collections in one tick at startup); optimistic `act()` for instant UI (Advance Life OS pattern: `reference_agent_app_instant_ui`).
 - `lib/format.ts` (kernel): money by currency exponent, days, times, names in the right order for the locale (family-first for JP, CN, KR, HU), relative days.
 - `lib/i18n.ts` (kernel): all copy goes through `t('key')` with English as the only catalog in v1, Japanese catalog later; module builders add keys in their own `i18n/<module>.en.ts` files that the kernel auto-loads via `import.meta.glob`.
@@ -329,7 +329,7 @@ Formats: `generic_csv`, `nacha_ppd` (US ACH), `aba` (AU Cemtext), `sepa_pain001`
 
 ## 12. The look: Piano Coach (copy it faithfully)
 
-Source: `living-ui-marketplace/piano-coach/frontend/src/app/theme.css`, `components/ui.tsx`, `components/Sidebar.tsx`, `App.tsx`, `pages/Today.tsx`, `pages/Library.tsx`, `pages/Settings.tsx`, and `thumbnail.png` in that app's folder.
+Source: `living-ui-marketplace/piano-coach/ui/src/app/theme.css`, `components/ui.tsx`, `components/Sidebar.tsx`, `App.tsx`, `pages/Today.tsx`, `pages/Library.tsx`, `pages/Settings.tsx`, and `thumbnail.png` in that app's folder.
 
 - "A quiet instrument": cool light greys derived from the host's `--agent-app-*` tokens with `color-mix` (copy the token block, rename `--pc-*` to `--hr-*` and `.pc-*` classes to `.hr-*`), hairline panels (`--hr-line`, `--hr-hair`), small monospaced uppercase readout labels (`.hr-label`: JetBrains Mono 10.5 px, 0.08em tracking), thin mono numerals for every figure (`.hr-mono .hr-num`), Inter Variable 13 px body. Light and dark follow the host (`data-theme`).
 - Colour carries meaning only: blue `--hr-rh` (primary series: employee pay, earnings, present), teal `--hr-lh` (secondary series: employer cost, time, remote), red `--hr-bad` (blockers, rejected, wrong), amber `--hr-warn`, green `--hr-good`. Everything else is ink and grey.
@@ -348,11 +348,11 @@ Source: `living-ui-marketplace/piano-coach/frontend/src/app/theme.css`, `compone
 | Builder | Owns |
 |---|---|
 | kernel-backend | `manifest.json`, `pb/pb_migrations/1730000000_kernel.js`, `1730000100_people.js` (and 17300000xx fixes), `pb/pb_hooks/` kernel files of 3.2 (`lib_util, lib_money, lib_auth, lib_ops, lib_catalog, lib_bus, lib_audit, lib_settings, lib_org, lib_calendar, lib_people, lib_seal, lib_approvals, lib_proposals, lib_agent, lib_notify, lib_search, lib_files, lib_guide, lib_countries, lib_fx, hooks.pb.js, ops.pb.js`), `cat_app_*.js`, `cat_org_*.js`, `cat_people_*.js`, `cat_admin_*.js`, `cat_inbox_*.js`, `events_kernel.js`, `lib_events.js`, `guide_kernel.js`, `tools/gen.mjs`, `tools/gen_triggers.mjs`, `triggers.json`, `tools/dev/*` (scratch runner), `AGENT_APP.md` frame |
-| kernel-frontend | `frontend/package.json` (dependencies only, no devDependencies changes), `frontend/src/app/App.tsx`, `routes.tsx`, `theme.css`, `lib/*` (except `ops.gen.ts`), `components/ui.tsx`, `components/shell/*`, `pages/setup/*`, `pages/auth/*`, `pages/settings/*`, `pages/people/*`, `pages/inbox/*`, `pages/print/index.tsx` (print frame), `i18n/kernel.en.ts`, and the initial stub `pages/<module>/index.tsx` for every other module (handed over to that module's builder) |
+| kernel-frontend | `ui/package.json` (dependencies only, no devDependencies changes), `ui/src/app/App.tsx`, `routes.tsx`, `theme.css`, `lib/*` (except `ops.gen.ts`), `components/ui.tsx`, `components/shell/*`, `pages/setup/*`, `pages/auth/*`, `pages/settings/*`, `pages/people/*`, `pages/inbox/*`, `pages/print/index.tsx` (print frame), `i18n/kernel.en.ts`, and the initial stub `pages/<module>/index.tsx` for every other module (handed over to that module's builder) |
 | engine | `lib_expr.js`, `lib_engine.js`, `lib_packcheck.js`, `packs/generic.js`, `tools/packs/*`, `docs` section in `reference/ENGINE.md` |
 | packs-asia | `packs/jp*.js`, `packs/sg*.js`, `packs/in*.js`, `packs/my*.js`, `data/countries/{jp,sg,in,my,ph,id,th,vn,hk,cn,kr,tw}.js` |
 | packs-west | `packs/us*.js`, `packs/gb*.js`, `packs/au*.js`, `packs/ca*.js`, `data/countries/{us,gb,au,ca,ae,sa,de,fr,nl,ie,es,it,nz,br,mx,za,ng,ke}.js` |
-| time | `1730001xxx` migrations, `lib_time*.js`, `cat_time_*.js`, `cron_time.js`, `events_time.js`, `guide_time.js`, `frontend/src/app/pages/time/*`, `components/time/*`, `i18n/time.en.ts` |
+| time | `1730001xxx` migrations, `lib_time*.js`, `cat_time_*.js`, `cron_time.js`, `events_time.js`, `guide_time.js`, `ui/src/app/pages/time/*`, `components/time/*`, `i18n/time.en.ts` |
 | leave | same pattern with `leave` (`1730002xxx`, `events_leave.js`) |
 | expenses | same pattern with `expenses` (`1730003xxx`) |
 | payroll | same pattern with `payroll` (`1730004xxx`), plus `lib_bankfiles.js`, `lib_payroll_docs.js` and the print pages `pages/print/payroll/*` |
@@ -365,7 +365,7 @@ Each module builder works in its OWN scratch copy of `APP/` (section 14), then c
 
 ## 14. Testing and gates
 
-- Scratch root: `C:/Users/zfoong/AppData/Local/Temp/claude/c--Users-zfoong-Desktop-agent-code-git-CraftBot/c0e5901d-2062-4482-8bdc-490138be0b72/scratchpad/hr_os/` (below `SCR/`). Your folder: `SCR/<builder>/`. Copy `APP/` into `SCR/<builder>/app/` with `cp -r` (exclude `pb/pb_data`, `frontend/node_modules` is fine to copy or reinstall).
+- Scratch root: `C:/Users/zfoong/AppData/Local/Temp/claude/c--Users-zfoong-Desktop-agent-code-git-CraftBot/c0e5901d-2062-4482-8bdc-490138be0b72/scratchpad/hr_os/` (below `SCR/`). Your folder: `SCR/<builder>/`. Copy `APP/` into `SCR/<builder>/app/` with `cp -r` (exclude `pb/pb_data`, `ui/node_modules` is fine to copy or reinstall).
 - Scratch ports (one per builder, never 3100-3179 live ports, never 3900+ shadow ports): kernel-backend 3181, kernel-frontend 3182, engine (Node only), packs (Node only), time 3183, leave 3184, expenses 3185, payroll 3186, hiring 3187, lifecycle 3188, performance 3189, home-reports 3190, QA 3191 to 3195.
 - `tools/dev/serve.sh <app dir> <port>` (kernel-backend writes it): migrate up into `<app dir>/pb/pb_data`, upsert a superuser BEFORE serve (or PocketBase opens its installer in a browser), write `.agent-token` if missing, serve on `127.0.0.1:<port>` with `--hooksWatch=false` in the background, wait for `/api/health`, print the PID. `tools/dev/stop.sh <port>`. `tools/dev/reset.sh <app dir>` wipes `pb_data`.
 - `tools/dev/api.mjs` (kernel-backend): a tiny Node client `op(name, params, {as: 'owner'|'agent'|<email>})` used by every builder's test scripts; it logs in members through `auth.login`.

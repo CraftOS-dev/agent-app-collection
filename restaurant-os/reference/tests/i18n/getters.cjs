@@ -1,9 +1,9 @@
 // Turn module-level `key: t('...')` properties into getters (`get key() { return t('...'); }`) so
 // route titles, nav labels and inbox section labels read the language in force when they are shown.
 //   node getters.cjs <app dir> [--dry]
-const ts = require(process.argv[2] + '/frontend/node_modules/typescript');
+const ts = require(process.argv[2] + '/ui/node_modules/typescript');
 const fs = require('fs'), path = require('path');
-const root = process.argv[2] + '/frontend/src/app';
+const root = process.argv[2] + '/ui/src/app';
 const dry = process.argv.includes('--dry');
 let total = 0;
 const left = [];

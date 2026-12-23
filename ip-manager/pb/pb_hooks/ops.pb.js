@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
  * IP Manager custom verbs. Every route has a matching operations.json entry
- * so CraftBot (or any agent) can discover it at GET /api/_ops.
+ * so CraftBot (or any agent) finds it in describe.
  *
  * GOJA RULE: each handler runs in an isolated VM. require() every library
  * INSIDE the handler; file-scope helpers are invisible at request time.

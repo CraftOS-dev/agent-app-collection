@@ -514,7 +514,7 @@ function fireIfNeeded(app) {
     app.store().set(DIRTY, false);
     return { fired: false };
   }
-  const res = require(`${__hooks}/_triggers_lib.js`).fire(app, 'inbox_waiting', {}, 'hook');
+  const res = require(`${__hooks}/agent_requests.js`).fire(app, 'inbox_waiting', {}, 'hook');
   if (res && res.ok) {
     app.store().set(FIRED_AT, Date.now());
     app.store().set(DIRTY, false);
@@ -547,7 +547,7 @@ function askCreate(ctx, p) {
   r.set('member', ctx.memberId);
   r.set('status', 'waiting');
   ctx.app.save(r);
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(ctx.app, 'question_asked', { ask_id: r.id }, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(ctx.app, 'question_asked', { ask_id: r.id }, 'hook');
   return Object.assign(askOut(ctx.app, r), { asked: fired && fired.ok === true, request: fired && fired.ok ? fired.id : '' });
 }
 
@@ -726,7 +726,7 @@ function request(ctx, p) {
   }
   if (kind === 'close_review_requested') params.month = util.monthParam(p, 'month', util.today().slice(0, 7));
   if (kind === 'bank_lines_waiting') params.bank_id = core.resolve(app, 'banks', util.req(p, 'bank')).id;
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, kind, params, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, kind, params, 'hook');
   if (!fired || fired.ok !== true) {
     const code = fired && fired.code ? fired.code : 'not_sent';
     const msg = code === 'cooldown' ? 'Your AI agent was asked a moment ago. Try again shortly.' : 'Your AI agent could not be asked right now' + (fired && fired.message ? ': ' + fired.message : '.');

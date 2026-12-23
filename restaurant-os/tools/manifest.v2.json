@@ -8,8 +8,8 @@
   "port": "{{PORT}}",
   "pbVersion": "0.39.7",
   "pipeline": {
-    "install": "npm install --ignore-scripts --prefix frontend",
-    "build": "npm run build --prefix frontend",
+    "install": "npm install --ignore-scripts --prefix ui",
+    "build": "npm run build --prefix ui",
     "start": "pocketbase serve --http=127.0.0.1:{{PORT}} --dir pb/pb_data --hooksDir pb/pb_hooks --migrationsDir pb/pb_migrations --publicDir pb/pb_public",
     "health": "/api/health"
   },

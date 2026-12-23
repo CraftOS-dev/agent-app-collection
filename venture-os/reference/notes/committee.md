@@ -9,7 +9,7 @@ Fix round (2026-11-12): the Memo and Decision tabs became ONE deal tab "IC" (SPE
 - `pb/pb_migrations/1741005000_committee.js`: `memo_templates, memos, memo_blocks, ic_meetings, agenda_items, votes, decisions, conditions` (every rule null) and the seeded template (the report's 13 sections; thesis, recommendation and scenarios people only).
 - `pb/pb_hooks/lib_committee.js` (settings, eligibility, views, contract, agenda assembly, events, Next, search, timeline, today, cron), `lib_committee_memos.js`, `lib_committee_meetings.js`, `lib_committee_votes.js`, `lib_committee_rules.js` (pure: scales, tally, rules, juniors first, text markers, AI-use counters), `lib_committee_docx.js` (Research OS `docx.ts` ported to the hook on the kernel's stored ZIP).
 - `cat_committee_memos.js`, `cat_committee_meetings.js`, `cat_committee_votes.js`, `events_committee.js`, `cron_committee.js`, `guide_committee.js`.
-- `frontend/src/app/pages/committee/` (`index.tsx`, `CommitteePage.tsx`, `MeetingRoom.tsx`, `IcTab.tsx`, `DecisionPart.tsx`, `MemoTab.tsx`, `links.ts`, `CommitteeSettings.tsx`), `frontend/src/app/components/committee/` (`types.ts`, `parts.tsx`, `cards.tsx`).
+- `ui/src/app/pages/committee/` (`index.tsx`, `CommitteePage.tsx`, `MeetingRoom.tsx`, `IcTab.tsx`, `DecisionPart.tsx`, `MemoTab.tsx`, `links.ts`, `CommitteeSettings.tsx`), `ui/src/app/components/committee/` (`types.ts`, `parts.tsx`, `cards.tsx`).
 - `reference/tests/committee/` (README, `run_all.mjs`, `t01` to `t05`, seed, screenshots and UX audit, `stubs/`).
 
 ## Data

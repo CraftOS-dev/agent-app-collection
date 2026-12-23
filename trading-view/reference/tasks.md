@@ -37,7 +37,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-32 (F-AGT-7, F-AGT-8): the minute job `tv_agent` that re-asks waiting work and settles work the agent abandoned (4 quiet minutes, 25 minutes, one day for alert reactions) (`lib_agent.js`, `hooks.pb.js`).
 - [x] T-33 (F-ACT-1, F-ACT-2, F-AGT-9): the activity log with undo and redo steps applied in one transaction, agent runs by call gaps under 10 minutes, run revert, and the Activity widget (`lib_activity.js`, `lib_util.actor`, `widgets/Activity.tsx`).
 - [x] T-34 (F-SET-2, F-SET-3): the settings panel (palette, time zone, alert sound, AI markup, keyboard list) and `settings.update`.
-- [x] T-35 (F-AGT-1, F-AGT-2, F-AGT-3, F-AGT-4, F-AGT-10): the 75 operations in `operations.json`, served to agents by `a2app_routes.pb.js` through the same handlers the View calls; `app.guide` and `app.context`; chart readings for the agent (`lib_chart.js`); destructive operations through the adapter's approval.
+- [x] T-35 (F-AGT-1, F-AGT-2, F-AGT-3, F-AGT-4, F-AGT-10): the 75 operations in `operations.json`, served to agents by `operations.js` through the same handlers the View calls; `app.guide` and `app.context`; chart readings for the agent (`lib_chart.js`); destructive operations through the adapter's approval.
 
 ## Verification
 - [x] Framework-files check (`validateFrameworkFiles` of the Agent App CLI) reports no problems for manifest.json, operations.json, AGENT_APP.md, reference/requirements.md and reference/tasks.md.

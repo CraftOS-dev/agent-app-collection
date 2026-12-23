@@ -7,7 +7,7 @@ const files = [];
 for (const n of readdirSync(h)) if (/^(lib_(guests|loyalty|messaging|feedback|reviews|campaigns|journeys|reach)[a-z_]*|cat_(guests|reach)_[a-z]+|events_guests|jobs_reach|guide_guests|search_guests|cron_reach)\.js$/.test(n)) files.push(join(h, n));
 files.push(join(h, 'data', 'messaging_rules.js'));
 for (const n of readdirSync(join(app, 'pb', 'pb_migrations'))) if (/^174000501?\d_/.test(n)) files.push(join(app, 'pb', 'pb_migrations', n));
-const fe = join(app, 'frontend', 'src', 'app');
+const fe = join(app, 'ui', 'src', 'app');
 const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else files.push(p); } };
 for (const d of ['pages/guests', 'pages/reach', 'components/guests', 'components/reach']) walk(join(fe, d));
 files.push(join(fe, 'i18n', 'guests.en.ts'), join(fe, 'i18n', 'reach.en.ts'));

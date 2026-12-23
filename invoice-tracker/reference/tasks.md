@@ -31,7 +31,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-21 (F-AGT-1, F-AGT-2, F-AGT-4): 15 agent operations:
   - routed in `pb/pb_hooks/agent_ops.pb.js` (GET reads, POST writes), with logic in `pb/pb_hooks/lib_agent.js` copying the View's formulas;
   - the `group` scope defaults to the newest workspace and accepts an id, an exact name or `all`;
-  - all 16 operations are declared in `operations.json` and served to agents by the generated `a2app_routes.pb.js`.
+  - all 16 operations are declared in `operations.json` and served to agents by the generated `operations.js`.
 - [x] T-22 (F-AGT-3, F-AGT-5): the agent writes store exactly what the forms store, with the same feed rows, and refuse parameters the forms never store. Workspace writes keep the form rules: preset colors, the currency list, a name that is not empty, and never the last workspace.
 - [x] T-23 (F-AGT-6, F-AGT-7): `invoices.simulate-bill` declared for agents (presets aws, openai, figma), and `reports.monthly-csv`, which returns the Download Report file with ISO `YYYY-MM-DD` dates.
 - [x] T-24 (F-AGT-8): `invoices.delete`, `subscriptions.delete` and `groups.delete` are declared destructive, so the adapter asks for the person's approval.

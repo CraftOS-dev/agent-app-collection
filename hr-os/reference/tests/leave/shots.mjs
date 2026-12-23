@@ -3,7 +3,7 @@
 // Prints console errors and 5xx answers per page; exits 1 when there are any.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 
 const PORT = Number(process.env.HR_PORT ?? 3184);

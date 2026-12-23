@@ -13,8 +13,8 @@ APP (378 ops merged).
   `lib_network_capture.js` (mail and calendar capture, consent, interactions ops), `lib_network_work.js` (intros, briefs,
   calendar ops, Next items, research queue).
 - `cat_network_graph.js`, `cat_network_work.js`, `events_network.js`, `cron_network.js`, `guide_network.js`.
-- `frontend/src/app/pages/network/` (`index.tsx`, `NetworkPage.tsx`, `RecordPages.tsx`) and
-  `frontend/src/app/components/network/` (`Today.tsx`, `BriefSheet.tsx`, `Paths.tsx`, `Tables.tsx`, `Timeline.tsx`,
+- `ui/src/app/pages/network/` (`index.tsx`, `NetworkPage.tsx`, `RecordPages.tsx`) and
+  `ui/src/app/components/network/` (`Today.tsx`, `BriefSheet.tsx`, `Paths.tsx`, `Tables.tsx`, `Timeline.tsx`,
   `CaptureSettings.tsx`, `parts.tsx`, `types.ts`).
 - Tests: `reference/tests/network/` (see the end).
 

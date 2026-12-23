@@ -27,7 +27,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-22 (F-SUB-9, F-SUB-11): batch and deadline (the next four batches, the time left or late), "A YC founder recommends us", and the move of an untouched install to the next open batch (`lib_batches.js`, job `yc_batch`).
 - [x] T-23 (F-SUB-10, F-SUB-12): "Copy every answer", the Markdown download (`export.markdown`), and the "Nothing to send yet" state.
 - [x] T-24 (F-MSG-1, F-MSG-2, F-MSG-3, F-AGT-4): "Tell your AI agent": the thread of the last four messages with delivery states. `messages.send` fires `message_sent`, a refused ask is queued and re-sent by the job `yc_messages`, and replies come from `messages.reply`.
-- [x] T-25 (F-AGT-1, F-AGT-2): the catalog of 39 agent operations in 13 modules, generated into `operations.json`, `routes.pb.js` and `ops.gen.ts` (`tools/gen.mjs`) and served by `a2app_routes.pb.js`. `app.guide`, `app.status` and `app.founder-todo` come with it.
+- [x] T-25 (F-AGT-1, F-AGT-2): the catalog of 39 agent operations in 13 modules, generated into `operations.json`, `routes.pb.js` and `ops.gen.ts` (`tools/gen.mjs`) and served by `operations.js`. `app.guide`, `app.status` and `app.founder-todo` come with it.
 - [x] T-26 (F-AGT-3): the `gather_requested` playbook: read the sources, add the missing ones, add founders, write answers, ask what is missing, check the deadline, `gather.finish`.
 - [x] T-27 (F-AGT-7, F-AGT-8, F-AGT-9): the caller rules in `lib_auth.js` and `lib_ops.js`. Founders-only operations refuse the agent, destructive agent calls need approval and `--confirm true`, and edits are refused after submission.
 

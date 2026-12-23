@@ -149,7 +149,7 @@ routerAdd('POST', '/api/ops/stage-advance', (e) => {
 // workflows.run, run one built-in deterministic workflow by key.
 routerAdd('POST', '/api/ops/workflows-run', (e) => {
   const lib = require(`${__hooks}/lib_company.js`);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   if (!e.auth) return e.json(401, { error: 'Sign in required' });
   if (!e.auth.isSuperuser() && !e.auth.getBool('approved')) {
     return e.json(403, { error: 'This account is not approved yet. An owner or admin grants access on the Team page.' });
@@ -205,7 +205,7 @@ routerAdd('POST', '/api/ops/workflows-run', (e) => {
 // answers via the CraftBot bridge. Draft-only; degrades to 503 honestly.
 routerAdd('POST', '/api/ops/ai-draft-plan', (e) => {
   const lib = require(`${__hooks}/lib_company.js`);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   if (!e.auth) return e.json(401, { error: 'Sign in required' });
   if (!e.auth.isSuperuser() && !e.auth.getBool('approved')) {
     return e.json(403, { error: 'This account is not approved yet. An owner or admin grants access on the Team page.' });
@@ -256,7 +256,7 @@ routerAdd('POST', '/api/ops/ai-draft-plan', (e) => {
 // the bridge is absent so the page works fine without it.
 routerAdd('POST', '/api/ops/ai-campaign-ideas', (e) => {
   const lib = require(`${__hooks}/lib_company.js`);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   if (!e.auth) return e.json(401, { error: 'Sign in required' });
   if (!e.auth.isSuperuser() && !e.auth.getBool('approved')) {
     return e.json(403, { error: 'This account is not approved yet. An owner or admin grants access on the Team page.' });
@@ -313,7 +313,7 @@ routerAdd('POST', '/api/ops/ai-campaign-ideas', (e) => {
 // its note is still empty. 503 when the bridge is absent.
 routerAdd('POST', '/api/ops/ai-content-draft', (e) => {
   const lib = require(`${__hooks}/lib_company.js`);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   if (!e.auth) return e.json(401, { error: 'Sign in required' });
   if (!e.auth.isSuperuser() && !e.auth.getBool('approved')) {
     return e.json(403, { error: 'This account is not approved yet. An owner or admin grants access on the Team page.' });

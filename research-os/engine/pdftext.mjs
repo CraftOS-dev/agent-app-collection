@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const pkg = join(here, '..', 'frontend', 'node_modules', 'pdfjs-dist');
+const pkg = join(here, '..', 'ui', 'node_modules', 'pdfjs-dist');
 const [input, output, timeoutArg] = process.argv.slice(2);
 const timeoutS = Number(timeoutArg) > 0 ? Number(timeoutArg) : 600;
 
