@@ -86,6 +86,98 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `activity` | 5 | `activity` |
 | `records` | 0 | `watch_items`, `alert_events` |
 
+## Conventions
+
+### External data
+
+| Source | Used for | Called from |
+|--------|----------|-------------|
+| Yahoo Finance `query1.finance.yahoo.com` (v8 chart, v7 spark, v1 search, v1 predefined screeners) | Bars, instrument details and sessions, dividends and splits, batched quotes (and pre/post-market prices), symbol search, news, market lists | `lib_yahoo.js` through `lib_http.js` |
+| Binance market data `data-api.binance.vision` (klines, 24h tickers, price list) | Crypto bars, quotes, pair search | `lib_binance.js` through `lib_http.js` |
+
+`lib_http.js` rate-limits each provider (token bucket: Yahoo 3/s, Binance
+12/s), retries 429/5xx with backoff, cools down for a minute after
+throttling and records health; while a provider is down the app serves
+cached bars marked stale ("Cached" in the chart legend, "Data delayed" in
+the top bar).
+
+### Market data pipeline (`lib_market.js`)
+
+- `series(symbol, interval, {count, before, ext, force})`: refreshes the
+  cached tail only when its freshness window passed (2 s to 30 s while the
+  market trades, 15 to 30 minutes when it is closed, from the sessions),
+  backfills older bars on demand (`before`), and marks history complete
+  when the provider has no more. A provider's in-progress bar stamped with
+  the current time is merged into its bar (`tidy`) and a refreshed tail
+  replaces the cached one from its first bar.
+- Yahoo 4h bars are built from 1h bars: a group starts at each session
+  open (a break over 90 minutes) and spans up to 4 hours (US stocks: 09:30
+  and 13:30); round-the-clock series align to 00:00 UTC.
+- Pre/post-market bars are a separate cache key (`+x`); the browser shades
+  them using the exchange's time zone (Intl), which handles daylight saving.
+- Quotes are batched (20 symbols per Yahoo spark call, 50 per Binance
+  call) and kept 9 s (Yahoo) or 2.5 s (Binance) in memory; one
+  `market.live` call per refresh tick serves every widget.
+
+### Background jobs
+
+- `tv_alerts` (every minute): checks every active alert, grouped by symbol
+  and interval.
+- `tv_agent` (every minute): re-asks the agent about waiting analyses and
+  alert reactions, settles work left busy.
+- `tv_prune` (03:23 daily): drops 1m bars older than 35 days and 5m to 30m
+  bars older than 120 days, and activity and seen alert events older than
+  90 days.
+
+### Gotchas
+
+- Hooks do not hot-reload: restart the app after any hook change.
+- Upgrading from the first Trading View: the schema migration keeps the
+  old watchlist (as "My watchlist") and price alerts, then deletes the old
+  `watchlist`, `alerts`, `drawings` and `prefs` collections (two names are
+  reused; the old drawing data had no defined format). The default lists
+  and workspaces are added next to it on first use.
+- `frontend/src/app/lib/ta.js` is `pb/pb_hooks/lib_ta.js` with `export` in
+  place of `module.exports`; keep the bodies identical (the agent quotes
+  the numbers the chart shows). Check:
+  `diff <(sed -n '10,$p' pb/pb_hooks/lib_ta.js | sed '/^module.exports = {/,$d') <(sed -n '10,$p' frontend/src/app/lib/ta.js | sed '/^export {/,$d')`.
+- Handlers run in isolated VMs: no helpers at file scope in `*.pb.js`.
+- `require()` costs about 1.6 ms per call: per-row code (bars, serializers)
+  stays require-free.
+- Yahoo refuses a request window wholly in the future ("Data doesn't
+  exist"): `fetchYahoo` stops at now.
+- Yahoo intraday reach: 1m about 30 days (7 per request), 5m to 30m about
+  60 days, 1h about 2 years; `REACH` and `SPAN` in `lib_yahoo.js`.
+- v7 quote and quoteSummary need a crumb: never used; open price and
+  statistics come from bars, quotes from spark.
+- The chart library draws its axis in UTC: bar times are shifted into the
+  chart's zone (`lib/time.ts`); drawings and alerts keep real unix times and
+  convert through fractional logical indexes (`engine.timeToX/xToTime`).
+- The chart's pointer handler only takes presses on the plot's canvas, so
+  the legend and the drawing toolbar keep their own clicks; while a tool is
+  active the press is prevented so the chart does not pan.
+- Primitives are detached before `chart.remove()` (the countdown's timer
+  would otherwise touch a disposed chart).
+- Popovers render in a portal and clamp to the window (widgets clip).
+- react-grid-layout 2.3 re-renders a grid item only when its grid cell
+  changes, so a dragged or resized widget would sit still and then jump a
+  cell. `workspace/Grid.tsx` re-renders the grid once per animation frame
+  during a gesture (`onDrag` / `onResize`); widget contents are memoized
+  (`Body`) so that stays cheap. A press on a header or resize handle puts
+  `tv-gesture` on `<html>` (no text selection, gesture cursor) and the
+  started gesture adds `tv-gesture-on` (widgets take no hover). Switching
+  off pointer events at the press itself would stop the drag from starting.
+- The UI subscribes to all collections once at startup (`lib/live.ts`) and
+  reloads itself when the served app script changes, waiting while a
+  dialog is open or something is being typed.
+- Colors come only from `--tv-*` tokens derived in `lib/themeColors.ts`
+  (the chart canvas reads `chartColors()`); never hardcode a color in a
+  component.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -267,93 +359,9 @@ readings), `ops_workspace.pb.js` (workspaces, widgets, charts),
 analyses), `ops_screener.pb.js` (screener, screens, activity). Logic lives
 in the `lib_*.js` modules, required inside each handler.
 
-## Conventions
+## Changing this app
 
-### External data
-
-| Source | Used for | Called from |
-|--------|----------|-------------|
-| Yahoo Finance `query1.finance.yahoo.com` (v8 chart, v7 spark, v1 search, v1 predefined screeners) | Bars, instrument details and sessions, dividends and splits, batched quotes (and pre/post-market prices), symbol search, news, market lists | `lib_yahoo.js` through `lib_http.js` |
-| Binance market data `data-api.binance.vision` (klines, 24h tickers, price list) | Crypto bars, quotes, pair search | `lib_binance.js` through `lib_http.js` |
-
-`lib_http.js` rate-limits each provider (token bucket: Yahoo 3/s, Binance
-12/s), retries 429/5xx with backoff, cools down for a minute after
-throttling and records health; while a provider is down the app serves
-cached bars marked stale ("Cached" in the chart legend, "Data delayed" in
-the top bar).
-
-### Market data pipeline (`lib_market.js`)
-
-- `series(symbol, interval, {count, before, ext, force})`: refreshes the
-  cached tail only when its freshness window passed (2 s to 30 s while the
-  market trades, 15 to 30 minutes when it is closed, from the sessions),
-  backfills older bars on demand (`before`), and marks history complete
-  when the provider has no more. A provider's in-progress bar stamped with
-  the current time is merged into its bar (`tidy`) and a refreshed tail
-  replaces the cached one from its first bar.
-- Yahoo 4h bars are built from 1h bars: a group starts at each session
-  open (a break over 90 minutes) and spans up to 4 hours (US stocks: 09:30
-  and 13:30); round-the-clock series align to 00:00 UTC.
-- Pre/post-market bars are a separate cache key (`+x`); the browser shades
-  them using the exchange's time zone (Intl), which handles daylight saving.
-- Quotes are batched (20 symbols per Yahoo spark call, 50 per Binance
-  call) and kept 9 s (Yahoo) or 2.5 s (Binance) in memory; one
-  `market.live` call per refresh tick serves every widget.
-
-### Background jobs
-
-- `tv_alerts` (every minute): checks every active alert, grouped by symbol
-  and interval.
-- `tv_agent` (every minute): re-asks the agent about waiting analyses and
-  alert reactions, settles work left busy.
-- `tv_prune` (03:23 daily): drops 1m bars older than 35 days and 5m to 30m
-  bars older than 120 days, and activity and seen alert events older than
-  90 days.
-
-### Gotchas
-
-- Hooks do not hot-reload: restart the app after any hook change.
-- Upgrading from the first Trading View: the schema migration keeps the
-  old watchlist (as "My watchlist") and price alerts, then deletes the old
-  `watchlist`, `alerts`, `drawings` and `prefs` collections (two names are
-  reused; the old drawing data had no defined format). The default lists
-  and workspaces are added next to it on first use.
-- `frontend/src/app/lib/ta.js` is `pb/pb_hooks/lib_ta.js` with `export` in
-  place of `module.exports`; keep the bodies identical (the agent quotes
-  the numbers the chart shows). Check:
-  `diff <(sed -n '10,$p' pb/pb_hooks/lib_ta.js | sed '/^module.exports = {/,$d') <(sed -n '10,$p' frontend/src/app/lib/ta.js | sed '/^export {/,$d')`.
-- Handlers run in isolated VMs: no helpers at file scope in `*.pb.js`.
-- `require()` costs about 1.6 ms per call: per-row code (bars, serializers)
-  stays require-free.
-- Yahoo refuses a request window wholly in the future ("Data doesn't
-  exist"): `fetchYahoo` stops at now.
-- Yahoo intraday reach: 1m about 30 days (7 per request), 5m to 30m about
-  60 days, 1h about 2 years; `REACH` and `SPAN` in `lib_yahoo.js`.
-- v7 quote and quoteSummary need a crumb: never used; open price and
-  statistics come from bars, quotes from spark.
-- The chart library draws its axis in UTC: bar times are shifted into the
-  chart's zone (`lib/time.ts`); drawings and alerts keep real unix times and
-  convert through fractional logical indexes (`engine.timeToX/xToTime`).
-- The chart's pointer handler only takes presses on the plot's canvas, so
-  the legend and the drawing toolbar keep their own clicks; while a tool is
-  active the press is prevented so the chart does not pan.
-- Primitives are detached before `chart.remove()` (the countdown's timer
-  would otherwise touch a disposed chart).
-- Popovers render in a portal and clamp to the window (widgets clip).
-- react-grid-layout 2.3 re-renders a grid item only when its grid cell
-  changes, so a dragged or resized widget would sit still and then jump a
-  cell. `workspace/Grid.tsx` re-renders the grid once per animation frame
-  during a gesture (`onDrag` / `onResize`); widget contents are memoized
-  (`Body`) so that stays cheap. A press on a header or resize handle puts
-  `tv-gesture` on `<html>` (no text selection, gesture cursor) and the
-  started gesture adds `tv-gesture-on` (widgets take no hover). Switching
-  off pointer events at the press itself would stop the drag from starting.
-- The UI subscribes to all collections once at startup (`lib/live.ts`) and
-  reloads itself when the served app script changes, waiting while a
-  dialog is open or something is being typed.
-- Colors come only from `--tv-*` tokens derived in `lib/themeColors.ts`
-  (the chart canvas reads `chartColors()`); never hardcode a color in a
-  component.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

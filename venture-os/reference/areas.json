@@ -1,0 +1,28 @@
+{
+  "areas": [
+    {"name":"app","summary":"the guide, status, search, settings, members, AI inventory","groups":["app","home","search","setup","settings","auth","members","roles","ai","audit"],"collections":["settings","members","roles","audit","pin_vault","nav"]},
+    {"name":"firm","summary":"legal entities, exchange rates, imports","groups":["entities","fx","imports"],"collections":["entities","fx_rates","imports"]},
+    {"name":"next","summary":"proposals, questions to you, tasks, comments, activity","groups":["next","proposals","agent","chat","notifications","activity","tasks","comments","views"],"collections":["proposals","agent_asks","notifications","activity","snoozes","tasks","comments","saved_views"]},
+    {"name":"outbound","summary":"drafts for people outside the firm, intro asks","groups":["outbound","intros"],"collections":["outbound","intros"]},
+    {"name":"notes","summary":"notes, the calendar, meeting briefs","groups":["notes","briefs","calendar"],"collections":["notes","note_templates","briefs","cal_events"]},
+    {"name":"network","summary":"who knows whom, interactions, mail capture","groups":["network","interactions","capture"],"collections":["interactions","strengths","capture_state"]},
+    {"name":"companies","summary":"companies and duplicate records","groups":["companies","records"],"collections":["companies","aliases","dupe_ignores","facts"]},
+    {"name":"people","summary":"people and where they worked","groups":["people"],"collections":["people","employments"]},
+    {"name":"intake","summary":"the Inbox of new deals, triage, passes, scouts","groups":["intake","triage","passes","scouts"],"collections":["passes","scouts"]},
+    {"name":"deals","summary":"deals, stages, deal teams","groups":["deals","pipelines"],"collections":["deals","deal_people","stage_events","pipelines"]},
+    {"name":"diligence","summary":"checklists, references, comparisons","groups":["dd","refs","compare"],"collections":["dd_templates","dd_questions","dd_answers","references","compare_grids"]},
+    {"name":"files","summary":"files, pages, anchors in a file","groups":["files","pages","anchors"],"collections":["files","file_texts","pages","anchors"]},
+    {"name":"memos","summary":"investment memos","groups":["memos"],"collections":["memos","memo_templates","memo_blocks"]},
+    {"name":"committee","summary":"committee meetings, votes, decisions, conditions","groups":["committee","meetings","votes","decisions","conditions","bearcase"],"collections":["ic_meetings","agenda_items","votes","decisions","conditions"]},
+    {"name":"portfolio","summary":"holdings, rounds, ownership, securities","groups":["portfolio","holdings","rounds","ownership","securities","prorata","safe"],"collections":["holdings","rounds","ownership","securities"]},
+    {"name":"updates","summary":"founder updates, KPIs, alerts","groups":["updates","kpis","kpi-defs","alerts"],"collections":["updates","kpi_defs","kpi_values","alerts"]},
+    {"name":"board","summary":"board meetings, founder asks, information requests","groups":["board","asks","requests"],"collections":["board_meetings","asks","requests"]},
+    {"name":"funds","summary":"funds, fund and holding metrics","groups":["funds","metrics"],"collections":["bank_blocks"]},
+    {"name":"lps","summary":"limited partners, their questions, commitments, the raise","groups":["lps","lpq","commitments","raise"],"collections":["lps","lp_questions","commitments"]},
+    {"name":"capital","summary":"calls, distributions, payments, bank statements","groups":["calls","distributions","waterfall","payments","ledger","statements"],"collections":["capital_events","capital_lines","payments","ledger","statements"]},
+    {"name":"quarters","summary":"quarter close: marks, reserves, scenarios, LP reports","groups":["quarters","marks","reserves","scenarios","reports"],"collections":["quarters","marks","reserves","scenarios","reports"]},
+    {"name":"radars","summary":"radars, signals, market maps","groups":["radars","signals","maps"],"collections":["radars","signals","maps","map_entries"]},
+    {"name":"news","summary":"news, market pulse, research","groups":["news","markets","research"],"collections":["news","news_saves","news_insights","research_reports"]},
+    {"name":"theses","summary":"investment theses","groups":["theses"],"collections":["theses"]}
+  ]
+}

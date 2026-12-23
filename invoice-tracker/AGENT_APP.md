@@ -71,6 +71,71 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `groups` | 3 | `groups` |
 | `records` | 0 | `activities` |
 
+## Conventions
+
+### Rules
+
+- **Workspace scope (`group`).**
+  - Every operation except the `groups.*` writes takes `--group`: a workspace id, its exact name, or `all` (also accepted: `All Workspaces`).
+  - Leave it out, and the operation uses the workspace the app opens on. That is the newest workspace, the first row of `data groups list --sort -created`. So creating a workspace changes the default.
+  - **Reads:** `all` means no workspace filter, the screens' "All Workspaces".
+  - **Writes:** `all` stores no workspace (`group_id` empty), which is what a screen does when "All Workspaces" is shown. Such a record appears only under `all`.
+  - The read operations, `invoices.add` and `subscriptions.add` answer with `workspace` (`id`, `name`, `currency`, `currency_symbol`): say which workspace you read or wrote.
+  - An unknown workspace answers 404. A name shared by two workspaces answers 400.
+- **Amounts and currencies.**
+  - Amounts are plain numbers in major units. The screens show them with two decimals.
+  - A record has its own currency code, one of 18: USD, EUR, GBP, PKR, KRW, JPY, INR, CAD, AUD, AED, BRL, CHF, CNY, NZD, SAR, SEK, SGD, TRY. The screens show a record's amount with its own symbol.
+  - Totals add only the amounts in the shown workspace's currency (`workspace.currency`, symbol `workspace.currency_symbol`; under All Workspaces, the newest workspace's). The app has no exchange rates: amounts in other currencies are left out and listed per currency in `other_currencies` (`{currency, total, count}`), as the screens name them under their totals.
+  - Report figures the same way: quote the total in the workspace's currency and the `other_currencies` beside it. Never convert currencies on your own.
+- **Categories.**
+  - The forms offer 11 categories: Cloud Infrastructure, Software & SaaS, Developer Tools & DevOps, Productivity & AI, Design & Creative, Marketing & Growth, Security & Compliance, Communications & Collaboration, Finance & Operations, Customer Support, Other Services.
+  - Stored data can hold others, for example AI & Developer Tools from the openai simulation.
+  - The `category` filters of the list operations take any exact name.
+- **Numbers.** These are the screens' formulas, kept as they are.
+  - **Monthly burn:** active subscriptions only. yearly ÷ 12, weekly × 4.33, quarterly ÷ 3, monthly as is. The annual run rate is the burn × 12.
+  - **Total Money Spent:** every invoice in scope, plus, for each active subscription that no invoice covers, its amount once (yearly and quarterly count their full amount, weekly × 4.33).
+    - An invoice covers a subscription when it carries that `subscription_id`.
+    - It also covers it when its vendor equals the subscription's vendor (ignoring case) and it is a subscription payment.
+  - **Spend Summary:** one bar per month for the six months up to the current one; each is that month's Monthly Costs total. The month-to-date is the current month's bar.
+  - **Spend by Service & Vendor:** the current month's Monthly Costs rows per vendor (invoices dated in the month plus the estimated rows of uncovered active subscriptions). Each percent is of the sum of that table.
+  - **Multi-Year History:** each year's total, quarters and categories are added up from that year's statements (invoices plus year-to-date estimates); the invoice counts count real invoices only.
+- **Dates.**
+  - Stored dates are ISO 8601 text.
+  - The calendar follows today's date: Monthly Costs lists the six months up to the current one plus every month with an invoice, and Multi-Year History covers this year and the three before it.
+  - Months and years in the reports are taken from each invoice's `invoice_date` (or `created` when empty), in the server's local time. The screens use the browser's, which is the same machine in normal use.
+  - `month` is `YYYY-MM`, and only the months Monthly Costs lists are accepted. The answer lists them.
+  - `year` is this year or one of the three before it (for example 2026), or `all`.
+  - The CSV report writes dates as ISO `YYYY-MM-DD` and its "Generated:" line as `YYYY-MM-DD HH:MM:SS`. The screen's file uses the browser's locale format instead.
+- **Estimated rows.** Monthly Costs and Multi-Year History add rows for active subscriptions that have no bill in that month or year. They are marked `estimated: true` with numbers `SUB-…`. They are the app's own estimates, not stored records, so `invoices.get` cannot open them.
+
+### Freshness (what the person sees)
+
+- **Open screens refresh every 10 seconds.** There is no live push. An agent's change shows up on the person's screen within about 10 s, without a toast: toasts appear only for the person's own actions.
+- **The person's view state is in their browser only.** That includes the workspace they picked, the tab, filters, search, the selected month or year, and pagination. An agent cannot read or change it.
+  - What they see may be another workspace than the operations' default.
+  - When you report numbers, name the workspace you read.
+
+### Known app behaviour (agents must know)
+
+The operations reproduce these exactly. Do not work around them by writing collections directly; tell the person instead.
+
+1. **No operation attaches a PDF to an invoice that already exists.** `invoices.add` stores a PDF given with the new invoice; for an existing one, the person uses Attach PDF in the ledger or the inspector.
+2. **The email-sync screen is not shown anywhere.** It would need a mailbox connection the app does not have. No operation offers it; Refresh Feed and `invoices.simulate-bill` only simulate sample bills.
+3. **The "Cancelled" status filter always shows nothing,** because a subscription is only ever active or paused.
+4. **Invoice amounts may be negative,** because the form sets no minimum, and a subscription can be added with amount 0.
+
+### Gotchas
+
+- **Restart after hook changes.** Hooks do not hot-reload (`--hooksWatch=false`), so restart the app after any change to `pb/pb_hooks`.
+- **Copied lists and formulas.** `lib_agent.js` holds copies of the frontend's currency list, categories, color presets, the PDF vendor hints, and the calendar, month and year models and currency rule of `frontend/src/app/services/reports.ts`, because the frontend cannot be imported. Change both together.
+- **`created` dates.** PocketBase writes `created` as `2026-08-15 12:00:00.000Z` (with a space). `lib_agent.js` normalises it before parsing.
+- **Copy query results first.** Never sort or reverse a query result in place: copy it with `Array.from()`.
+- **Keep require() out of loops.** It costs about 1.6 ms per call.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with recipes and the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 See `reference/requirements.md` § Data Requirements for every field.
@@ -241,66 +306,9 @@ request.
 - `pb/pb_hooks/records.pb.js` holds the PDF download route (`GET /api/invoices/<id>/download-pdf`) and the hook that deletes a workspace's records with it.
 - `pb/pb_hooks/a2app_routes.pb.js` (generated) serves all 16 to agents as `POST /api/ops/<name>`.
 
-## Conventions
+## Changing this app
 
-### Rules
-
-- **Workspace scope (`group`).**
-  - Every operation except the `groups.*` writes takes `--group`: a workspace id, its exact name, or `all` (also accepted: `All Workspaces`).
-  - Leave it out, and the operation uses the workspace the app opens on. That is the newest workspace, the first row of `data groups list --sort -created`. So creating a workspace changes the default.
-  - **Reads:** `all` means no workspace filter, the screens' "All Workspaces".
-  - **Writes:** `all` stores no workspace (`group_id` empty), which is what a screen does when "All Workspaces" is shown. Such a record appears only under `all`.
-  - The read operations, `invoices.add` and `subscriptions.add` answer with `workspace` (`id`, `name`, `currency`, `currency_symbol`): say which workspace you read or wrote.
-  - An unknown workspace answers 404. A name shared by two workspaces answers 400.
-- **Amounts and currencies.**
-  - Amounts are plain numbers in major units. The screens show them with two decimals.
-  - A record has its own currency code, one of 18: USD, EUR, GBP, PKR, KRW, JPY, INR, CAD, AUD, AED, BRL, CHF, CNY, NZD, SAR, SEK, SGD, TRY. The screens show a record's amount with its own symbol.
-  - Totals add only the amounts in the shown workspace's currency (`workspace.currency`, symbol `workspace.currency_symbol`; under All Workspaces, the newest workspace's). The app has no exchange rates: amounts in other currencies are left out and listed per currency in `other_currencies` (`{currency, total, count}`), as the screens name them under their totals.
-  - Report figures the same way: quote the total in the workspace's currency and the `other_currencies` beside it. Never convert currencies on your own.
-- **Categories.**
-  - The forms offer 11 categories: Cloud Infrastructure, Software & SaaS, Developer Tools & DevOps, Productivity & AI, Design & Creative, Marketing & Growth, Security & Compliance, Communications & Collaboration, Finance & Operations, Customer Support, Other Services.
-  - Stored data can hold others, for example AI & Developer Tools from the openai simulation.
-  - The `category` filters of the list operations take any exact name.
-- **Numbers.** These are the screens' formulas, kept as they are.
-  - **Monthly burn:** active subscriptions only. yearly ÷ 12, weekly × 4.33, quarterly ÷ 3, monthly as is. The annual run rate is the burn × 12.
-  - **Total Money Spent:** every invoice in scope, plus, for each active subscription that no invoice covers, its amount once (yearly and quarterly count their full amount, weekly × 4.33).
-    - An invoice covers a subscription when it carries that `subscription_id`.
-    - It also covers it when its vendor equals the subscription's vendor (ignoring case) and it is a subscription payment.
-  - **Spend Summary:** one bar per month for the six months up to the current one; each is that month's Monthly Costs total. The month-to-date is the current month's bar.
-  - **Spend by Service & Vendor:** the current month's Monthly Costs rows per vendor (invoices dated in the month plus the estimated rows of uncovered active subscriptions). Each percent is of the sum of that table.
-  - **Multi-Year History:** each year's total, quarters and categories are added up from that year's statements (invoices plus year-to-date estimates); the invoice counts count real invoices only.
-- **Dates.**
-  - Stored dates are ISO 8601 text.
-  - The calendar follows today's date: Monthly Costs lists the six months up to the current one plus every month with an invoice, and Multi-Year History covers this year and the three before it.
-  - Months and years in the reports are taken from each invoice's `invoice_date` (or `created` when empty), in the server's local time. The screens use the browser's, which is the same machine in normal use.
-  - `month` is `YYYY-MM`, and only the months Monthly Costs lists are accepted. The answer lists them.
-  - `year` is this year or one of the three before it (for example 2026), or `all`.
-  - The CSV report writes dates as ISO `YYYY-MM-DD` and its "Generated:" line as `YYYY-MM-DD HH:MM:SS`. The screen's file uses the browser's locale format instead.
-- **Estimated rows.** Monthly Costs and Multi-Year History add rows for active subscriptions that have no bill in that month or year. They are marked `estimated: true` with numbers `SUB-…`. They are the app's own estimates, not stored records, so `invoices.get` cannot open them.
-
-### Freshness (what the person sees)
-
-- **Open screens refresh every 10 seconds.** There is no live push. An agent's change shows up on the person's screen within about 10 s, without a toast: toasts appear only for the person's own actions.
-- **The person's view state is in their browser only.** That includes the workspace they picked, the tab, filters, search, the selected month or year, and pagination. An agent cannot read or change it.
-  - What they see may be another workspace than the operations' default.
-  - When you report numbers, name the workspace you read.
-
-### Known app behaviour (agents must know)
-
-The operations reproduce these exactly. Do not work around them by writing collections directly; tell the person instead.
-
-1. **No operation attaches a PDF to an invoice that already exists.** `invoices.add` stores a PDF given with the new invoice; for an existing one, the person uses Attach PDF in the ledger or the inspector.
-2. **The email-sync screen is not shown anywhere.** It would need a mailbox connection the app does not have. No operation offers it; Refresh Feed and `invoices.simulate-bill` only simulate sample bills.
-3. **The "Cancelled" status filter always shows nothing,** because a subscription is only ever active or paused.
-4. **Invoice amounts may be negative,** because the form sets no minimum, and a subscription can be added with amount 0.
-
-### Gotchas
-
-- **Restart after hook changes.** Hooks do not hot-reload (`--hooksWatch=false`), so restart the app after any change to `pb/pb_hooks`.
-- **Copied lists and formulas.** `lib_agent.js` holds copies of the frontend's currency list, categories, color presets, the PDF vendor hints, and the calendar, month and year models and currency rule of `frontend/src/app/services/reports.ts`, because the frontend cannot be imported. Change both together.
-- **`created` dates.** PocketBase writes `created` as `2026-08-15 12:00:00.000Z` (with a space). `lib_agent.js` normalises it before parsing.
-- **Copy query results first.** Never sort or reverse a query result in place: copy it with `Array.from()`.
-- **Keep require() out of loops.** It costs about 1.6 ms per call.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

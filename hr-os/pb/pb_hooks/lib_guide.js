@@ -118,7 +118,7 @@ function guide(ctx, p) {
   if (mod !== '') {
     const s = secs.filter((x) => x.module === mod)[0];
     if (s === undefined) throw util.fail(404, 'No module ' + mod + '. Modules: ' + secs.map((x) => x.module).join(', '), 'not_found');
-    return { module: s.module, title: s.title, rules: s.rules, events: s.events, recipes: s.recipes, op_groups: groups[s.module] || [], ops_hint: 'Op details: a2app <app> <group>.' };
+    return { module: s.module, title: s.title, rules: s.rules, events: s.events, recipes: s.recipes, op_groups: groups[s.module] || [], ops_hint: 'Op details: a2app <app> --find <group>. names the module of each op; a2app <app> <module> shows its ops with their params.' };
   }
   const recipes = {};
   for (const s of secs) for (const k of Object.keys(s.recipes)) recipes[k] = s.recipes[k][0];
@@ -129,7 +129,7 @@ function guide(ctx, p) {
     modules: secs.map((s) => ({ module: s.module, title: s.title, op_groups: groups[s.module] || [], triggers: Object.keys(s.recipes), events: s.events.length })),
     recipes: recipes,
     triggers: Object.keys(L('lib_agent').TRIGGERS),
-    next: 'app.guide --module <module> for a module in full; app.guide --recipe <trigger> for a recipe; agent.triggers for what wakes you; a2app <app> <group> for the ops of a group.',
+    next: 'app.guide --module <module> for a module in full; app.guide --recipe <trigger> for a recipe; agent.triggers for what wakes you; a2app <app> --find <group>. for the ops of a group and their modules.',
     today: util.today(ctx.app),
   };
 }

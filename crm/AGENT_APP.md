@@ -149,6 +149,66 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `reports` | 8 | — |
 | `records` | 0 | `employments`, `deal_people`, `stage_events`, `list_entries`, `aliases`, `dupe_ignores` |
 
+## Conventions
+
+### How the AI agent's changes land
+
+- Written directly (tagged as the agent's, revertible): empty fields,
+  values it set itself, new records, notes, interactions, tasks, list
+  additions.
+- Proposed unless the policy says act (`lib_setup.mustPropose`): changing a
+  value the person entered, stage moves, won/lost/reopen, deal value,
+  currency, close date or probability, merges, deletes, sending email.
+- Accepting applies the change as the person; undoing the accept puts the
+  proposal back to pending. The agent cannot decide proposals, change its
+  policy or delete fields.
+
+### External data
+
+- European Central Bank reference rates (`www.ecb.europa.eu`) on request
+  (`fx.fetch`). Nothing else leaves the machine.
+
+### Relationships, money and identity
+
+- Strength: meeting 3, call 2, email in 1.5, email out or message 1, each
+  halving over 60 days; shown as 100 x (1 - e^(-s/3)); 60 and up strong,
+  30 and up good (`lib_interactions.js`).
+- Keep in touch: next touch = last interaction + cadence.
+- Money: integers in minor units; other currencies value at the latest rate
+  (`lib_fx.js`); a closed deal keeps the home value from its close.
+- Identity: people by lowercased email, companies by root domain;
+  free-mail domains never make a company (`lib_norm.js`).
+  Merges keep the left record's values, fill blanks from the right, move
+  every link and leave an alias; undo restores both.
+
+### Gotchas
+
+- Hooks do not hot-reload: restart the app after any hook change.
+- Handlers run in isolated VMs: no helpers at file scope in `*.pb.js`;
+  `require()` costs about 1.6 ms per call, so serializers take the modules
+  once per call (`lib_query.mods()`), never per row.
+- `--source` on agent ops is provenance (where the agent learned it); the
+  lead-source field is `--lead_source` (or `values`).
+- Revenue reports (`forecast`, `winloss`, `sources`, the dashboard) leave
+  out fundraising and hiring pipelines unless one is passed.
+- Inside `lib_activity.run` use the tracked handle (`t`) for every write,
+  or the change is not undoable.
+- What is on screen (`app.ui`) is kept in server memory, not in the
+  database, so it does not churn realtime.
+- Dialogs are non-modal Radix dialogs with their own overlay; popovers
+  carry `data-cr-popover` so clicks in them do not close the dialog.
+- `exactOptionalPropertyTypes` is on: optional props are typed
+  `?: T | undefined`.
+- Colors come only from `--cr-*` tokens; `--cr-c1..c8` only tell
+  categories apart. No radius utilities: corners are sharp by design (the
+  only rounding is `rounded-full` for people and dots).
+- A view's header controls go through `HeaderActions` (a portal into the
+  page header); the view itself fills its block and scrolls inside it.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 - `settings` (one row): workspace, owner, home currency, `policy`
@@ -446,37 +506,9 @@ Mutating ops run through `lib_activity.run`: one transaction with a
 tracked app handle that records every save and delete, so each change is
 undone as a unit (refused when something it touched changed later).
 
-## Conventions
+## Changing this app
 
-### How the AI agent's changes land
-
-- Written directly (tagged as the agent's, revertible): empty fields,
-  values it set itself, new records, notes, interactions, tasks, list
-  additions.
-- Proposed unless the policy says act (`lib_setup.mustPropose`): changing a
-  value the person entered, stage moves, won/lost/reopen, deal value,
-  currency, close date or probability, merges, deletes, sending email.
-- Accepting applies the change as the person; undoing the accept puts the
-  proposal back to pending. The agent cannot decide proposals, change its
-  policy or delete fields.
-
-### External data
-
-- European Central Bank reference rates (`www.ecb.europa.eu`) on request
-  (`fx.fetch`). Nothing else leaves the machine.
-
-### Relationships, money and identity
-
-- Strength: meeting 3, call 2, email in 1.5, email out or message 1, each
-  halving over 60 days; shown as 100 x (1 - e^(-s/3)); 60 and up strong,
-  30 and up good (`lib_interactions.js`).
-- Keep in touch: next touch = last interaction + cadence.
-- Money: integers in minor units; other currencies value at the latest rate
-  (`lib_fx.js`); a closed deal keeps the home value from its close.
-- Identity: people by lowercased email, companies by root domain;
-  free-mail domains never make a company (`lib_norm.js`).
-  Merges keep the left record's values, fill blanks from the right, move
-  every link and leave an alias; undo restores both.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Background jobs
 
@@ -486,30 +518,6 @@ undone as a unit (refused when something it touched changed later).
 - `cr_nightly` (03:23): recomputes relationship strength, empties the
   trash after 90 days, prunes activity and answered questions older than a
   year.
-
-### Gotchas
-
-- Hooks do not hot-reload: restart the app after any hook change.
-- Handlers run in isolated VMs: no helpers at file scope in `*.pb.js`;
-  `require()` costs about 1.6 ms per call, so serializers take the modules
-  once per call (`lib_query.mods()`), never per row.
-- `--source` on agent ops is provenance (where the agent learned it); the
-  lead-source field is `--lead_source` (or `values`).
-- Revenue reports (`forecast`, `winloss`, `sources`, the dashboard) leave
-  out fundraising and hiring pipelines unless one is passed.
-- Inside `lib_activity.run` use the tracked handle (`t`) for every write,
-  or the change is not undoable.
-- What is on screen (`app.ui`) is kept in server memory, not in the
-  database, so it does not churn realtime.
-- Dialogs are non-modal Radix dialogs with their own overlay; popovers
-  carry `data-cr-popover` so clicks in them do not close the dialog.
-- `exactOptionalPropertyTypes` is on: optional props are typed
-  `?: T | undefined`.
-- Colors come only from `--cr-*` tokens; `--cr-c1..c8` only tell
-  categories apart. No radius utilities: corners are sharp by design (the
-  only rounding is `rounded-full` for people and dots).
-- A view's header controls go through `HeaderActions` (a portal into the
-  page header); the view itself fills its block and scrolls inside it.
 
 ### Ownership map
 
