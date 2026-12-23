@@ -7,498 +7,148 @@
   "authMode": "none",
   "modules": [
     {
-      "name": "agent",
-      "summary": "ask-end, triggers",
-      "entities": []
-    },
-    {
-      "name": "allergens",
-      "summary": "list, matrix",
-      "entities": []
-    },
-    {
       "name": "app",
-      "summary": "guide, shell, status",
-      "entities": []
-    },
-    {
-      "name": "approve",
-      "summary": "reasons, rules",
-      "entities": []
-    },
-    {
-      "name": "areas",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "audit",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "auth",
-      "summary": "me",
-      "entities": []
-    },
-    {
-      "name": "availability",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "board",
-      "summary": "orders",
-      "entities": []
-    },
-    {
-      "name": "booking-settings",
-      "summary": "get",
-      "entities": []
-    },
-    {
-      "name": "booking-shifts",
-      "summary": "blocks, list",
-      "entities": []
-    },
-    {
-      "name": "bookings",
-      "summary": "availability, confirm, create, day, get, list, note, stats…",
-      "entities": []
-    },
-    {
-      "name": "campaigns",
-      "summary": "audience, cancel, delete, get, list, save, send, slow-shifts",
-      "entities": []
-    },
-    {
-      "name": "categories",
-      "summary": "add, list, reorder, update",
-      "entities": []
-    },
-    {
-      "name": "catering",
-      "summary": "add, get, list, update",
-      "entities": []
-    },
-    {
-      "name": "certificates",
-      "summary": "file, list, save",
-      "entities": []
-    },
-    {
-      "name": "channel-orders",
-      "summary": "add, get, incoming, list",
-      "entities": []
-    },
-    {
-      "name": "channels",
-      "summary": "get, list, menu, providers, publish, publish-done, strip…",
-      "entities": []
-    },
-    {
-      "name": "checklists",
-      "summary": "get, list, save, starters",
-      "entities": []
-    },
-    {
-      "name": "checks",
-      "summary": "add-lines, allergy, get, list, open, remove-line",
-      "entities": []
-    },
-    {
-      "name": "clock",
-      "summary": "board, punches, state",
-      "entities": []
-    },
-    {
-      "name": "consent",
-      "summary": "reply, revoke",
-      "entities": []
-    },
-    {
-      "name": "countries",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "counts",
-      "summary": "get, list, start",
-      "entities": []
-    },
-    {
-      "name": "courses",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "days",
-      "summary": "briefing-save, current, get, list",
-      "entities": []
-    },
-    {
-      "name": "devices",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "discounts",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "eighty-six",
-      "summary": "clear, list, set",
-      "entities": []
-    },
-    {
-      "name": "einvoices",
-      "summary": "get, list, prepare, refresh, request-get",
-      "entities": []
-    },
-    {
-      "name": "engineering",
-      "summary": "note, report",
-      "entities": []
-    },
-    {
-      "name": "exceptions",
-      "summary": "get, list, note",
-      "entities": []
-    },
-    {
-      "name": "feedback",
-      "summary": "get, list, recovery-draft, recovery-send, resolve",
-      "entities": []
-    },
-    {
-      "name": "fiscal",
-      "summary": "journal, period, period-save, periods, status",
-      "entities": []
-    },
-    {
-      "name": "floor",
-      "summary": "items, live, prefs",
-      "entities": []
-    },
-    {
-      "name": "guests",
-      "summary": "attach, find, get, list, merge, note, tag, update, upsert…",
-      "entities": []
-    },
-    {
-      "name": "haccp",
-      "summary": "context, get, history, save",
-      "entities": []
-    },
-    {
-      "name": "holidays",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "home",
-      "summary": "today",
-      "entities": []
-    },
-    {
-      "name": "imports",
-      "summary": "list",
+      "summary": "the guide, status, search, outlets, taxes, settings, members",
       "entities": []
     },
     {
       "name": "inbox",
-      "summary": "list, route",
-      "entities": []
-    },
-    {
-      "name": "invoices",
-      "summary": "fail, file, get, list, match, post, read, upload",
-      "entities": []
-    },
-    {
-      "name": "items",
-      "summary": "add, change, duplicate, get, list, photo, publish, reorder…",
-      "entities": []
-    },
-    {
-      "name": "journeys",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "kitchen",
-      "summary": "all-day, board, check, overview, recent, settings, ticket, times",
-      "entities": []
-    },
-    {
-      "name": "labels",
-      "summary": "get, list, preview, shelf-life-save, shelf-lives",
-      "entities": []
-    },
-    {
-      "name": "labour",
-      "summary": "cost, report, settings, today",
-      "entities": []
-    },
-    {
-      "name": "loyalty",
-      "summary": "balance, moves, program, program-save",
-      "entities": []
-    },
-    {
-      "name": "members",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "menu-imports",
-      "summary": "add, fail, file, finish, get, list, start",
-      "entities": []
-    },
-    {
-      "name": "menu",
-      "summary": "grid, import-check, import-csv, line, state",
-      "entities": []
-    },
-    {
-      "name": "menus",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "messages",
-      "summary": "list, preview, settings",
-      "entities": []
-    },
-    {
-      "name": "modifiers",
-      "summary": "add-group, change, list, reorder, update-group",
-      "entities": []
-    },
-    {
-      "name": "notifications",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "online",
-      "summary": "save, settings",
-      "entities": []
-    },
-    {
-      "name": "orders",
-      "summary": "approve, draft, get, list, mark-sent, send, update",
-      "entities": []
-    },
-    {
-      "name": "outlet-packs",
-      "summary": "check, get, preview, resolve",
-      "entities": []
-    },
-    {
-      "name": "outlets",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "packs",
-      "summary": "checked, draft, get, list, test",
-      "entities": []
-    },
-    {
-      "name": "payouts",
-      "summary": "adjust, dispute, file, finish, get, import, list, match…",
-      "entities": []
-    },
-    {
-      "name": "prep",
-      "summary": "make, today",
-      "entities": []
-    },
-    {
-      "name": "price-windows",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "proposals",
-      "summary": "create, get, list, withdraw",
-      "entities": []
-    },
-    {
-      "name": "qr",
-      "summary": "calls, get, list, make",
-      "entities": []
-    },
-    {
-      "name": "questions",
-      "summary": "answer, get, list",
-      "entities": []
-    },
-    {
-      "name": "reach",
-      "summary": "summary",
-      "entities": []
-    },
-    {
-      "name": "receiving",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "recipes",
-      "summary": "change, get, list, option-save, options, preview, publish, save",
-      "entities": []
-    },
-    {
-      "name": "register",
-      "summary": "settings, state",
+      "summary": "your jobs, proposals, questions, notifications",
       "entities": []
     },
     {
       "name": "reports",
-      "summary": "day, exceptions, kitchen, sales, tax, z-history",
+      "summary": "Home today and the reports",
       "entities": []
     },
     {
-      "name": "reviews",
-      "summary": "approve-reply, get, import, list, reply-draft, reply-posted…",
+      "name": "menu",
+      "summary": "the menu grid, 86 list, menu imports",
       "entities": []
     },
     {
-      "name": "roles",
-      "summary": "list",
+      "name": "items",
+      "summary": "menu items: add, change, publish, photos",
       "entities": []
     },
     {
-      "name": "roster",
-      "summary": "add, get, remove, update, update-many",
+      "name": "menu-setup",
+      "summary": "categories, modifiers, courses, menus, price windows",
       "entities": []
     },
     {
-      "name": "runs",
-      "summary": "get, list, photo",
-      "entities": []
-    },
-    {
-      "name": "safety",
-      "summary": "records, rules, settings, today",
+      "name": "register",
+      "summary": "open checks, discounts, devices, manager approvals",
       "entities": []
     },
     {
       "name": "sales",
-      "summary": "get, list, receipt, verify",
+      "summary": "sales, cash shifts, trading days, exceptions",
       "entities": []
     },
     {
-      "name": "schedule",
-      "summary": "clear, copy, draft-done, forecast-set, week",
+      "name": "floor",
+      "summary": "areas, tables, sections, the live floor",
       "entities": []
     },
     {
-      "name": "search",
-      "summary": "query",
+      "name": "kitchen",
+      "summary": "kitchen screens, stations, the order board",
       "entities": []
     },
     {
-      "name": "sections",
-      "summary": "list",
+      "name": "bookings",
+      "summary": "bookings, shifts and blocks, the waitlist",
       "entities": []
     },
     {
-      "name": "settings",
-      "summary": "get",
+      "name": "guests",
+      "summary": "guest profiles, consent, loyalty",
       "entities": []
     },
     {
-      "name": "shifts",
-      "summary": "current, get, list, x",
+      "name": "campaigns",
+      "summary": "campaigns, messages, journeys",
       "entities": []
     },
     {
-      "name": "staff",
-      "summary": "get, list, photo",
+      "name": "reviews",
+      "summary": "guest feedback and public reviews",
       "entities": []
     },
     {
-      "name": "stations",
-      "summary": "add, list, update",
+      "name": "catering",
+      "summary": "catering leads and quotes",
       "entities": []
     },
     {
-      "name": "stock-edit",
-      "summary": "add, adjust, shelf-order, update",
+      "name": "channels",
+      "summary": "delivery channels, online ordering, table QR codes",
+      "entities": []
+    },
+    {
+      "name": "payouts",
+      "summary": "channel payout statements",
       "entities": []
     },
     {
       "name": "stock",
-      "summary": "home, item, items, moves, overview, refund-lines, reorder…",
+      "summary": "stock items, levels, moves, reordering",
       "entities": []
     },
     {
-      "name": "suppliers",
-      "summary": "add, get, item-save, list, update",
+      "name": "counts",
+      "summary": "stock counts, prep, waste, transfers",
       "entities": []
     },
     {
-      "name": "swaps",
-      "summary": "list",
+      "name": "recipes",
+      "summary": "recipes, menu engineering, variance",
       "entities": []
     },
     {
-      "name": "tables",
-      "summary": "get, list, suggest",
+      "name": "purchasing",
+      "summary": "suppliers, purchase orders, receiving",
       "entities": []
     },
     {
-      "name": "tax",
-      "summary": "classes, list",
+      "name": "invoices",
+      "summary": "supplier invoices",
+      "entities": []
+    },
+    {
+      "name": "safety",
+      "summary": "temperatures, HACCP plans, certificates, allergens",
+      "entities": []
+    },
+    {
+      "name": "checklists",
+      "summary": "checklists, their runs, food labels",
       "entities": []
     },
     {
       "name": "team",
-      "summary": "me",
+      "summary": "staff, roles, availability, time off, swaps",
       "entities": []
     },
     {
-      "name": "temps",
-      "summary": "logs, point-save, points",
-      "entities": []
-    },
-    {
-      "name": "time-off",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "timesheets",
-      "summary": "get, period",
+      "name": "schedule",
+      "summary": "the roster, time clock, timesheets",
       "entities": []
     },
     {
       "name": "tips",
-      "summary": "discard, get, pool-save, pools, preview, run, runs",
+      "summary": "tip pools and runs, labour cost",
       "entities": []
     },
     {
-      "name": "transfers",
-      "summary": "list, send",
+      "name": "fiscal",
+      "summary": "fiscal journal, month close, e-invoices",
       "entities": []
     },
     {
-      "name": "variance",
-      "summary": "report",
-      "entities": []
-    },
-    {
-      "name": "waitlist",
-      "summary": "add, list, quote",
-      "entities": []
-    },
-    {
-      "name": "waste",
-      "summary": "list, log",
+      "name": "packs",
+      "summary": "country rule packs and the outlets using them",
       "entities": []
     }
   ],

@@ -51,7 +51,7 @@ t('guide: an op topic shows its params and the items shape', /--items/.test(gOp.
 const gPeople = await api.op('app.guide', { topic: 'people_only' }, A);
 t('guide: people_only names checks.pay and the hand-over', /checks\.pay/.test(gPeople.text) && /inbox\.route --op/.test(gPeople.text));
 const gMap = await api.op('app.guide', { topic: 'map' }, A);
-t('guide: the map lists every group with ops (register: days, shifts, sales; floor: tables)', /days: /.test(gMap.text) && /sales: /.test(gMap.text) && /tables: /.test(gMap.text) && /reviews: /.test(gMap.text));
+t('guide: the map lists every group with ops (register: days, shifts, sales; floor: tables) and the module of a group that is not one itself', ['days', 'sales', 'tables', 'reviews'].every((g) => new RegExp('\\b' + g + '( \\(module [a-z-]+\\))?: ').test(gMap.text)) && /days \(module sales\): /.test(gMap.text));
 const gPhone = await api.op('app.guide', { topic: 'phone_order' }, A);
 t('guide: the phone order recipe', /checks\.open/.test(gPhone.text) && /menu\.grid --mode takeaway --q/.test(gPhone.text));
 const gBook = await api.op('app.guide', { topic: 'phone_booking' }, A);
