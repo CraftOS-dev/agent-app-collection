@@ -11,8 +11,8 @@
  *      in each) and the authored reference/requirements.md and tasks.md. It holds
  *      no migrations: migrate.mjs offers agents every collection it finds, and
  *      this app offers none (requirements N-7),
- *   3. runs node tools/agent-app-migrate/migrate.mjs <shadow> from the
- *      marketplace root (with --keep-docs once requirements.md is authored),
+ *   3. runs the marketplace's old converter, migrate.mjs <shadow>, as it was at
+ *      CONVERTER_COMMIT (with --keep-docs once requirements.md is authored),
  *      which prints the describe size of every level (each must stay at or
  *      under 5,000 characters; it fails otherwise),
  *   4. writes AGENT_APP.md from tools/AGENT_APP.src.md (tools/manual.mjs) in
@@ -40,7 +40,10 @@ import { buildManual } from './manual.mjs';
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The marketplace checkout: the folder this app is in, unless RO_MARKETPLACE names another.
 const marketplace = resolve(process.env.RO_MARKETPLACE || join(app, '..'));
-const migrate = join(marketplace, 'tools', 'agent-app-migrate', 'migrate.mjs');
+// Every other app is converted, so the converter is no longer kept in the
+// marketplace: this commit is the last one that has it.
+const CONVERTER_COMMIT = '9ab7d34';
+const CONVERTER = 'tools/agent-app-migrate';
 const require = createRequire(import.meta.url);
 const EN = String.fromCharCode(0x2013);
 const EM = String.fromCharCode(0x2014);
@@ -56,9 +59,17 @@ function undash(text) {
     .split(EN).join(' to ');
 }
 
-if (!existsSync(migrate)) throw new Error('No migrate tool at ' + migrate + ' (set RO_MARKETPLACE).');
-const { oldKit } = await import(pathToFileURL(join(marketplace, 'tools', 'agent-app-migrate', 'old-kit.mjs')));
-const kit = oldKit();
+/** The converter in a copy of the marketplace that shares its history and holds no other file. */
+function converterIn(folder) {
+  const git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  git('clone', '--shared', '--no-checkout', '--quiet', marketplace, folder);
+  try {
+    git('-C', folder, 'checkout', CONVERTER_COMMIT, '--', CONVERTER);
+  } catch {
+    throw new Error(marketplace + ' does not have commit ' + CONVERTER_COMMIT + ': run git fetch --unshallow there (or set RO_MARKETPLACE to a full checkout).');
+  }
+  return join(folder, CONVERTER);
+}
 
 const node = (script, args, cwd) => execFileSync(process.execPath, [script, ...(args || [])], { cwd: cwd || app, stdio: 'inherit' });
 
@@ -71,6 +82,11 @@ const temp = mkdtempSync(join(tmpdir(), 'ro-fw-'));
 const shadow = join(temp, 'restaurant-os');
 mkdirSync(shadow, { recursive: true });
 try {
+  const copy = join(temp, 'marketplace');
+  const converter = converterIn(copy);
+  const { oldKit } = await import(pathToFileURL(join(converter, 'old-kit.mjs')));
+  const kit = oldKit();
+
   const hooks = join(app, 'pb', 'pb_hooks');
   cpSync(hooks, join(shadow, 'pb', 'pb_hooks'), { recursive: true, filter: (src) => !/[\\/]a2app_(routes\.pb|answer)\.js$/.test(src) });
   mkdirSync(join(shadow, 'pb', 'pb_migrations'), { recursive: true });
@@ -96,12 +112,13 @@ try {
     if (existsSync(join(app, 'reference', 'tasks.md'))) copyFileSync(join(app, 'reference', 'tasks.md'), join(shadow, 'reference', 'tasks.md'));
   }
 
-  // 3. The migrate tool (it edits catalogue.json in place: keep its line endings).
+  // 3. The converter (it edits its marketplace's catalogue.json: bring that back, with our line endings).
   const catPath = join(marketplace, 'catalogue.json');
   const catBefore = readFileSync(catPath, 'utf8');
-  node(migrate, [shadow].concat(authored ? ['--keep-docs'] : []), marketplace);
-  const catAfter = readFileSync(catPath, 'utf8');
-  if (catAfter !== catBefore && catBefore.includes('\r\n')) writeFileSync(catPath, catAfter.replace(/\r?\n/g, '\r\n'));
+  writeFileSync(join(copy, 'catalogue.json'), catBefore);
+  node(join(converter, 'migrate.mjs'), [shadow].concat(authored ? ['--keep-docs'] : []), copy);
+  const catAfter = readFileSync(join(copy, 'catalogue.json'), 'utf8');
+  if (catAfter !== catBefore) writeFileSync(catPath, catBefore.includes('\r\n') ? catAfter.replace(/\r?\n/g, '\r\n') : catAfter);
 
   // 4. The manual, from this app's own frame.
   const toolkit = JSON.parse(readFileSync(join(kit, 'a2app.toolkit.json'), 'utf8'));
