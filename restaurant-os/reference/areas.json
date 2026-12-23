@@ -1,0 +1,33 @@
+{
+  "areas": [
+    {"name":"app","summary":"the guide, status, search, outlets, taxes, settings, members","groups":["app","search","outlets","tax","countries","holidays","settings","auth","members","imports","audit"]},
+    {"name":"inbox","summary":"your jobs, proposals, questions, notifications","groups":["agent","inbox","notifications","proposals","questions"]},
+    {"name":"reports","summary":"Home today and the reports","groups":["home","reports"]},
+    {"name":"menu","summary":"the menu grid, 86 list, menu imports","groups":["menu","eighty-six","menu-imports"]},
+    {"name":"items","summary":"menu items: add, change, publish, photos","groups":["items"]},
+    {"name":"menu-setup","summary":"categories, modifiers, courses, menus, price windows","groups":["categories","modifiers","courses","menus","price-windows"]},
+    {"name":"register","summary":"open checks, discounts, devices, manager approvals","groups":["register","checks","discounts","approve","devices"]},
+    {"name":"sales","summary":"sales, cash shifts, trading days, exceptions","groups":["sales","shifts","days","exceptions"]},
+    {"name":"floor","summary":"areas, tables, sections, the live floor","groups":["floor","areas","tables","sections"]},
+    {"name":"kitchen","summary":"kitchen screens, stations, the order board","groups":["kitchen","board","stations"]},
+    {"name":"bookings","summary":"bookings, shifts and blocks, the waitlist","groups":["bookings","booking-shifts","booking-settings","waitlist"]},
+    {"name":"guests","summary":"guest profiles, consent, loyalty","groups":["guests","consent","loyalty"]},
+    {"name":"campaigns","summary":"campaigns, messages, journeys","groups":["campaigns","messages","journeys","reach"]},
+    {"name":"reviews","summary":"guest feedback and public reviews","groups":["reviews","feedback"]},
+    {"name":"catering","summary":"catering leads and quotes","groups":["catering"]},
+    {"name":"channels","summary":"delivery channels, online ordering, table QR codes","groups":["channels","channel-orders","online","qr"]},
+    {"name":"payouts","summary":"channel payout statements","groups":["payouts"]},
+    {"name":"stock","summary":"stock items, levels, moves, reordering","groups":["stock","stock-edit"]},
+    {"name":"counts","summary":"stock counts, prep, waste, transfers","groups":["counts","prep","waste","transfers"]},
+    {"name":"recipes","summary":"recipes, menu engineering, variance","groups":["recipes","engineering","variance"]},
+    {"name":"purchasing","summary":"suppliers, purchase orders, receiving","groups":["suppliers","orders","receiving"]},
+    {"name":"invoices","summary":"supplier invoices","groups":["invoices"]},
+    {"name":"safety","summary":"temperatures, HACCP plans, certificates, allergens","groups":["safety","temps","haccp","certificates","allergens"]},
+    {"name":"checklists","summary":"checklists, their runs, food labels","groups":["checklists","runs","labels"]},
+    {"name":"team","summary":"staff, roles, availability, time off, swaps","groups":["team","staff","roles","availability","time-off","swaps"]},
+    {"name":"schedule","summary":"the roster, time clock, timesheets","groups":["schedule","roster","clock","timesheets"]},
+    {"name":"tips","summary":"tip pools and runs, labour cost","groups":["tips","labour"]},
+    {"name":"fiscal","summary":"fiscal journal, month close, e-invoices","groups":["fiscal","einvoices"]},
+    {"name":"packs","summary":"country rule packs and the outlets using them","groups":["packs","outlet-packs"]}
+  ]
+}

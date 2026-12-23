@@ -7,14 +7,17 @@
  *   2. builds a format-2 shadow of the app in a temp folder named restaurant-os:
  *      manifest.json from tools/manifest.v2.json, operations.json from
  *      tools/operations.catalog.json, triggers.json from tools/triggers.catalog.json,
- *      AGENT_APP.md from tools/AGENT_APP.src.md plus the module sections of
- *      pb/pb_hooks/guide_*.js, the hooks, the migrations and the authored
- *      reference/requirements.md and tasks.md,
+ *      the hooks, reference/areas.json (the CLI modules and the operation groups
+ *      in each) and the authored reference/requirements.md and tasks.md. It holds
+ *      no migrations: migrate.mjs offers agents every collection it finds, and
+ *      this app offers none (requirements N-7),
  *   3. runs node tools/agent-app-migrate/migrate.mjs <shadow> from the
  *      marketplace root (with --keep-docs once requirements.md is authored),
  *      which prints the describe size of every level (each must stay at or
- *      under 2,000 characters; it fails otherwise),
- *   4. copies back only the generated framework files: manifest.json,
+ *      under 5,000 characters; it fails otherwise),
+ *   4. writes AGENT_APP.md from tools/AGENT_APP.src.md (tools/manual.mjs) in
+ *      place of the migrate tool's own, which has another layout,
+ *   5. copies back only the generated framework files: manifest.json,
  *      operations.json, events.json, pb/pb_hooks/a2app_routes.pb.js,
  *      AGENT_APP.md, reference/requirements.md (its generated sections
  *      refreshed) and reference/tasks.md (first run), .gitignore, the kit's
@@ -32,9 +35,11 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildManual } from './manual.mjs';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const marketplace = resolve(process.env.RO_MARKETPLACE || 'C:/Users/zfoong/Desktop/agent/code/git/living-ui-marketplace');
+// The marketplace checkout: the folder this app is in, unless RO_MARKETPLACE names another.
+const marketplace = resolve(process.env.RO_MARKETPLACE || join(app, '..'));
 const migrate = join(marketplace, 'tools', 'agent-app-migrate', 'migrate.mjs');
 const kit = join(marketplace, 'toolkits', 'blueprint-pocketbase-kit');
 const require = createRequire(import.meta.url);
@@ -67,41 +72,24 @@ mkdirSync(shadow, { recursive: true });
 try {
   const hooks = join(app, 'pb', 'pb_hooks');
   cpSync(hooks, join(shadow, 'pb', 'pb_hooks'), { recursive: true, filter: (src) => !/[\\/]a2app_(routes\.pb|answer)\.js$/.test(src) });
-  cpSync(join(app, 'pb', 'pb_migrations'), join(shadow, 'pb', 'pb_migrations'), { recursive: true });
+  mkdirSync(join(shadow, 'pb', 'pb_migrations'), { recursive: true });
   copyFileSync(join(app, '.gitignore'), join(shadow, '.gitignore'));
 
   const v2 = JSON.parse(readFileSync(join(app, 'tools', 'manifest.v2.json'), 'utf8'));
   const triggers = JSON.parse(readFileSync(join(app, 'tools', 'triggers.catalog.json'), 'utf8'));
   v2.capabilities = Object.assign({}, v2.capabilities || {}, { triggers: Object.keys(triggers.triggers || {}) });
   writeFileSync(join(shadow, 'manifest.json'), JSON.stringify(v2, null, 2) + '\n');
+  const catalog = JSON.parse(readFileSync(join(app, 'tools', 'operations.catalog.json'), 'utf8')).operations;
   copyFileSync(join(app, 'tools', 'operations.catalog.json'), join(shadow, 'operations.json'));
   copyFileSync(join(app, 'tools', 'triggers.catalog.json'), join(shadow, 'triggers.json'));
 
-  // AGENT_APP.md: the frame, then one section per module guide (rules and events).
-  let md = readFileSync(join(app, 'tools', 'AGENT_APP.src.md'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
-  const guides = readdirSync(hooks)
-    .filter((n) => /^guide_[a-z0-9_]+\.js$/.test(n))
-    .sort((a, b) => (a === 'guide_kernel.js' ? -1 : b === 'guide_kernel.js' ? 1 : a < b ? -1 : 1));
-  const sections = [];
-  for (const g of guides) {
-    const s = require(join(hooks, g));
-    const lines = ['## Module: ' + (s.title || g.slice(6, -3)), ''];
-    for (const r of s.rules || []) lines.push('- ' + r);
-    if ((s.events || []).length > 0) {
-      lines.push('', 'Events:', '');
-      for (const ev of s.events) lines.push('- `' + ev + '`');
-    }
-    sections.push(lines.join('\n'));
-  }
-  // Module sections go before the checklist (the converter keeps any other section under Conventions).
-  const at = md.indexOf('\n## Checklist');
-  md = at >= 0 ? md.slice(0, at) + '\n\n' + sections.join('\n\n') + '\n' + md.slice(at) : md + '\n\n' + sections.join('\n\n');
-  if (DASH.test(md)) throw new Error('AGENT_APP.src.md or a guide_*.js section has an en or em dash');
-  writeFileSync(join(shadow, 'AGENT_APP.md'), md + '\n');
+  writeFileSync(join(shadow, 'AGENT_APP.md'), '# ' + v2.name + '\n');
 
   const reqPath = join(app, 'reference', 'requirements.md');
   const authored = existsSync(reqPath) && !readFileSync(reqPath, 'utf8').includes('<REPLACE:');
   mkdirSync(join(shadow, 'reference'), { recursive: true });
+  // The CLI modules: which operation groups each one holds.
+  copyFileSync(join(app, 'reference', 'areas.json'), join(shadow, 'reference', 'areas.json'));
   if (authored) {
     copyFileSync(reqPath, join(shadow, 'reference', 'requirements.md'));
     if (existsSync(join(app, 'reference', 'tasks.md'))) copyFileSync(join(app, 'reference', 'tasks.md'), join(shadow, 'reference', 'tasks.md'));
@@ -114,8 +102,34 @@ try {
   const catAfter = readFileSync(catPath, 'utf8');
   if (catAfter !== catBefore && catBefore.includes('\r\n')) writeFileSync(catPath, catAfter.replace(/\r?\n/g, '\r\n'));
 
-  // 4. Copy back the generated framework files only.
+  // 4. The manual, from this app's own frame.
   const toolkit = JSON.parse(readFileSync(join(kit, 'a2app.toolkit.json'), 'utf8'));
+  const made = (rel) => JSON.parse(readFileSync(join(shadow, rel), 'utf8'));
+  const manifest = made('manifest.json');
+  const operations = made('operations.json').operations;
+  const open = manifest.modules.flatMap((m) => m.entities);
+  if (open.length > 0) throw new Error('No collection may be offered to agents (requirements N-7), but manifest.json lists: ' + open.join(', '));
+  const declared = new Set(operations.map((o) => o.name));
+  const guides = readdirSync(hooks)
+    .filter((n) => /^guide_[a-z0-9_]+\.js$/.test(n))
+    .sort((a, b) => (a === 'guide_kernel.js' ? -1 : b === 'guide_kernel.js' ? 1 : a < b ? -1 : 1))
+    .map((n) => Object.assign({ title: n.slice(6, -3) }, require(join(hooks, n))));
+  const { md, firstRead } = buildManual({
+    frame: readFileSync(join(app, 'tools', 'AGENT_APP.src.md'), 'utf8'),
+    manifest: manifest,
+    operations: operations,
+    descriptions: Object.fromEntries(catalog.map((o) => [o.name, o.description])),
+    personOnly: catalog.filter((o) => !o.system && !declared.has(o.name)).map((o) => o.name),
+    guides: guides,
+    events: made('events.json').events,
+    triggers: triggers.triggers || {},
+    systemPaths: toolkit.systemPaths,
+  });
+  if (DASH.test(md)) throw new Error('AGENT_APP.src.md, a guide_*.js section or an operation has an en or em dash');
+  writeFileSync(join(shadow, 'AGENT_APP.md'), md);
+  console.log('AGENT_APP.md: written from tools/AGENT_APP.src.md instead; an agent\'s first read ends at character ' + firstRead + ' of 12000');
+
+  // 5. Copy back the generated framework files only.
   const back = ['manifest.json', 'operations.json', 'events.json', 'AGENT_APP.md', '.gitignore', 'pb/pb_hooks/a2app_routes.pb.js', 'reference/requirements.md', '.a2app/toolkit.json', '.a2app/system-hashes.json'];
   if (!authored || !existsSync(join(app, 'reference', 'tasks.md'))) back.push('reference/tasks.md');
   for (const rel of toolkit.systemPaths) if (back.indexOf(rel) < 0) back.push(rel);
@@ -127,7 +141,7 @@ try {
     mkdirSync(dirname(join(app, rel)), { recursive: true });
     copyFileSync(from, join(app, rel));
   }
-  for (const rel of ['AGENT_APP.md', 'reference/requirements.md', 'reference/tasks.md']) {
+  for (const rel of ['reference/requirements.md', 'reference/tasks.md']) {
     const p = join(app, rel);
     if (existsSync(p)) writeFileSync(p, undash(readFileSync(p, 'utf8')));
   }

@@ -67,6 +67,55 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `drills` | 1 | `drills` |
 | `abc` | 1 | — |
 
+## Conventions
+
+### The frontend
+
+- `App.tsx`: layout, routes (`#/today`, `#/learn?lesson=&page=&block=`, `#/train?skill=&tech=&prog=&block=`, `#/library?song=`, `#/reference?tab=`, `#/practice?song=&from=&to=&mode=&tempo=&hands=&block=`, `#/practice?gen=<exercise>` or `?ex=<lesson.step>` with `&back=`, `#/coach`, `#/settings`), the Practice button (the next plan block: a song section, a lesson or a drill; else the last song), first-run dialog. The practice page remounts when its route changes (a plan's next block on the same song).
+- `lib/context.tsx`: one `app.state` call feeds the sidebar, badges and settings (optimistic writes).
+- `lib/live.ts`: one realtime hub; views reload debounced and at most once per `minGap`.
+- `music/`: `audio.ts` (synthesised piano: periodic-wave partials, detuned pair, hammer noise, closing filter, two-stage decay, room; metronome click; the audio clock), `input.ts` (MIDI, computer keys, screen keys, microphone as one note stream on the performance.now() clock), `mic.ts` (YIN pitch), `engine.ts` (listen / learn / play: scheduling ahead on the audio clock, the cursor shifted by output latency, judging windows, passes, loop, learn targets), `keys.ts` (shared key geometry), `roll.ts` (falling notes on a canvas), `sheet.ts` (VexFlow grand staff, notes tagged with the song notes they play, time → x map; VexFlow and its Bravura font load on first use), `musicxml.ts` (MusicXML / MXL / ABC files to ABC).
+- `music/theory.ts` (notes, intervals, 13 scales, 15 keys each way, 22 chord types, chord identification, the chords of a key with Roman numerals, 10 progressions with voice leading, scale and arpeggio fingering), `music/generate.ts` (exercises as ABC: scales, arpeggios, five-finger, chromatic, triads, inversions, progressions in 6 patterns and the 12-bar blues, rhythm levels 1-5, sight-reading levels 1-30; encoded in the URL), `music/staffmini.ts` (a small VexFlow staff for pictures and quizzes), `music/play.ts` (play a note, chord, sequence or model), `music/harmony.ts` (the chord track: written symbols, else template matching per bar with the bass, the key's own chords and a bass-line tiebreak; pedal lookup).
+- `learn/`: `schema.ts` (the lesson step types), `content/*.ts` (the lessons, one file per unit, loaded on demand), `glossary.ts` (terms and signs), `widgets.tsx` (Markdown, playable keys answering every input, staff, engraved example with a moving highlight, sound button, answer options), `usePlay.ts` (judging a note, a set, a melody or a chord; chords tap key by key on screen), `drills.ts` (quiz items per skill), `Quiz.tsx` (a drill run and its summary), `LessonPlayer.tsx` (pages, tasks, resume, the end screen).
+- `pages/`: `Today.tsx`, `Learn.tsx` (lessons by unit, the path matrix and each level's requirements), `Train.tsx` (focus, skills by track, technique builder, sight-reading, progressions), `Library.tsx`, `Reference.tsx`, `Practice.tsx` (header controls, bar strip, stage, deck, keys, result card; exercises save as drills), `Coach.tsx`, `Settings.tsx`.
+- `components/`: `Sidebar.tsx`, `ui.tsx`, `charts.tsx` (count-up, sparkline, practice chart, week dial, calendar dots, ring, mini roll, tempo ladders, bar errors), `InputSetup.tsx`, `Onboarding.tsx`, `practice/` (`Keyboard.tsx`, `BarStrip.tsx`, `SheetView.tsx`), `library/` (`AddSong.tsx`, `SongPanel.tsx`, `NotationEditor.tsx`).
+- `theme.css`: `--pc-*` tokens from the kit's `--agent-app-*`, the hand colours, the keys, motion (off under reduced motion).
+- Drawing runs from one requestAnimationFrame loop on the practice page (engine frame, roll or sheet, keys, bar strip, readouts) without React renders.
+
+### External data
+
+None. Everything stays on this computer (the piano sound is synthesised,
+the sheet music font is bundled).
+
+### Background jobs
+
+- `pc_tick` (every minute): the starter library (all of it on a fresh install, new additions after an update); sessions quiet for 20 minutes closed; reviews asked for closed sessions of 3 minutes or more (within 12 hours).
+
+### Gotchas
+
+- MIDI inside CraftBot: the host frame allows `microphone` but not `midi`, so `requestMIDIAccess` is refused there without a prompt. The app detects it (`permissionsPolicy.allowsFeature('midi')`, or a NotAllowedError in a frame) and offers "Open in its own tab", where Chrome and Edge ask normally. The fix on the host side is adding `midi` (and `autoplay`) to the frame's `allow` list.
+- Browsers start audio only after a click or key press in the page; MIDI messages do not count. `audio.unlockOnGesture()` resumes the context on the first gesture; the start button also does.
+- Nothing touches MIDI or the microphone on page load (the install check fails on console errors while loading).
+- Hooks do not hot-reload: restart the app after a hook change.
+- `lib_abc.js` is plain JavaScript without PocketBase APIs, so it runs in node for tests: parse every starter song after changing it.
+- Never call `.reverse()` on what `findRecordsByFilter` returns (a Go slice that goja mirrors): copy with `Array.from` first.
+- PocketBase filters take plain field names, never backticks.
+- The system rate limit is 300 `/api/ops/` calls a minute, shared with the agent: one `runs.save` per pass, the shell on `app.state`, views on `useLive`.
+- `theme.css` loads before Tailwind and declares the layer order first.
+- Days are local calendar days of the machine (`lib_model.dayKey`); the browser and the server run on the same computer.
+- The parsed model has a version (`model.v`, now 2: pedal spans and chord symbols). `songs.open` parses a song stored by an older parser again; a starter song still exactly as shipped (compared without pedal and chord markings) takes the shipped notation's new markings at start-up, keeping its progress.
+- In ABC, an accidental lasts until the bar line for that letter and octave; the parser and the MusicXML importer follow the same rule.
+- Lesson content is checked by a script that imports every unit in node: notes parse, answers are in range, drill skills exist and are quiz drills, every ABC example and exercise parses with `lib_abc.js`. Keep it passing when editing lessons.
+- Quiz drills switch the computer-key piano off while only choices are on screen, so 1-9 pick answers; it comes back for items answered on the keys.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: The person's own actions; Entities; Operations, with the work the app asks for; Changing this app (its code).
+
+## The person's own actions
+
+These run only from the app's screens and are not offered to agents: `app.ui`, `settings.update`, `songs.open`, `songs.remove`, `songs.restore`, `songs.reset`, `runs.save`, `sessions.end`, `coach.send`, `coach.read`, `coach.retry`, `plan.start`, `plan.done`, `plan.reset`, `learn.lesson`, `drills.save`.
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -148,10 +197,6 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 ### abc
 
 - `abc.parse` *(read-only)* — Parse ABC notation into the practice model without saving it (the app generated exercises). Refused with every problem when it does not parse. Params: `abc` (string, required).
-
-### The person's own actions
-
-These run only from the app's screens and are not offered to agents: `app.ui`, `settings.update`, `songs.open`, `songs.remove`, `songs.restore`, `songs.reset`, `runs.save`, `sessions.end`, `coach.send`, `coach.read`, `coach.retry`, `plan.start`, `plan.done`, `plan.reset`, `learn.lesson`, `drills.save`.
 
 ### Work the app asks for
 
@@ -274,46 +319,9 @@ sessions, the review pack, the clock), `lib_plan.js`, `lib_coach.js`,
 starter songs), `lib_curriculum.js`, `lib_learn.js` (lessons, drills,
 skills, the path), `lib_rules.js`, `lib_util.js`.
 
-## Conventions
+## Changing this app
 
-### The frontend
-
-- `App.tsx`: layout, routes (`#/today`, `#/learn?lesson=&page=&block=`, `#/train?skill=&tech=&prog=&block=`, `#/library?song=`, `#/reference?tab=`, `#/practice?song=&from=&to=&mode=&tempo=&hands=&block=`, `#/practice?gen=<exercise>` or `?ex=<lesson.step>` with `&back=`, `#/coach`, `#/settings`), the Practice button (the next plan block: a song section, a lesson or a drill; else the last song), first-run dialog. The practice page remounts when its route changes (a plan's next block on the same song).
-- `lib/context.tsx`: one `app.state` call feeds the sidebar, badges and settings (optimistic writes).
-- `lib/live.ts`: one realtime hub; views reload debounced and at most once per `minGap`.
-- `music/`: `audio.ts` (synthesised piano: periodic-wave partials, detuned pair, hammer noise, closing filter, two-stage decay, room; metronome click; the audio clock), `input.ts` (MIDI, computer keys, screen keys, microphone as one note stream on the performance.now() clock), `mic.ts` (YIN pitch), `engine.ts` (listen / learn / play: scheduling ahead on the audio clock, the cursor shifted by output latency, judging windows, passes, loop, learn targets), `keys.ts` (shared key geometry), `roll.ts` (falling notes on a canvas), `sheet.ts` (VexFlow grand staff, notes tagged with the song notes they play, time → x map; VexFlow and its Bravura font load on first use), `musicxml.ts` (MusicXML / MXL / ABC files to ABC).
-- `music/theory.ts` (notes, intervals, 13 scales, 15 keys each way, 22 chord types, chord identification, the chords of a key with Roman numerals, 10 progressions with voice leading, scale and arpeggio fingering), `music/generate.ts` (exercises as ABC: scales, arpeggios, five-finger, chromatic, triads, inversions, progressions in 6 patterns and the 12-bar blues, rhythm levels 1-5, sight-reading levels 1-30; encoded in the URL), `music/staffmini.ts` (a small VexFlow staff for pictures and quizzes), `music/play.ts` (play a note, chord, sequence or model), `music/harmony.ts` (the chord track: written symbols, else template matching per bar with the bass, the key's own chords and a bass-line tiebreak; pedal lookup).
-- `learn/`: `schema.ts` (the lesson step types), `content/*.ts` (the lessons, one file per unit, loaded on demand), `glossary.ts` (terms and signs), `widgets.tsx` (Markdown, playable keys answering every input, staff, engraved example with a moving highlight, sound button, answer options), `usePlay.ts` (judging a note, a set, a melody or a chord; chords tap key by key on screen), `drills.ts` (quiz items per skill), `Quiz.tsx` (a drill run and its summary), `LessonPlayer.tsx` (pages, tasks, resume, the end screen).
-- `pages/`: `Today.tsx`, `Learn.tsx` (lessons by unit, the path matrix and each level's requirements), `Train.tsx` (focus, skills by track, technique builder, sight-reading, progressions), `Library.tsx`, `Reference.tsx`, `Practice.tsx` (header controls, bar strip, stage, deck, keys, result card; exercises save as drills), `Coach.tsx`, `Settings.tsx`.
-- `components/`: `Sidebar.tsx`, `ui.tsx`, `charts.tsx` (count-up, sparkline, practice chart, week dial, calendar dots, ring, mini roll, tempo ladders, bar errors), `InputSetup.tsx`, `Onboarding.tsx`, `practice/` (`Keyboard.tsx`, `BarStrip.tsx`, `SheetView.tsx`), `library/` (`AddSong.tsx`, `SongPanel.tsx`, `NotationEditor.tsx`).
-- `theme.css`: `--pc-*` tokens from the kit's `--agent-app-*`, the hand colours, the keys, motion (off under reduced motion).
-- Drawing runs from one requestAnimationFrame loop on the practice page (engine frame, roll or sheet, keys, bar strip, readouts) without React renders.
-
-### External data
-
-None. Everything stays on this computer (the piano sound is synthesised,
-the sheet music font is bundled).
-
-### Background jobs
-
-- `pc_tick` (every minute): the starter library (all of it on a fresh install, new additions after an update); sessions quiet for 20 minutes closed; reviews asked for closed sessions of 3 minutes or more (within 12 hours).
-
-### Gotchas
-
-- MIDI inside CraftBot: the host frame allows `microphone` but not `midi`, so `requestMIDIAccess` is refused there without a prompt. The app detects it (`permissionsPolicy.allowsFeature('midi')`, or a NotAllowedError in a frame) and offers "Open in its own tab", where Chrome and Edge ask normally. The fix on the host side is adding `midi` (and `autoplay`) to the frame's `allow` list.
-- Browsers start audio only after a click or key press in the page; MIDI messages do not count. `audio.unlockOnGesture()` resumes the context on the first gesture; the start button also does.
-- Nothing touches MIDI or the microphone on page load (the install check fails on console errors while loading).
-- Hooks do not hot-reload: restart the app after a hook change.
-- `lib_abc.js` is plain JavaScript without PocketBase APIs, so it runs in node for tests: parse every starter song after changing it.
-- Never call `.reverse()` on what `findRecordsByFilter` returns (a Go slice that goja mirrors): copy with `Array.from` first.
-- PocketBase filters take plain field names, never backticks.
-- The system rate limit is 300 `/api/ops/` calls a minute, shared with the agent: one `runs.save` per pass, the shell on `app.state`, views on `useLive`.
-- `theme.css` loads before Tailwind and declares the layer order first.
-- Days are local calendar days of the machine (`lib_model.dayKey`); the browser and the server run on the same computer.
-- The parsed model has a version (`model.v`, now 2: pedal spans and chord symbols). `songs.open` parses a song stored by an older parser again; a starter song still exactly as shipped (compared without pedal and chord markings) takes the shipped notation's new markings at start-up, keeping its progress.
-- In ABC, an accidental lasts until the bar line for that letter and octave; the parser and the MusicXML importer follow the same rule.
-- Lesson content is checked by a script that imports every unit in node: notes parse, answers are in range, drill skills exist and are quiz drills, every ABC example and exercise parses with `lib_abc.js`. Keep it passing when editing lessons.
-- Quiz drills switch the computer-key piano off while only choices are on screen, so 1-9 pick answers; it comes back for items answered on the keys.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

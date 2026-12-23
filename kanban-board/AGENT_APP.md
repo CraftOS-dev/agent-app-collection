@@ -56,10 +56,6 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `activity` | 1 | — |
 | `records` | 0 | `events` |
 
-Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Start with `app.guide`: the model, the work protocol, the rules the agent is held to, the error codes, and the boards with their columns.
-
-The reference follows Conventions: every collection (Entities), every operation module by module, the work the app asks for, and how the work protocol, identity and guards work (Operations). `a2app <app> manual --all` shows it.
-
 ## Conventions
 
 ### The frontend
@@ -97,10 +93,13 @@ None. Everything stays on this computer.
 - Never call `.reverse()` (or other in-place array methods) on what `findRecordsByFilter` returns: it is a Go slice, and goja mirrors it (A B C becomes A B A). Copy first: `Array.from(rows).reverse()`.
 - Touch drags: a touch keeps sending its moves to the element it started on, and they stop when that element leaves the page. The dragged card stays mounted (hidden) during a drag; cards use `touch-action: manipulation` and a non-passive `touchmove` listener blocks scrolling only once a drag has started.
 
-### Ownership map
+## More in this manual
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+`a2app <app> manual --all` prints the whole manual. After this section: The person's own actions; Entities; Operations, with the work the app asks for; Changing this app (its code).
+
+## The person's own actions
+
+These run only from the app's screens and are not offered to agents: `settings.update`, `boards.create`, `boards.update`, `boards.delete`, `columns.add`, `columns.update`, `columns.move`, `columns.remove`, `labels.save`, `labels.remove`, `rules.save`, `rules.remove`, `cards.assign`, `cards.archive`, `cards.restore`, `cards.delete`, `cards.accept`, `cards.answer`, `cards.approve_plan`, `cards.stop`, `cards.retry`, `activity.revert`, `activity.undo`.
 
 ## Entities
 
@@ -120,7 +119,7 @@ refuses direct API writes and names the operation to use).
 
 ## Operations
 
-Every operation below runs the same handler the app's own screens use; how to call one, and the approval a destructive one asks for, is under Modules.
+Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Every operation below runs the same handler the app's own screens use.
 
 ### app
 
@@ -189,10 +188,6 @@ Every operation below runs the same handler the app's own screens use; how to ca
 ### activity
 
 - `activity.list` *(read-only)* — The activity log, newest first: every change with who made it (you, the agent, a rule), before and after, the run, and whether it can be reverted. Params: `board` (string), `card` (string), `actor` (you|agent|rule|system), `before` (string), `limit` (number).
-
-### The person's own actions
-
-These run only from the app's screens and are not offered to agents: `settings.update`, `boards.create`, `boards.update`, `boards.delete`, `columns.add`, `columns.update`, `columns.move`, `columns.remove`, `labels.save`, `labels.remove`, `rules.save`, `rules.remove`, `cards.assign`, `cards.archive`, `cards.restore`, `cards.delete`, `cards.accept`, `cards.answer`, `cards.approve_plan`, `cards.stop`, `cards.retry`, `activity.revert`, `activity.undo`.
 
 ### Work the app asks for
 
@@ -283,6 +278,15 @@ cards at once, expiry, waking the agent), `lib_boards.js` (boards, columns,
 labels, templates), `lib_auto.js` (rules), `lib_app.js` (settings, the
 agent's status and report card, state, inbox, insights, activity, revert),
 `lib_guide.js`, `lib_rules.js`, `lib_util.js`.
+
+## Changing this app
+
+For whoever changes the app's code. Working the app does not need it.
+
+### Ownership map
+
+- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
+- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
 
 ## Checklist
 

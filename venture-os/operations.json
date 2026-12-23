@@ -5,7 +5,7 @@
       "description": "Changes as undoable units, newest first: who, what, which record, how many records it touched, whether it was undone.",
       "destructive": false,
       "readOnly": true,
-      "module": "activity",
+      "module": "next",
       "params": {
         "run": {
           "type": "string",
@@ -58,7 +58,7 @@
       "name": "agent.cannot",
       "description": "Your AI agent only: you could not do what a trigger asked (the file cannot be read, a login or a person is needed): say why.",
       "destructive": false,
-      "module": "agent",
+      "module": "next",
       "params": {
         "trigger": {
           "type": "string",
@@ -81,7 +81,7 @@
       "description": "The AI use inventory: every trigger that asks your AI agent for a task (what it is for, what fires it, its cooldown, its switch), the ops…",
       "destructive": false,
       "readOnly": true,
-      "module": "ai",
+      "module": "app",
       "params": {
         "full": {
           "type": "boolean",
@@ -94,7 +94,7 @@
       "description": "Alerts (live: open and acknowledged, the default): runway under the threshold, cash under months of burn, burn up quarter on quarter…",
       "destructive": false,
       "readOnly": true,
-      "module": "alerts",
+      "module": "updates",
       "params": {
         "status": {
           "type": "enum",
@@ -121,7 +121,7 @@
       "name": "alerts.run",
       "description": "Check the alert rules now for one company or every active one (the app also checks daily and when values are verified).",
       "destructive": false,
-      "module": "alerts",
+      "module": "updates",
       "params": {
         "company": {
           "type": "string",
@@ -133,7 +133,7 @@
       "name": "anchors.create",
       "description": "Anchor a passage (the citation behind a fact, an answer or a memo block): --file --page with --lines \"3-4\" (files.text numbers) or --quote…",
       "destructive": false,
-      "module": "anchors",
+      "module": "files",
       "params": {
         "file": {
           "type": "string",
@@ -198,7 +198,7 @@
       "description": "Check anchors before citing them: each answers ok (with file, page, quote and rectangles) or why not (missing, not_visible, an NDA…",
       "destructive": false,
       "readOnly": true,
-      "module": "anchors",
+      "module": "files",
       "params": {
         "anchor": {
           "type": "string",
@@ -292,7 +292,7 @@
       "description": "Founder asks as tracked work: one company or all, --owner me, by status (live: open and in progress, the default), with counts per status.",
       "destructive": false,
       "readOnly": true,
-      "module": "asks",
+      "module": "board",
       "params": {
         "company": {
           "type": "string",
@@ -323,7 +323,7 @@
       "name": "asks.save",
       "description": "Track a founder ask (or change one): kind, title, detail, owner, due day, the update and quote it came from.",
       "destructive": false,
-      "module": "asks",
+      "module": "board",
       "params": {
         "ask": {
           "type": "string",
@@ -392,7 +392,7 @@
       "description": "The audit trail, newest first: who (a person, your AI agent, the app) did what to which record, with before and after.",
       "destructive": false,
       "readOnly": true,
-      "module": "audit",
+      "module": "app",
       "params": {
         "collection": {
           "type": "string",
@@ -454,7 +454,7 @@
       "description": "Who is calling: member, role and levels per module, funds in scope, whether a PIN is set, the firm (name, base currency, zone, date…",
       "destructive": false,
       "readOnly": true,
-      "module": "auth",
+      "module": "app",
       "params": {
         "full": {
           "type": "boolean",
@@ -466,7 +466,7 @@
       "name": "bearcase.save",
       "description": "Write the bear case of an agenda item: points of kind risk or contrary (evidence against the thesis), each with its citations in the…",
       "destructive": false,
-      "module": "bearcase",
+      "module": "committee",
       "params": {
         "item": {
           "type": "string",
@@ -572,7 +572,7 @@
       "description": "One brief by --brief or --event: the meeting, attendees with the firm's strength and best member, the company and deal, the written…",
       "destructive": false,
       "readOnly": true,
-      "module": "briefs",
+      "module": "notes",
       "params": {
         "brief": {
           "type": "string",
@@ -593,7 +593,7 @@
       "description": "Meeting briefs with their state (queued, reading, ready, failed).",
       "destructive": false,
       "readOnly": true,
-      "module": "briefs",
+      "module": "notes",
       "params": {
         "deal": {
           "type": "string",
@@ -632,7 +632,7 @@
       "name": "briefs.request",
       "description": "Ask your AI agent for the brief of an external meeting now.",
       "destructive": false,
-      "module": "briefs",
+      "module": "notes",
       "params": {
         "event": {
           "type": "string",
@@ -649,7 +649,7 @@
       "name": "briefs.save",
       "description": "Write a brief's sections: {\"who\":[{\"name\",\"email\",\"person\",\"text\"}],\"history\":\"...\",\"deal\":\"...\",\"questions\":[\"...\"],\"news\":[{\"title\",\"url\"…",
       "destructive": false,
-      "module": "briefs",
+      "module": "notes",
       "params": {
         "brief": {
           "type": "string",
@@ -671,7 +671,7 @@
       "description": "Your meetings from --day (default today) for --days (default 1), external ones unless --all true, with attendees, company, deal and each…",
       "destructive": false,
       "readOnly": true,
-      "module": "calendar",
+      "module": "notes",
       "params": {
         "day": {
           "type": "string",
@@ -693,9 +693,9 @@
     },
     {
       "name": "calls.draft",
-      "description": "Step 1 of a capital call: an amount and its purpose (investment in a holding, expenses, other) and/or management fees (--fees true…",
+      "description": "Step 1 of a capital call: an amount and its purpose (investment in a holding, expenses, other) and/or management fees…",
       "destructive": false,
-      "module": "calls",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -777,10 +777,10 @@
     },
     {
       "name": "calls.get",
-      "description": "One call or distribution: purposes, the preview (every LP's line by ILPA type with balances after it), the review note, and once issued…",
+      "description": "One call or distribution: purposes, the preview (every LP's line by ILPA type with balances after it), the review…",
       "destructive": false,
       "readOnly": true,
-      "module": "calls",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -798,7 +798,7 @@
       "description": "Capital calls and distributions of a fund, newest first, with status, total and the paid share.",
       "destructive": false,
       "readOnly": true,
-      "module": "calls",
+      "module": "capital",
       "params": {
         "fund": {
           "type": "string",
@@ -841,9 +841,9 @@
     },
     {
       "name": "calls.note",
-      "description": "The review note on a draft call or distribution: checks against ILPA's content list for its type and what changed from the previous notice…",
+      "description": "The review note on a draft call or distribution: checks against ILPA's content list for its type and what changed from…",
       "destructive": false,
-      "module": "calls",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -859,9 +859,9 @@
     },
     {
       "name": "calls.preview",
-      "description": "Step 2: compute every LP's line by ILPA type from the engine (lines sum exactly; fees only to fee-paying LPs) and each LP's balances after…",
+      "description": "Step 2: compute every LP's line by ILPA type from the engine (lines sum exactly; fees only to fee-paying LPs) and each…",
       "destructive": false,
-      "module": "calls",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -875,7 +875,7 @@
       "description": "Capture state: gmail (connected, waiting, offline = CraftBot is not connected, error), each source (mail_owner, mail_firm, calendar) with…",
       "destructive": false,
       "readOnly": true,
-      "module": "capture",
+      "module": "network",
       "params": {
         "full": {
           "type": "boolean",
@@ -887,7 +887,7 @@
       "name": "capture.sync",
       "description": "Read mail headers and the calendar now instead of waiting for the next run (at most once in 30 seconds).",
       "destructive": false,
-      "module": "capture",
+      "module": "network",
       "params": {
         "what": {
           "type": "enum",
@@ -904,7 +904,7 @@
       "name": "chat.answer",
       "description": "Your AI agent only: the answer to a question (short and plain, with the numbers, dates and record names you used).",
       "destructive": false,
-      "module": "chat",
+      "module": "next",
       "params": {
         "ask": {
           "type": "string",
@@ -923,7 +923,7 @@
       "description": "One question with its answer.",
       "destructive": false,
       "readOnly": true,
-      "module": "chat",
+      "module": "next",
       "params": {
         "ask": {
           "type": "string",
@@ -941,7 +941,7 @@
       "description": "Questions asked of your AI agent and their answers, newest first (the caller's own; settings viewers and your AI agent: everyone's, --mine…",
       "destructive": false,
       "readOnly": true,
-      "module": "chat",
+      "module": "next",
       "params": {
         "status": {
           "type": "enum",
@@ -971,7 +971,7 @@
       "name": "comments.add",
       "description": "Comment on a record; --mentions tells those members.",
       "destructive": false,
-      "module": "comments",
+      "module": "next",
       "params": {
         "ref_collection": {
           "type": "string",
@@ -999,7 +999,7 @@
       "description": "Comments on a record, oldest first.",
       "destructive": false,
       "readOnly": true,
-      "module": "comments",
+      "module": "next",
       "params": {
         "ref_collection": {
           "type": "string",
@@ -1030,7 +1030,7 @@
       "description": "Commitments by fund and LP: amount, signed or soft, fee-paying, fee rate override, waiver, side-letter flags, closing day.",
       "destructive": false,
       "readOnly": true,
-      "module": "commitments",
+      "module": "lps",
       "params": {
         "fund": {
           "type": "string",
@@ -1500,7 +1500,7 @@
       "description": "A grid: columns (questions) and rows (companies, with their deal when they have a room), each cell an answer with value, grade and…",
       "destructive": false,
       "readOnly": true,
-      "module": "compare",
+      "module": "diligence",
       "params": {
         "grid": {
           "type": "string",
@@ -1518,7 +1518,7 @@
       "description": "The firm's comparison grids, newest first, each with origin and market_ref (the map or thesis it was made from).",
       "destructive": false,
       "readOnly": true,
-      "module": "compare",
+      "module": "diligence",
       "params": {
         "market_ref": {
           "type": "string",
@@ -1551,7 +1551,7 @@
       "name": "compare.save",
       "description": "Make or change a grid: --deals or --companies (JSON lists), --columns (checklist keys such as traction_arr, or {\"text\",\"type\",\"unit\"}…",
       "destructive": false,
-      "module": "compare",
+      "module": "diligence",
       "params": {
         "grid": {
           "type": "string",
@@ -1596,7 +1596,7 @@
       "name": "conditions.complete",
       "description": "Mark a condition met, with its proof (a link or a quote).",
       "destructive": false,
-      "module": "conditions",
+      "module": "committee",
       "params": {
         "condition": {
           "type": "string",
@@ -1626,7 +1626,7 @@
       "description": "Conditions set by decisions: open ones by default, with owner, due day and overdue flag.",
       "destructive": false,
       "readOnly": true,
-      "module": "conditions",
+      "module": "committee",
       "params": {
         "status": {
           "type": "enum",
@@ -1660,7 +1660,7 @@
       "name": "dd.answer",
       "description": "Answer questions: --answers '[{\"question\",\"value\",\"unit\",\"num_kind\":\"quoted|external\",\"grade\",\"anchors\":[ids or…",
       "destructive": false,
-      "module": "dd",
+      "module": "diligence",
       "params": {
         "answers": {
           "type": "string",
@@ -1681,7 +1681,7 @@
       "description": "A deal's checklist: questions by area with the answer shown (value, unit, grade, num_kind, cites with quotes, sources, status), progress…",
       "destructive": false,
       "readOnly": true,
-      "module": "dd",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -1712,7 +1712,7 @@
       "name": "dd.questions-save",
       "description": "Add or change questions on a deal: --questions '[{\"area\":\"traction\",\"text\":\"Logo churn\",\"type\":\"number\",\"unit\":\"%\"}]' (with…",
       "destructive": false,
-      "module": "dd",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -1745,7 +1745,7 @@
       "name": "dd.template-apply",
       "description": "Add a checklist's questions to a deal (default: seed for pre-seed and seed rounds, series_a later).",
       "destructive": false,
-      "module": "dd",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -1762,7 +1762,7 @@
       "name": "dd.template-save",
       "description": "Create or change a checklist: --name, --areas '[{\"key\",\"label\"}]', --questions '[{\"key\",\"area\",\"text\",\"type\",\"unit\"}]' (the whole list)…",
       "destructive": false,
-      "module": "dd",
+      "module": "diligence",
       "params": {
         "template": {
           "type": "string",
@@ -1803,7 +1803,7 @@
       "description": "The checklists (seed, series_a and the firm's own): areas and, with --full, every question with its key, type (text, number, yes_no, date)…",
       "destructive": false,
       "readOnly": true,
-      "module": "dd",
+      "module": "diligence",
       "params": {
         "full": {
           "type": "boolean",
@@ -2414,7 +2414,7 @@
       "description": "The anti-portfolio: companies the firm passed on (not corrected), with the reason, the round as it was then and later outcomes from review…",
       "destructive": false,
       "readOnly": true,
-      "module": "decisions",
+      "module": "committee",
       "params": {
         "limit": {
           "type": "number",
@@ -2435,7 +2435,7 @@
       "description": "One decision (or the latest on --deal) with the revealed votes (junior first, rationales), the snapshot of what the firm knew (quotes from…",
       "destructive": false,
       "readOnly": true,
-      "module": "decisions",
+      "module": "committee",
       "params": {
         "decision": {
           "type": "string",
@@ -2456,7 +2456,7 @@
       "description": "The decision log, newest first: deal, outcome, rule, tally counts, conditions open, corrections.",
       "destructive": false,
       "readOnly": true,
-      "module": "decisions",
+      "module": "committee",
       "params": {
         "outcome": {
           "type": "enum",
@@ -2490,7 +2490,7 @@
       "name": "decisions.review-note",
       "description": "Add a later public outcome beside a decision (the anti-portfolio): event, one line as published, the source link and name.",
       "destructive": false,
-      "module": "decisions",
+      "module": "committee",
       "params": {
         "decision": {
           "type": "string",
@@ -2532,9 +2532,9 @@
     },
     {
       "name": "distributions.draft",
-      "description": "Step 1 of a distribution: the gross amount, the source holding and its proceeds, the recallable part, notice and payment days.",
+      "description": "Step 1 of a distribution: the gross amount, the source holding and its proceeds, the recallable part, notice and…",
       "destructive": false,
-      "module": "distributions",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -2588,9 +2588,9 @@
     },
     {
       "name": "distributions.preview",
-      "description": "Step 2: the waterfall estimate (carry to the GP, the rest to LPs split into return of capital and gain) and every LP's line pro rata of…",
+      "description": "Step 2: the waterfall estimate (carry to the GP, the rest to LPs split into return of capital and gain) and every LP's…",
       "destructive": false,
-      "module": "distributions",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -2604,7 +2604,7 @@
       "description": "One entity with its LPA terms, the LPA keys and their defaults.",
       "destructive": false,
       "readOnly": true,
-      "module": "entities",
+      "module": "firm",
       "params": {
         "entity": {
           "type": "string",
@@ -2622,7 +2622,7 @@
       "description": "The management company, funds and SPVs the caller may see, with currency, vintage, size, status and LPA terms.",
       "destructive": false,
       "readOnly": true,
-      "module": "entities",
+      "module": "firm",
       "params": {
         "kind": {
           "type": "enum",
@@ -2975,7 +2975,7 @@
       "description": "What an amount is worth in another currency on a day: mode end (the rate on the day, for balances) or avg (the average over from_day to…",
       "destructive": false,
       "readOnly": true,
-      "module": "fx",
+      "module": "firm",
       "params": {
         "amount": {
           "type": "string",
@@ -3019,7 +3019,7 @@
       "description": "Stored exchange rates, latest first (rate_e8 = units of quote for one base, scaled by 10^8), and the currencies in use.",
       "destructive": false,
       "readOnly": true,
-      "module": "fx",
+      "module": "firm",
       "params": {
         "base": {
           "type": "string",
@@ -3043,15 +3043,15 @@
       "name": "fx.refresh",
       "description": "Fetch today's rates from the base currency to every currency in use (European Central Bank via Frankfurter, then currency-api).",
       "destructive": false,
-      "module": "fx",
+      "module": "firm",
       "params": {}
     },
     {
       "name": "holdings.company",
-      "description": "Every holding the firm has in a company (each fund) with securities and ownership, and the company's rounds with their summary cap tables.",
+      "description": "Every holding the firm has in a company (each fund) with securities and ownership, and the company's rounds with their summary…",
       "destructive": false,
       "readOnly": true,
-      "module": "holdings",
+      "module": "portfolio",
       "params": {
         "company": {
           "type": "string",
@@ -3066,10 +3066,10 @@
     },
     {
       "name": "holdings.get",
-      "description": "One holding in full: cost, value (an approved mark, else held at cost: value_basis), MOIC, ownership now and over time, securities, pro…",
+      "description": "One holding in full: cost, value (an approved mark, else held at cost: value_basis), MOIC, ownership now and over time…",
       "destructive": false,
       "readOnly": true,
-      "module": "holdings",
+      "module": "portfolio",
       "params": {
         "holding": {
           "type": "string",
@@ -3088,10 +3088,10 @@
     },
     {
       "name": "holdings.invest-check",
-      "description": "Before Mark invested: the committee's latest decision on the deal, open conditions, whether Mark invested is blocked (decision_not_invest…",
+      "description": "Before Mark invested: the committee's latest decision on the deal, open conditions, whether Mark invested is blocked…",
       "destructive": false,
       "readOnly": true,
-      "module": "holdings",
+      "module": "portfolio",
       "params": {
         "deal": {
           "type": "string",
@@ -3106,10 +3106,10 @@
     },
     {
       "name": "holdings.list",
-      "description": "The Portfolio page: figures (companies, invested, value, MOIC, runway under the threshold, all in the firm currency) and one row per…",
+      "description": "The Portfolio page: figures (companies, invested, value, MOIC, runway under the threshold, all in the firm currency) and one row…",
       "destructive": false,
       "readOnly": true,
-      "module": "holdings",
+      "module": "portfolio",
       "params": {
         "fund": {
           "type": "string",
@@ -3145,9 +3145,9 @@
     },
     {
       "name": "holdings.update",
-      "description": "Change a holding: status (exited, written_off), exit day and proceeds, pro rata, board role, fiscal year end month, reporting currency…",
+      "description": "Change a holding: status (exited, written_off), exit day and proceeds, pro rata, board role, fiscal year end month, reporting…",
       "destructive": false,
-      "module": "holdings",
+      "module": "portfolio",
       "params": {
         "holding": {
           "type": "string",
@@ -3231,7 +3231,7 @@
       "description": "Home in one read: Next (top 5, total), today's meetings, inbound by week, the quarter's funnel, the fund's TVPI, DPI, net IRR and J-curve…",
       "destructive": false,
       "readOnly": true,
-      "module": "home",
+      "module": "app",
       "params": {
         "fund": {
           "type": "string",
@@ -3248,7 +3248,7 @@
       "description": "Past imports with what each created, updated, skipped and refused, and why.",
       "destructive": false,
       "readOnly": true,
-      "module": "imports",
+      "module": "firm",
       "params": {
         "target": {
           "type": "string",
@@ -3268,7 +3268,7 @@
       "name": "imports.preview",
       "description": "Check an import without changing anything: the column mapping, missing required fields, and what each row (up to 200) would do (created…",
       "destructive": false,
-      "module": "imports",
+      "module": "firm",
       "params": {
         "target": {
           "type": "string",
@@ -3305,7 +3305,7 @@
       "name": "imports.run",
       "description": "Import up to 200 rows (one undoable unit); rows that would fail are left out with their reasons.",
       "destructive": false,
-      "module": "imports",
+      "module": "firm",
       "params": {
         "import": {
           "type": "string",
@@ -3363,7 +3363,7 @@
       "description": "What can be imported (companies, people, deals, holdings...",
       "destructive": false,
       "readOnly": true,
-      "module": "imports",
+      "module": "firm",
       "params": {
         "full": {
           "type": "boolean",
@@ -3577,7 +3577,7 @@
       "description": "Touches (meetings, calls, emails, messages) newest first, of a --person, a --company (its people too), a --deal or a --member.",
       "destructive": false,
       "readOnly": true,
-      "module": "interactions",
+      "module": "network",
       "params": {
         "person": {
           "type": "string",
@@ -3623,7 +3623,7 @@
       "name": "interactions.log",
       "description": "Log one touch a member had with people outside the firm (a call, a meeting, an email, a message).",
       "destructive": false,
-      "module": "interactions",
+      "module": "network",
       "params": {
         "kind": {
           "type": "enum",
@@ -3675,7 +3675,7 @@
       "name": "intros.draft",
       "description": "Draft the intro ask as an outbound message (kind intro) to the intro's recipient: a short ask plus a forwardable blurb.",
       "destructive": false,
-      "module": "intros",
+      "module": "outbound",
       "params": {
         "intro": {
           "type": "string",
@@ -3699,7 +3699,7 @@
       "description": "One intro: target, path (members, people, strength on each edge), who asked, the recipient, the draft and its status, the outcome.",
       "destructive": false,
       "readOnly": true,
-      "module": "intros",
+      "module": "outbound",
       "params": {
         "intro": {
           "type": "string",
@@ -3717,7 +3717,7 @@
       "description": "Intros, newest first: to or through a --person, to a --company, by --status (open = asked, drafted or sent), --mine true for the ones you…",
       "destructive": false,
       "readOnly": true,
-      "module": "intros",
+      "module": "outbound",
       "params": {
         "person": {
           "type": "string",
@@ -3765,7 +3765,7 @@
       "name": "intros.request",
       "description": "Ask for an intro to --target through one path of network.paths: --via the member on it, --connector the person in the middle (none for a…",
       "destructive": false,
-      "module": "intros",
+      "module": "outbound",
       "params": {
         "target": {
           "type": "string",
@@ -3812,7 +3812,7 @@
       "description": "The KPI definitions (key, label, kind flow, stock, ratio or computed, unit money, count, percent or months, on or off) and the flag codes…",
       "destructive": false,
       "readOnly": true,
-      "module": "kpi-defs",
+      "module": "updates",
       "params": {
         "full": {
           "type": "boolean",
@@ -3825,7 +3825,7 @@
       "description": "Every company a fund holds with its verified figures for one quarter (latest per metric, forecasts left out) and how many values still…",
       "destructive": false,
       "readOnly": true,
-      "module": "kpis",
+      "module": "updates",
       "params": {
         "fund": {
           "type": "string",
@@ -3850,7 +3850,7 @@
       "description": "A portfolio company's metrics as series (staged and verified points; verified wins a period; forecasts apart), the latest verified figure…",
       "destructive": false,
       "readOnly": true,
-      "module": "kpis",
+      "module": "updates",
       "params": {
         "company": {
           "type": "string",
@@ -3883,7 +3883,7 @@
       "name": "kpis.stage",
       "description": "Stage KPI values for a person to verify.",
       "destructive": false,
-      "module": "kpis",
+      "module": "updates",
       "params": {
         "update": {
           "type": "string",
@@ -3910,10 +3910,10 @@
     },
     {
       "name": "ledger.list",
-      "description": "The append-only ledger of a fund: LP flows by ILPA type, fund-to-company flows, carry, opening balances and voids, newest first.",
+      "description": "The append-only ledger of a fund: LP flows by ILPA type, fund-to-company flows, carry, opening balances and voids…",
       "destructive": false,
       "readOnly": true,
-      "module": "ledger",
+      "module": "capital",
       "params": {
         "fund": {
           "type": "string",
@@ -3958,7 +3958,7 @@
       "description": "LP questions with their drafted answers and your AI agent's ask (--lp: one LP).",
       "destructive": false,
       "readOnly": true,
-      "module": "lpq",
+      "module": "lps",
       "params": {
         "lp": {
           "type": "string",
@@ -3978,7 +3978,7 @@
       "name": "lpq.log",
       "description": "Log an LP's question; your AI agent is asked to draft an answer from the fund's documents with citations (trigger lp_answer) for a person…",
       "destructive": false,
-      "module": "lpq",
+      "module": "lps",
       "params": {
         "lp": {
           "type": "string",
@@ -4118,7 +4118,7 @@
       "description": "One map: segments, companies with segment and relation (portfolio, pipeline, passed from deals; tracked, competitor as placed), source…",
       "destructive": false,
       "readOnly": true,
-      "module": "maps",
+      "module": "radars",
       "params": {
         "map": {
           "type": "string",
@@ -4140,7 +4140,7 @@
       "description": "Market maps with their thesis, segments, company counts by relation, and proposals waiting.",
       "destructive": false,
       "readOnly": true,
-      "module": "maps",
+      "module": "radars",
       "params": {
         "thesis": {
           "type": "string",
@@ -4165,7 +4165,7 @@
       "name": "maps.propose",
       "description": "Propose a tile: add a company to a segment of a map (--map, or --thesis: its map, made when the thesis has none), move it, or remove it…",
       "destructive": false,
-      "module": "maps",
+      "module": "radars",
       "params": {
         "map": {
           "type": "string",
@@ -4245,7 +4245,7 @@
       "name": "maps.save",
       "description": "Add a map (no --map) or change its name, thesis, segments (--segments '[\"Payments\",\"Lending\"]', or [{\"key\",\"label\"}] to rename) or status.",
       "destructive": false,
-      "module": "maps",
+      "module": "radars",
       "params": {
         "map": {
           "type": "string",
@@ -4298,7 +4298,7 @@
       "description": "One line per thesis sector: news items and funding rounds found per week for 8 weeks, new companies found in those weeks, the latest…",
       "destructive": false,
       "readOnly": true,
-      "module": "markets",
+      "module": "news",
       "params": {
         "full": {
           "type": "boolean",
@@ -4311,7 +4311,7 @@
       "description": "One thesis sector: funding rounds and dollars by month (6 months, from Form D filings and Funding news that reports a round), the recent…",
       "destructive": false,
       "readOnly": true,
-      "module": "markets",
+      "module": "news",
       "params": {
         "sector": {
           "type": "string",
@@ -4328,7 +4328,7 @@
       "name": "marks.draft",
       "description": "Suggest a mark for a holding in the open quarter: method, value, calibration rationale and inputs each with a source.",
       "destructive": false,
-      "module": "marks",
+      "module": "quarters",
       "params": {
         "holding": {
           "type": "string",
@@ -4375,7 +4375,7 @@
       "description": "Per holding the value in force (approved mark, or cost), its method, and the quarter's draft with its change.",
       "destructive": false,
       "readOnly": true,
-      "module": "marks",
+      "module": "quarters",
       "params": {
         "fund": {
           "type": "string",
@@ -4395,7 +4395,7 @@
       "name": "meetings.add-item",
       "description": "Add an item to a meeting: a deal (new investment or follow-on, with its memo and point partner as champion), a portfolio company, or a…",
       "destructive": false,
-      "module": "meetings",
+      "module": "committee",
       "params": {
         "meeting": {
           "type": "string",
@@ -4445,7 +4445,7 @@
       "name": "meetings.agenda",
       "description": "Assemble a meeting's agenda: adds every open deal at stage IC or with a submitted memo that is not on an open agenda (follow-ons when the…",
       "destructive": false,
-      "module": "meetings",
+      "module": "committee",
       "params": {
         "meeting": {
           "type": "string",
@@ -4458,7 +4458,7 @@
       "description": "One meeting with every agenda item: deal, memo version, champion, skeptic, cooling-off, bear case, vote counts per member (voted or not)…",
       "destructive": false,
       "readOnly": true,
-      "module": "meetings",
+      "module": "committee",
       "params": {
         "meeting": {
           "type": "string",
@@ -4475,7 +4475,7 @@
       "description": "The next meeting in full (agenda items with vote counts, never choices before the reveal), then meetings with item counts; votes_due…",
       "destructive": false,
       "readOnly": true,
-      "module": "meetings",
+      "module": "committee",
       "params": {
         "when": {
           "type": "enum",
@@ -4505,7 +4505,7 @@
       "description": "One member.",
       "destructive": false,
       "readOnly": true,
-      "module": "members",
+      "module": "app",
       "params": {
         "member": {
           "type": "string",
@@ -4523,7 +4523,7 @@
       "description": "Team members with role, funds in scope, PIN set, last seen.",
       "destructive": false,
       "readOnly": true,
-      "module": "members",
+      "module": "app",
       "params": {
         "q": {
           "type": "string",
@@ -4689,7 +4689,7 @@
       "description": "Why a fund's figures moved between two days: TVPI, DPI, NAV and paid-in on each day, the LP calls and distributions in between, and each…",
       "destructive": false,
       "readOnly": true,
-      "module": "metrics",
+      "module": "funds",
       "params": {
         "fund": {
           "type": "string",
@@ -4714,7 +4714,7 @@
       "description": "Fund metrics on a day from the engines: paid-in, distributed, NAV, DPI, RVPI, TVPI, net IRR, gross MOIC and IRR, each null with a reason…",
       "destructive": false,
       "readOnly": true,
-      "module": "metrics",
+      "module": "funds",
       "params": {
         "fund": {
           "type": "string",
@@ -4735,7 +4735,7 @@
       "description": "One holding's cost, proceeds, value (its approved mark, or cost), gross MOIC and IRR, and its marks.",
       "destructive": false,
       "readOnly": true,
-      "module": "metrics",
+      "module": "funds",
       "params": {
         "fund": {
           "type": "string",
@@ -4761,7 +4761,7 @@
       "description": "One LP's capital account (contributed, unfunded, distributed, recallable) and its net DPI, TVPI and IRR in a fund (NAV share is an…",
       "destructive": false,
       "readOnly": true,
-      "module": "metrics",
+      "module": "funds",
       "params": {
         "fund": {
           "type": "string",
@@ -4787,7 +4787,7 @@
       "description": "The inputs behind the fund figures: LP flows, company flows, NAV parts (each holding at its mark or cost, cash) and the rules.",
       "destructive": false,
       "readOnly": true,
-      "module": "metrics",
+      "module": "funds",
       "params": {
         "fund": {
           "type": "string",
@@ -5616,7 +5616,7 @@
       "description": "Your notifications, newest first, with the unread count.",
       "destructive": false,
       "readOnly": true,
-      "module": "notifications",
+      "module": "next",
       "params": {
         "unread": {
           "type": "boolean",
@@ -5836,10 +5836,10 @@
     },
     {
       "name": "ownership.get",
-      "description": "A holding's fully diluted ownership now and over time (ppm, dated, with the basis: cap, priced, converted, round), and the summary cap…",
+      "description": "A holding's fully diluted ownership now and over time (ppm, dated, with the basis: cap, priced, converted, round), and the…",
       "destructive": false,
       "readOnly": true,
-      "module": "ownership",
+      "module": "portfolio",
       "params": {
         "holding": {
           "type": "string",
@@ -5861,7 +5861,7 @@
       "description": "Pages of a file for the reader: size, text, positioned items ([text, left, top, height, width, angle, end_of_line] in points) and the…",
       "destructive": false,
       "readOnly": true,
-      "module": "pages",
+      "module": "files",
       "params": {
         "file": {
           "type": "string",
@@ -5886,7 +5886,7 @@
       "name": "pages.set-ocr",
       "description": "Your reading of a page with little or no text (a scan, a slide picture): --words '[{\"text\",\"x0\",\"top\",\"x1\",\"bottom\"}]' in points from an…",
       "destructive": false,
-      "module": "pages",
+      "module": "files",
       "params": {
         "file": {
           "type": "string",
@@ -5912,7 +5912,7 @@
       "name": "passes.draft",
       "description": "Draft the pass email of a passed item as a message the person who passed approves and sends (never sent by you).",
       "destructive": false,
-      "module": "passes",
+      "module": "intake",
       "params": {
         "pass": {
           "type": "string",
@@ -5947,7 +5947,7 @@
       "description": "Passes, newest first, with reason, criterion, revisit, the email state and a snapshot of the facts and fit at the time; counts by reason.",
       "destructive": false,
       "readOnly": true,
-      "module": "passes",
+      "module": "intake",
       "params": {
         "pass": {
           "type": "string",
@@ -5997,7 +5997,7 @@
       "name": "passes.request",
       "description": "Your AI agent: propose passing a deal a person asked you to pass (reason chip, criterion, revisit).",
       "destructive": false,
-      "module": "passes",
+      "module": "intake",
       "params": {
         "deal": {
           "type": "string",
@@ -6049,10 +6049,10 @@
     },
     {
       "name": "payments.list",
-      "description": "Each LP's line on issued notices: expected, paid, left and state (paid, partial, due, overdue) with the payments recorded.",
+      "description": "Each LP's line on issued notices: expected, paid, left and state (paid, partial, due, overdue) with the payments…",
       "destructive": false,
       "readOnly": true,
-      "module": "payments",
+      "module": "capital",
       "params": {
         "event": {
           "type": "string",
@@ -6076,7 +6076,7 @@
       "name": "payments.record",
       "description": "Record money received from an LP on a call line (or paid out on a distribution line); default the amount still due.",
       "destructive": false,
-      "module": "payments",
+      "module": "capital",
       "params": {
         "line": {
           "type": "string",
@@ -6479,7 +6479,7 @@
       "description": "The pipelines with their stages (key, label, stall days) and open deals each.",
       "destructive": false,
       "readOnly": true,
-      "module": "pipelines",
+      "module": "deals",
       "params": {
         "full": {
           "type": "boolean",
@@ -6489,7 +6489,7 @@
     },
     {
       "name": "portfolio.company",
-      "description": "A portfolio company at a glance: the company (one line, sector, stage, HQ, founded, website), founders and their emails, the latest deck…",
+      "description": "A portfolio company at a glance: the company (one line, sector, stage, HQ, founded, website), founders and their emails, the…",
       "destructive": false,
       "readOnly": true,
       "module": "portfolio",
@@ -6509,7 +6509,7 @@
       "name": "proposals.create",
       "description": "Your AI agent: propose several changes as one set (each item an op that becomes a proposal, with its params), with --why, --evidence and…",
       "destructive": false,
-      "module": "proposals",
+      "module": "next",
       "params": {
         "title": {
           "type": "string",
@@ -6539,7 +6539,7 @@
       "description": "One proposal with its items and their states (pending, applied, stale, failed, dismissed, superseded).",
       "destructive": false,
       "readOnly": true,
-      "module": "proposals",
+      "module": "next",
       "params": {
         "proposal": {
           "type": "string",
@@ -6557,7 +6557,7 @@
       "description": "Your AI agent's proposals the caller can act on: pending (default, oldest first) or decided, each with items (before and after), evidence…",
       "destructive": false,
       "readOnly": true,
-      "module": "proposals",
+      "module": "next",
       "params": {
         "status": {
           "type": "enum",
@@ -6590,7 +6590,7 @@
       "name": "proposals.withdraw",
       "description": "Withdraw a pending proposal that no longer applies.",
       "destructive": false,
-      "module": "proposals",
+      "module": "next",
       "params": {
         "proposal": {
           "type": "string",
@@ -6601,10 +6601,10 @@
     },
     {
       "name": "prorata.preview",
-      "description": "Pro rata for a new round (engine): the amount to keep ownership (ownership x new money), ownership if the fund skips (with --post_money)…",
+      "description": "Pro rata for a new round (engine): the amount to keep ownership (ownership x new money), ownership if the fund skips (with…",
       "destructive": false,
       "readOnly": true,
-      "module": "prorata",
+      "module": "portfolio",
       "params": {
         "holding": {
           "type": "string",
@@ -6819,7 +6819,7 @@
       "description": "The fund raise board: LP prospects by stage with target and soft-circled amounts, and signed plus soft against the fund's target.",
       "destructive": false,
       "readOnly": true,
-      "module": "raise",
+      "module": "lps",
       "params": {
         "fund": {
           "type": "string",
@@ -6836,7 +6836,7 @@
       "description": "Likely duplicates: people (or companies, --kind company) with the same normalized name, minus pairs a person marked as different.",
       "destructive": false,
       "readOnly": true,
-      "module": "records",
+      "module": "companies",
       "params": {
         "kind": {
           "type": "enum",
@@ -6860,7 +6860,7 @@
       "name": "records.enrich",
       "description": "Fill empty fields of one --person, --company or --deal from a named source: --fields '{\"sector\":\"fintech\",\"founded_year\":2021}'…",
       "destructive": false,
-      "module": "records",
+      "module": "companies",
       "params": {
         "person": {
           "type": "string",
@@ -6889,7 +6889,7 @@
       "name": "records.ignore-dupe",
       "description": "Mark two records as different people or companies, so records.dupes stops showing the pair.",
       "destructive": false,
-      "module": "records",
+      "module": "companies",
       "params": {
         "kind": {
           "type": "enum",
@@ -6917,7 +6917,7 @@
       "description": "One record's dated history from every module, newest first: give --deal, --company or --person.",
       "destructive": false,
       "readOnly": true,
-      "module": "records",
+      "module": "companies",
       "params": {
         "deal": {
           "type": "string",
@@ -6950,7 +6950,7 @@
       "description": "People in the firm's records who worked at a founder's past company (employments), with the overlap in days (null when dates are missing).",
       "destructive": false,
       "readOnly": true,
-      "module": "refs",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -6968,7 +6968,7 @@
       "description": "A deal's references: logged calls (kind, signal, note, day) and suggested names, with counts by kind and signal and your AI agent's…",
       "destructive": false,
       "readOnly": true,
-      "module": "refs",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -6985,7 +6985,7 @@
       "name": "refs.log",
       "description": "Log a reference call: --deal --person <id or email> or --name, --kind provided|backchannel|customer|expert, --signal…",
       "destructive": false,
-      "module": "refs",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -7040,7 +7040,7 @@
       "name": "refs.suggest",
       "description": "Suggest back-channel names: --suggestions '[{\"person\":\"<id or email>\",\"founder\":\"<founder id>\",\"company\":\"<shared company id>\",\"why\":\"Both…",
       "destructive": false,
-      "module": "refs",
+      "module": "diligence",
       "params": {
         "deal": {
           "type": "string",
@@ -7058,7 +7058,7 @@
       "name": "reports.letter-draft",
       "description": "Paragraphs of a frozen quarter's LP letter from the frozen numbers and verified facts, net beside gross, no forecasts or reserves (trigger…",
       "destructive": false,
-      "module": "reports",
+      "module": "quarters",
       "params": {
         "quarter": {
           "type": "string",
@@ -7077,7 +7077,7 @@
       "description": "One LP's capital account statement of a frozen quarter, with the fund's net and gross figures.",
       "destructive": false,
       "readOnly": true,
-      "module": "reports",
+      "module": "quarters",
       "params": {
         "quarter": {
           "type": "string",
@@ -7100,7 +7100,7 @@
       "description": "Every active portfolio company with its update request schedule (off, scheduled, requested, reminded, received; cadence, metrics…",
       "destructive": false,
       "readOnly": true,
-      "module": "requests",
+      "module": "board",
       "params": {
         "full": {
           "type": "boolean",
@@ -7113,7 +7113,7 @@
       "description": "One market brief: its sections (market overview, size, trends, key players, recent funding, risks, what it means for the firm) with [n]…",
       "destructive": false,
       "readOnly": true,
-      "module": "research",
+      "module": "news",
       "params": {
         "report": {
           "type": "string",
@@ -7131,7 +7131,7 @@
       "description": "Market briefs, newest first: title, topic, sector, status (requested, writing, ready, failed), summary, who asked.",
       "destructive": false,
       "readOnly": true,
-      "module": "research",
+      "module": "news",
       "params": {
         "limit": {
           "type": "number",
@@ -7147,7 +7147,7 @@
       "name": "research.save",
       "description": "Yours only (trigger market_brief): --report --sections '[{\"key\":\"overview\",\"body\":\"...",
       "destructive": false,
-      "module": "research",
+      "module": "news",
       "params": {
         "report": {
           "type": "string",
@@ -7179,7 +7179,7 @@
       "description": "Reserve plan of a fund: per holding needed (to hold target ownership), allocated, deployed and shortfall; fund totals against its callable…",
       "destructive": false,
       "readOnly": true,
-      "module": "reserves",
+      "module": "quarters",
       "params": {
         "fund": {
           "type": "string",
@@ -7195,7 +7195,7 @@
       "name": "reserves.plan-save",
       "description": "One holding's reserve plan: target ownership, rounds to follow, allocation and next-round assumptions, each with a source (else…",
       "destructive": false,
-      "module": "reserves",
+      "module": "quarters",
       "params": {
         "fund": {
           "type": "string",
@@ -7245,7 +7245,7 @@
       "description": "The reserve plan with changed targets, rounds, allocations or assumptions; nothing is saved.",
       "destructive": false,
       "readOnly": true,
-      "module": "reserves",
+      "module": "quarters",
       "params": {
         "fund": {
           "type": "string",
@@ -7266,7 +7266,7 @@
       "description": "Roles with their level per module (network, intake, pipeline, diligence, committee, portfolio, funds, lps, markets, settings), whether…",
       "destructive": false,
       "readOnly": true,
-      "module": "roles",
+      "module": "app",
       "params": {
         "full": {
           "type": "boolean",
@@ -7278,7 +7278,7 @@
       "name": "rounds.save",
       "description": "Add or change a portfolio company's round: day, type, pre and post money, raise, price, shares, summary cap table.",
       "destructive": false,
-      "module": "rounds",
+      "module": "portfolio",
       "params": {
         "round": {
           "type": "string",
@@ -7379,10 +7379,10 @@
     },
     {
       "name": "safe.preview",
-      "description": "Engine preview of a check (nothing stored): ownership at signing, implied price, and for SAFEs and notes the ownership after conversion at…",
+      "description": "Engine preview of a check (nothing stored): ownership at signing, implied price, and for SAFEs and notes the ownership after…",
       "destructive": false,
       "readOnly": true,
-      "module": "safe",
+      "module": "portfolio",
       "params": {
         "deal": {
           "type": "string",
@@ -7493,7 +7493,7 @@
       "description": "The current reserve plan beside each saved scenario: needed, allocated, available and shortfall.",
       "destructive": false,
       "readOnly": true,
-      "module": "scenarios",
+      "module": "quarters",
       "params": {
         "fund": {
           "type": "string",
@@ -7509,7 +7509,7 @@
       "name": "scenarios.save",
       "description": "Save a named reserve scenario (changed targets, rounds, allocations, sourced assumptions per holding) to compare.",
       "destructive": false,
-      "module": "scenarios",
+      "module": "quarters",
       "params": {
         "fund": {
           "type": "string",
@@ -7547,7 +7547,7 @@
       "description": "Scouts with their email, account, status and how many items they sent and how many advanced.",
       "destructive": false,
       "readOnly": true,
-      "module": "scouts",
+      "module": "intake",
       "params": {
         "status": {
           "type": "enum",
@@ -7569,7 +7569,7 @@
       "description": "Search funds, people, companies, deals, LPs and files the caller may see (each module adds its own records).",
       "destructive": false,
       "readOnly": true,
-      "module": "search",
+      "module": "app",
       "params": {
         "q": {
           "type": "string",
@@ -7588,9 +7588,9 @@
     },
     {
       "name": "securities.save",
-      "description": "Add or change a security of a holding: kind, class, day, shares, cost, cap, discount, interest, liquidation preference, participation…",
+      "description": "Add or change a security of a holding: kind, class, day, shares, cost, cap, discount, interest, liquidation preference…",
       "destructive": false,
-      "module": "securities",
+      "module": "portfolio",
       "params": {
         "security": {
           "type": "string",
@@ -7683,7 +7683,7 @@
       "description": "Firm settings: name, base currency, zone, date style, your AI agent's autonomy, whether it sees LP data, its triggers (agent_triggers) and…",
       "destructive": false,
       "readOnly": true,
-      "module": "settings",
+      "module": "app",
       "params": {
         "full": {
           "type": "boolean",
@@ -7696,7 +7696,7 @@
       "description": "The firm's logo image (the logo_url of auth.me and settings.get).",
       "destructive": false,
       "readOnly": true,
-      "module": "settings",
+      "module": "app",
       "params": {
         "v": {
           "type": "string",
@@ -7713,7 +7713,7 @@
       "description": "Whether Venture OS still needs its first-run setup (no accounts yet), with the time zones it knows.",
       "destructive": false,
       "readOnly": true,
-      "module": "setup",
+      "module": "app",
       "params": {
         "full": {
           "type": "boolean",
@@ -7725,7 +7725,7 @@
       "name": "signals.add",
       "description": "Add a candidate to a radar from your research: --name or --domain, --summary (one line on the fit), --source_url (required), --kind…",
       "destructive": false,
-      "module": "signals",
+      "module": "radars",
       "params": {
         "radar": {
           "type": "string",
@@ -7815,7 +7815,7 @@
       "description": "Signals of a radar or thesis: open by default (candidates first, then new ones waiting for screening), each with source link, structured…",
       "destructive": false,
       "readOnly": true,
-      "module": "signals",
+      "module": "radars",
       "params": {
         "radar": {
           "type": "string",
@@ -7864,7 +7864,7 @@
       "name": "signals.screen",
       "description": "Your verdict on new signals: --items '[{\"id\":\"...\",\"keep\":true,\"summary\":\"one…",
       "destructive": false,
-      "module": "signals",
+      "module": "radars",
       "params": {
         "items": {
           "type": "string",
@@ -7877,7 +7877,7 @@
       "name": "statements.explain",
       "description": "Explain one difference of a statement (timing, a fee true-up, a missing receipt...).",
       "destructive": false,
-      "module": "statements",
+      "module": "capital",
       "params": {
         "statement": {
           "type": "string",
@@ -7898,10 +7898,10 @@
     },
     {
       "name": "statements.get",
-      "description": "One statement: its rows and every difference against the books (ours, theirs, the difference, a suggested payment match, explanation…",
+      "description": "One statement: its rows and every difference against the books (ours, theirs, the difference, a suggested payment…",
       "destructive": false,
       "readOnly": true,
-      "module": "statements",
+      "module": "capital",
       "params": {
         "statement": {
           "type": "string",
@@ -7916,9 +7916,9 @@
     },
     {
       "name": "statements.import",
-      "description": "Import an administrator's capital account statement (columns lp, contributed, distributed, recallable, nav) or a bank statement (day…",
+      "description": "Import an administrator's capital account statement (columns lp, contributed, distributed, recallable, nav) or a bank…",
       "destructive": false,
-      "module": "statements",
+      "module": "capital",
       "params": {
         "fund": {
           "type": "string",
@@ -7972,7 +7972,7 @@
       "description": "Imported administrator and bank statements of a fund with their open differences.",
       "destructive": false,
       "readOnly": true,
-      "module": "statements",
+      "module": "capital",
       "params": {
         "fund": {
           "type": "string",
@@ -7989,7 +7989,7 @@
       "description": "Tasks: mine (default), on a record (--ref_collection --ref_id), or all; open by default, by due day.",
       "destructive": false,
       "readOnly": true,
-      "module": "todos",
+      "module": "next",
       "params": {
         "view": {
           "type": "enum",
@@ -8040,7 +8040,7 @@
       "name": "tasks.save",
       "description": "Open a task (no --task) or change one.",
       "destructive": false,
-      "module": "todos",
+      "module": "next",
       "params": {
         "task": {
           "type": "string",
@@ -8246,7 +8246,7 @@
       "name": "triage.facts-save",
       "description": "Save what the deck says.",
       "destructive": false,
-      "module": "triage",
+      "module": "intake",
       "params": {
         "item": {
           "type": "string",
@@ -8284,7 +8284,7 @@
       "description": "An item against every active thesis: each criterion met, unmet or unknown from the facts (unknown is never unmet; no score).",
       "destructive": false,
       "readOnly": true,
-      "module": "triage",
+      "module": "intake",
       "params": {
         "item": {
           "type": "string",
@@ -8301,7 +8301,7 @@
       "name": "triage.start",
       "description": "Start reading an item (its step becomes Reading).",
       "destructive": false,
-      "module": "triage",
+      "module": "intake",
       "params": {
         "item": {
           "type": "string",
@@ -8426,7 +8426,7 @@
       "description": "Saved views of a list or board (the caller's own and shared ones).",
       "destructive": false,
       "readOnly": true,
-      "module": "views",
+      "module": "next",
       "params": {
         "page": {
           "type": "string",
@@ -8444,7 +8444,7 @@
       "description": "Vote status: per item, how many may vote, how many voted, who has voted (never what), and whether it is revealed.",
       "destructive": false,
       "readOnly": true,
-      "module": "votes",
+      "module": "committee",
       "params": {
         "item": {
           "type": "string",
@@ -8462,10 +8462,10 @@
     },
     {
       "name": "waterfall.preview",
-      "description": "What a gross distribution would pay the GP and the LPs under the fund's waterfall (an estimate until the administrator confirms).",
+      "description": "What a gross distribution would pay the GP and the LPs under the fund's waterfall (an estimate until the administrator…",
       "destructive": false,
       "readOnly": true,
-      "module": "waterfall",
+      "module": "capital",
       "params": {
         "fund": {
           "type": "string",

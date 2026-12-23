@@ -54,41 +54,6 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `entries` | 3 | `entries` |
 | `categories` | 2 | `categories` |
 
-## Entities
-
-See `reference/requirements.md` § Data Requirements.
-
-## Operations
-
-Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Every operation below runs on the server in the app's own code: the handler its screens use where they call one, otherwise a server copy of exactly what the screens do.
-
-### habits
-
-- `habits.clear-entries` *(destructive)* — Delete ALL daily entries of one habit (its full history) and return how many were removed. Params: `habit_id` (string, required).
-- `habits.get` *(read-only)* — One habit's detail panel: settings, today's entry, current and best streak, 30-day rate, total completions and the 30-day trend. Params: `habit_id` (string, required).
-- `habits.history` *(read-only)* — One habit's heatmap: value, completed, intensity and note per day for the last N days. Lists only days with a value or note unless all_days. Params: `habit_id` (string, required), `days` (number), `all_days` (boolean).
-- `habits.create` — Add a habit (the New habit form). count/duration need a target. The open app shows it after a reload; tell the person. Params: `name` (string, required), `type` (binary|count|duration|negative), `target` (number), `unit` (string), `description` (string), `color` (#EF4444|#F97316|#F59E0B|#EAB308|#84CC16|#22C55E|#10B981|#14B8A6|#06B6D4|#0EA5E9|#3B82F6|#6366F1|#8B5CF6|#A855F7|#D946EF|#EC4899|#F43F5E|#737373), `icon` (Activity|AlarmClock|Apple|Ban|Banana|Bath|Bed|BellRing|Bike|Book|Brain|Briefcase|Brush|Calendar|CheckCircle2|ChefHat|Cigarette|Circle|Coffee|Compass|Croissant|Crown|Dog|Droplet|Dumbbell|Edit3|Feather|Flame|Flower2|Footprints|Gamepad2|Gem|Gift|GlassWater|Globe2|GraduationCap|Guitar|Hammer|Hand|HandCoins|Headphones|Heart|HeartPulse|Home|IceCream|Languages|Laptop|Leaf|Lightbulb|MessagesSquare|Mic|Microscope|Moon|MountainSnow|Music|Notebook|Paintbrush|Palette|Pencil|Pizza|Plane|Plus|Salad|Scale|ScrollText|ShieldCheck|ShoppingBag|ShowerHead|Smile|Sofa|Sparkles|Sprout|Stethoscope|Sun|SunMedium|Target|Tent|Timer|ToyBrick|TreeDeciduous|Trophy|Tv|Umbrella|Wallet|Waves|Wifi|Wind|Wine|Zap), `category_id` (string).
-- `habits.update` — Edit a habit (the Edit habit form); only the params you pass change. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required), `name` (string), `type` (binary|count|duration|negative), `target` (number), `unit` (string), `description` (string), `color` (#EF4444|#F97316|#F59E0B|#EAB308|#84CC16|#22C55E|#10B981|#14B8A6|#06B6D4|#0EA5E9|#3B82F6|#6366F1|#8B5CF6|#A855F7|#D946EF|#EC4899|#F43F5E|#737373), `icon` (Activity|AlarmClock|Apple|Ban|Banana|Bath|Bed|BellRing|Bike|Book|Brain|Briefcase|Brush|Calendar|CheckCircle2|ChefHat|Cigarette|Circle|Coffee|Compass|Croissant|Crown|Dog|Droplet|Dumbbell|Edit3|Feather|Flame|Flower2|Footprints|Gamepad2|Gem|Gift|GlassWater|Globe2|GraduationCap|Guitar|Hammer|Hand|HandCoins|Headphones|Heart|HeartPulse|Home|IceCream|Languages|Laptop|Leaf|Lightbulb|MessagesSquare|Mic|Microscope|Moon|MountainSnow|Music|Notebook|Paintbrush|Palette|Pencil|Pizza|Plane|Plus|Salad|Scale|ScrollText|ShieldCheck|ShoppingBag|ShowerHead|Smile|Sofa|Sparkles|Sprout|Stethoscope|Sun|SunMedium|Target|Tent|Timer|ToyBrick|TreeDeciduous|Trophy|Tv|Umbrella|Wallet|Waves|Wifi|Wind|Wine|Zap), `category_id` (string).
-- `habits.archive` — Archive a habit (hidden from list and dashboard, history kept) or bring it back with archived=false. Shows in the open app after a reload. Params: `habit_id` (string, required), `archived` (boolean).
-- `habits.reorder` — Set the list order: habit ids top first (pass every active habit). The open app shows it after a reload; tell the person. Params: `habit_ids` (string, required).
-- `habits.delete` *(destructive)* — Delete a habit and all of its history. Cannot be undone. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required).
-
-### app
-
-- `app.guide` *(read-only)* — START HERE: what the app is, habit types, how days, completion and streaks work, valid colours and icons, and recipes for common jobs.
-- `app.state` *(read-only)* — The main screen: done today, this week's rate, streaks of 7+ days, top streak, category chips, each habit with today's value and streak. Params: `search` (string), `category_id` (string), `include_archived` (boolean).
-
-### entries
-
-- `entries.set` — Set a day's value and/or note (default today; last 365 days). Binary takes 0 or 1. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required), `day` (string), `value` (number), `note` (string).
-- `entries.mark` — Mark a day done (binary 1, count/duration its target) or not done (0); default today. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required), `done` (boolean, required), `day` (string).
-- `entries.add` — Add to a count/duration habit's day value (negative subtracts, never below 0); default today. Shows in the open app after a reload. Params: `habit_id` (string, required), `amount` (number), `day` (string).
-
-### categories
-
-- `categories.create` — Add a category (name and palette colour); it goes last among the chips. The open app shows it after a reload; tell the person. Params: `name` (string, required), `color` (#EF4444|#F97316|#F59E0B|#EAB308|#84CC16|#22C55E|#10B981|#14B8A6|#06B6D4|#0EA5E9|#3B82F6|#6366F1|#8B5CF6|#A855F7|#D946EF|#EC4899|#F43F5E|#737373).
-- `categories.delete` *(destructive)* — Delete a category; its habits become Uncategorized (they and their history are kept). Shows in the open app after a reload. Params: `category_id` (string, required).
-
 ## Conventions
 
 ### Rules
@@ -144,6 +109,49 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 - **Unarchiving.** The app never lists archived habits, so a person cannot reach its Unarchive button. `habits.archive --archived false` is the only way back besides a raw `data` update.
 - **`habits.clear-entries`** deletes a habit's whole history but keeps the habit. No screen calls it.
 - **Hooks.** On a live instance hooks do not hot-reload (`pb-serve.mjs` passes `--hooksWatch=false` outside dev), so restart the app after a hook change. `require()` costs about a millisecond per call, so `lib_agent.js` is required once per handler, never inside loops. Query results are Go slices: they are copied with `Array.from()` before sorting.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations; Changing this app (its code).
+
+## Entities
+
+See `reference/requirements.md` § Data Requirements.
+
+## Operations
+
+Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Every operation below runs on the server in the app's own code: the handler its screens use where they call one, otherwise a server copy of exactly what the screens do.
+
+### habits
+
+- `habits.clear-entries` *(destructive)* — Delete ALL daily entries of one habit (its full history) and return how many were removed. Params: `habit_id` (string, required).
+- `habits.get` *(read-only)* — One habit's detail panel: settings, today's entry, current and best streak, 30-day rate, total completions and the 30-day trend. Params: `habit_id` (string, required).
+- `habits.history` *(read-only)* — One habit's heatmap: value, completed, intensity and note per day for the last N days. Lists only days with a value or note unless all_days. Params: `habit_id` (string, required), `days` (number), `all_days` (boolean).
+- `habits.create` — Add a habit (the New habit form). count/duration need a target. The open app shows it after a reload; tell the person. Params: `name` (string, required), `type` (binary|count|duration|negative), `target` (number), `unit` (string), `description` (string), `color` (#EF4444|#F97316|#F59E0B|#EAB308|#84CC16|#22C55E|#10B981|#14B8A6|#06B6D4|#0EA5E9|#3B82F6|#6366F1|#8B5CF6|#A855F7|#D946EF|#EC4899|#F43F5E|#737373), `icon` (Activity|AlarmClock|Apple|Ban|Banana|Bath|Bed|BellRing|Bike|Book|Brain|Briefcase|Brush|Calendar|CheckCircle2|ChefHat|Cigarette|Circle|Coffee|Compass|Croissant|Crown|Dog|Droplet|Dumbbell|Edit3|Feather|Flame|Flower2|Footprints|Gamepad2|Gem|Gift|GlassWater|Globe2|GraduationCap|Guitar|Hammer|Hand|HandCoins|Headphones|Heart|HeartPulse|Home|IceCream|Languages|Laptop|Leaf|Lightbulb|MessagesSquare|Mic|Microscope|Moon|MountainSnow|Music|Notebook|Paintbrush|Palette|Pencil|Pizza|Plane|Plus|Salad|Scale|ScrollText|ShieldCheck|ShoppingBag|ShowerHead|Smile|Sofa|Sparkles|Sprout|Stethoscope|Sun|SunMedium|Target|Tent|Timer|ToyBrick|TreeDeciduous|Trophy|Tv|Umbrella|Wallet|Waves|Wifi|Wind|Wine|Zap), `category_id` (string).
+- `habits.update` — Edit a habit (the Edit habit form); only the params you pass change. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required), `name` (string), `type` (binary|count|duration|negative), `target` (number), `unit` (string), `description` (string), `color` (#EF4444|#F97316|#F59E0B|#EAB308|#84CC16|#22C55E|#10B981|#14B8A6|#06B6D4|#0EA5E9|#3B82F6|#6366F1|#8B5CF6|#A855F7|#D946EF|#EC4899|#F43F5E|#737373), `icon` (Activity|AlarmClock|Apple|Ban|Banana|Bath|Bed|BellRing|Bike|Book|Brain|Briefcase|Brush|Calendar|CheckCircle2|ChefHat|Cigarette|Circle|Coffee|Compass|Croissant|Crown|Dog|Droplet|Dumbbell|Edit3|Feather|Flame|Flower2|Footprints|Gamepad2|Gem|Gift|GlassWater|Globe2|GraduationCap|Guitar|Hammer|Hand|HandCoins|Headphones|Heart|HeartPulse|Home|IceCream|Languages|Laptop|Leaf|Lightbulb|MessagesSquare|Mic|Microscope|Moon|MountainSnow|Music|Notebook|Paintbrush|Palette|Pencil|Pizza|Plane|Plus|Salad|Scale|ScrollText|ShieldCheck|ShoppingBag|ShowerHead|Smile|Sofa|Sparkles|Sprout|Stethoscope|Sun|SunMedium|Target|Tent|Timer|ToyBrick|TreeDeciduous|Trophy|Tv|Umbrella|Wallet|Waves|Wifi|Wind|Wine|Zap), `category_id` (string).
+- `habits.archive` — Archive a habit (hidden from list and dashboard, history kept) or bring it back with archived=false. Shows in the open app after a reload. Params: `habit_id` (string, required), `archived` (boolean).
+- `habits.reorder` — Set the list order: habit ids top first (pass every active habit). The open app shows it after a reload; tell the person. Params: `habit_ids` (string, required).
+- `habits.delete` *(destructive)* — Delete a habit and all of its history. Cannot be undone. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required).
+
+### app
+
+- `app.guide` *(read-only)* — START HERE: what the app is, habit types, how days, completion and streaks work, valid colours and icons, and recipes for common jobs.
+- `app.state` *(read-only)* — The main screen: done today, this week's rate, streaks of 7+ days, top streak, category chips, each habit with today's value and streak. Params: `search` (string), `category_id` (string), `include_archived` (boolean).
+
+### entries
+
+- `entries.set` — Set a day's value and/or note (default today; last 365 days). Binary takes 0 or 1. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required), `day` (string), `value` (number), `note` (string).
+- `entries.mark` — Mark a day done (binary 1, count/duration its target) or not done (0); default today. The open app shows it after a reload; tell the person. Params: `habit_id` (string, required), `done` (boolean, required), `day` (string).
+- `entries.add` — Add to a count/duration habit's day value (negative subtracts, never below 0); default today. Shows in the open app after a reload. Params: `habit_id` (string, required), `amount` (number), `day` (string).
+
+### categories
+
+- `categories.create` — Add a category (name and palette colour); it goes last among the chips. The open app shows it after a reload; tell the person. Params: `name` (string, required), `color` (#EF4444|#F97316|#F59E0B|#EAB308|#84CC16|#22C55E|#10B981|#14B8A6|#06B6D4|#0EA5E9|#3B82F6|#6366F1|#8B5CF6|#A855F7|#D946EF|#EC4899|#F43F5E|#737373).
+- `categories.delete` *(destructive)* — Delete a category; its habits become Uncategorized (they and their history are kept). Shows in the open app after a reload. Params: `category_id` (string, required).
+
+## Changing this app
+
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

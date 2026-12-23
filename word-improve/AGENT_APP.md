@@ -56,51 +56,7 @@ Every operation and every collection an agent can reach belongs to one module. `
 - **`ai`:** `ai.generate` is the plumbing the person's screen uses for its
   model call. An agent never needs it.
 
-## Entities
-
-One collection holds everything. Each improvement run is one `sessions`
-record, and its variants and merge rows are stored on it as JSON. Field
-types and limits are in `reference/requirements.md` § Data Requirements.
-
-| Field | Meaning |
-|-------|---------|
-| `title` | The display name. Set once from the model's 3–6 word title, or from `"<first line> (stub)"` when no model answered, if the session has none yet. Renaming changes it. When it is empty, screens show the first line of the text. |
-| `original_text` | The pasted text, exactly as given |
-| `mode` | `improve`, `tone_shift` or `custom` |
-| `tone` | One of Formal, Casual, Persuasive, Concise, Friendly, Academic with `tone_shift`; otherwise empty |
-| `custom_instruction` | The instruction with `custom`; otherwise empty |
-| `variant_count` | 2–5 |
-| `status` | `draft` (no variants yet), `variants_ready`, `compiled` (variants written and the result compiled; this follows every generation and pick) |
-| `variants` | `[{idx, text}]`: the whole-text rewrites, one per variant (raw data only; no screen shows them) |
-| `segments` | The merge rows, in order. Each row is `{kind, choices: [{source, text, note}], selection, position}`. `kind` is `conflict`, `addition` or `auto` (all variants agree). An `auto` row whose text is `"\n\n"` is a paragraph break. |
-| `compiled_text` | The compiled result as last saved |
-| `created` / `updated` | Server-set. The list is sorted newest `updated` first. |
-
-Read sessions through the operations, which return them the way the screens
-show them. `a2app <app> data sessions get <id>` shows the raw record,
-including the stored `variants`.
-
-## Operations
-
-Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Every operation below runs on the server in the app's own code: the handler its screens use where they call one, otherwise a server copy of exactly what the screens do.
-
-### ai
-
-- `ai.generate` — Run one prompt through the host's language model and return the raw text (empty string when no language model is connected). Used to produce the whole-text rewrite variants. Params: `system` (string), `prompt` (string, required).
-
-### integrations
-
-- `integrations.status` *(read-only)* — Whether a language model is connected (CraftBot's bridge or a running framework bridge), so the screen can show an honest LLM-available banner.
-
-### sessions
-
-- `sessions.list` *(read-only)* — Your improvement sessions, newest first: id, title, status, mode, tone and variant count, as the sidebar lists them.
-- `sessions.get` *(read-only)* — One session as the merge view shows it: numbered conflicts with their choices (original, A, B...), additions, picks left, and the compiled text. Params: `session_id` (string, required).
-- `sessions.result` *(read-only)* — The compiled result: the final text (what Copy copies), the word diff against the original, words added and removed. Params: `session_id` (string, required).
-- `sessions.create` — Start a session: the text, a mode and 2-5 variants; the LLM writes the variants, which can take minutes. If the call times out, do not retry: check sessions.list. Params: `text` (string, required), `mode` (improve|tone_shift|custom), `tone` (Formal|Casual|Persuasive|Concise|Friendly|Academic), `instruction` (string), `variants` (number).
-- `sessions.regenerate` *(destructive)* — Ask the LLM for fresh variants of a session; replaces every pick and the compiled result. Can take minutes; if it times out, do not retry: check sessions.get. Params: `session_id` (string, required).
-- `sessions.pick` — Pick a version for a conflict (original, A-E, or none to unpick) or include/skip an addition; the compiled text updates. Params: `session_id` (string, required), `position` (number), `choice` (string), `picks` (json).
-- `sessions.delete` *(destructive)* — Delete a session for good. Params: `session_id` (string, required).
+## Conventions
 
 ### The common jobs
 
@@ -186,12 +142,6 @@ result}`. Refusals carry the app's message:
 - 409: the session has no variants yet, the row offers no choice, or the
   card cannot be picked.
 
-### Work the app asks for
-
-None. The app queues no tasks for agents (`events.json` declares no events).
-
-## Conventions
-
 ### The language model
 
 - **How the ops reach a model.** `sessions.create` and `sessions.regenerate`
@@ -266,6 +216,64 @@ the UI never changes the mode, tone, instruction, variant count, text,
 `variants`, `segments`, `compiled_text` or `status`. The operations are the
 only way those change, and they keep them consistent. `data sessions
 delete` would skip the person's approval; use `sessions.delete`.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
+## Entities
+
+One collection holds everything. Each improvement run is one `sessions`
+record, and its variants and merge rows are stored on it as JSON. Field
+types and limits are in `reference/requirements.md` § Data Requirements.
+
+| Field | Meaning |
+|-------|---------|
+| `title` | The display name. Set once from the model's 3–6 word title, or from `"<first line> (stub)"` when no model answered, if the session has none yet. Renaming changes it. When it is empty, screens show the first line of the text. |
+| `original_text` | The pasted text, exactly as given |
+| `mode` | `improve`, `tone_shift` or `custom` |
+| `tone` | One of Formal, Casual, Persuasive, Concise, Friendly, Academic with `tone_shift`; otherwise empty |
+| `custom_instruction` | The instruction with `custom`; otherwise empty |
+| `variant_count` | 2–5 |
+| `status` | `draft` (no variants yet), `variants_ready`, `compiled` (variants written and the result compiled; this follows every generation and pick) |
+| `variants` | `[{idx, text}]`: the whole-text rewrites, one per variant (raw data only; no screen shows them) |
+| `segments` | The merge rows, in order. Each row is `{kind, choices: [{source, text, note}], selection, position}`. `kind` is `conflict`, `addition` or `auto` (all variants agree). An `auto` row whose text is `"\n\n"` is a paragraph break. |
+| `compiled_text` | The compiled result as last saved |
+| `created` / `updated` | Server-set. The list is sorted newest `updated` first. |
+
+Read sessions through the operations, which return them the way the screens
+show them. `a2app <app> data sessions get <id>` shows the raw record,
+including the stored `variants`.
+
+## Operations
+
+Call an operation with `a2app <app> <module> <operation> --param value` (`<app>` is the app directory, its id or its name). A destructive one first answers `approval_required` with an approval key: ask the person, then repeat the call with `--approve <key>`. `a2app <app> --find <word>` locates an operation by name. Every operation below runs on the server in the app's own code: the handler its screens use where they call one, otherwise a server copy of exactly what the screens do.
+
+### ai
+
+- `ai.generate` — Run one prompt through the host's language model and return the raw text (empty string when no language model is connected). Used to produce the whole-text rewrite variants. Params: `system` (string), `prompt` (string, required).
+
+### integrations
+
+- `integrations.status` *(read-only)* — Whether a language model is connected (CraftBot's bridge or a running framework bridge), so the screen can show an honest LLM-available banner.
+
+### sessions
+
+- `sessions.list` *(read-only)* — Your improvement sessions, newest first: id, title, status, mode, tone and variant count, as the sidebar lists them.
+- `sessions.get` *(read-only)* — One session as the merge view shows it: numbered conflicts with their choices (original, A, B...), additions, picks left, and the compiled text. Params: `session_id` (string, required).
+- `sessions.result` *(read-only)* — The compiled result: the final text (what Copy copies), the word diff against the original, words added and removed. Params: `session_id` (string, required).
+- `sessions.create` — Start a session: the text, a mode and 2-5 variants; the LLM writes the variants, which can take minutes. If the call times out, do not retry: check sessions.list. Params: `text` (string, required), `mode` (improve|tone_shift|custom), `tone` (Formal|Casual|Persuasive|Concise|Friendly|Academic), `instruction` (string), `variants` (number).
+- `sessions.regenerate` *(destructive)* — Ask the LLM for fresh variants of a session; replaces every pick and the compiled result. Can take minutes; if it times out, do not retry: check sessions.get. Params: `session_id` (string, required).
+- `sessions.pick` — Pick a version for a conflict (original, A-E, or none to unpick) or include/skip an addition; the compiled text updates. Params: `session_id` (string, required), `position` (number), `choice` (string), `picks` (json).
+- `sessions.delete` *(destructive)* — Delete a session for good. Params: `session_id` (string, required).
+
+### Work the app asks for
+
+None. The app queues no tasks for agents (`events.json` declares no events).
+
+## Changing this app
+
+For whoever changes the app's code. Working the app does not need it.
 
 ### Code map
 

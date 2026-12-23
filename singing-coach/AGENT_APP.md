@@ -87,6 +87,48 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `models` | 1 | — |
 | `records` | 0 | `tracks`, `checkins` |
 
+## Conventions
+
+### The frontend
+
+- `App.tsx`: layout, routes (`#/today`, `#/learn`, `#/train`, `#/library?song=`, `#/reference?tab=`, `#/practice?song=&from=&to=&mode=&tempo=&key=&block=`, `#/practice?gen=<exercise>` or `?ex=<lesson.step>` with `&back=`, `#/coach`, `#/settings?section=`), the Practice button (the next plan block), first-run dialog.
+- `music/`: `pitch.ts` (McLeod pitch method, worklet source), `mic.ts` (capture without echo cancellation, voicing hysteresis, smoothing, octave guard, noise floor), `audio.ts` (the formant guide voice, piano accompaniment, drone, click; one AudioContext shared with the microphone), `judge.ts` (note, phrase and take judgements), `engine.ts` (listen, echo, sing, solo on the audio clock), `dial.ts` (the Voice Dial on two canvases), `lane.ts` (the pitch lane), `sheet.ts` (VexFlow with lyrics), `generate.ts` (vocalises, sight-singing 1-30, drone, harmony and unaccompanied exercises in the singer's range), `spec.ts`, `transpose.ts`, `play.ts`, `staffmini.ts`, `tone.ts` (brightness and clarity for the tone lab), `analysis.ts` with `transcribe.worker.ts` (a recording, or its separated parts → the sung notes in seconds, the beats, metre, bar 1, key, tuning and chords), `separate.ts` (Demucs: its spectrogram in and out, segments cross-faded), `stems.worker.ts` (separate, listen, hear the words, keep the parts), `models.ts` (the model files in parts, the browser cache), `opus.ts` (Ogg Opus by WebCodecs, else WAV), `lyrics.ts` (heard words as lines, text matched back to their times, syllables of letters and of Japanese, Chinese and Korean, laid on the notes by time), `songdoc.ts` (the song as the editor holds it, keys and transposition, shifting words), `editplay.ts` (playing it), `backing.ts` (a recording decoded once, song quarter ↔ recording seconds), `recording.ts` (the grid the person corrects, words into syllables under the notes, the backing map), `musicxml.ts` (ABC, MusicXML with lyrics and a piano part, and UltraStar in, notes from a recording (`fromNotes`), on a 48-ticks-a-quarter grid with tuplets and ties; chords worked out when a file names none: harmony.ts over piano and melody, else a melody harmoniser (the key's chords scored on strong beats, common progressions, a cadence home; Krumhansl–Schmuckler key finding for UltraStar); UltraStar out), `theory.ts`, `harmony.ts`.
+- `learn/`: lesson schema, 13 content units, glossary and vowel table, widgets, `useSing.ts` (sung tasks), drills, the drill runner, the lesson player, figures.
+- `pages/`: `Today.tsx`, `Learn.tsx`, `Train.tsx`, `Library.tsx`, `Practice.tsx`, `Reference.tsx`, `Coach.tsx`, `Settings.tsx`.
+- `components/`: `Sidebar.tsx`, `ui.tsx`, `charts.tsx` (count-up, sparkline, practice chart, week dial, calendar dots, ring, contour, range bar, voice map, ladders, bar errors), `CheckIn.tsx`, `VoiceSetup.tsx` (microphone, timing, range test), `Onboarding.tsx`, `practice/` (`VoiceDial.tsx`, `BarStrip.tsx`, `SheetView.tsx`, `ResultCard.tsx`), `library/` (`AddSong.tsx`, `SongPanel.tsx`, `NotationEditor.tsx`).
+- `theme.css`: `--sc-*` tokens from the kit's `--agent-app-*`, the voice accent, motion (off under reduced motion).
+- Drawing runs from one requestAnimationFrame loop on the practice page (engine frame, dial, lane or sheet, bar strip, readouts) without React renders.
+
+### External data
+
+None. Everything stays on this computer: the guide voice, piano and drone
+are synthesised, the sheet music font is bundled, the microphone is
+analysed in the browser, recordings are kept only when the person asks.
+
+### Background jobs
+
+- `sc_tick` (every minute): the starter library (all of it on a fresh install, new additions after an update); sessions quiet for 20 minutes closed; reviews asked for closed sessions of 3 minutes or more.
+
+### Gotchas
+
+- The microphone needs `microphone` in the host frame's `allow` list; when blocked the app offers "Open in its own tab". Nothing touches the microphone or audio on page load.
+- Capture turns off echo cancellation, noise suppression and auto gain (they bend pitch); speakers therefore leak the guide into the microphone, so with speakers the guide gives the start note only.
+- Browsers start audio only after a gesture; `audio.unlockOnGesture()` resumes the context on the first one.
+- Hooks do not hot-reload: restart the app after a hook change.
+- `lib_abc.js`, `lib_curriculum.js` and `lib_starter.js` are plain JavaScript and run in node for tests: parse every starter song and lesson example after changing them.
+- Never call `.reverse()` on what `findRecordsByFilter` returns: copy with `Array.from` first.
+- The system rate limit is 300 `/api/ops/` calls a minute, shared with the agent: one `runs.save` per take.
+- Days are local calendar days of the machine.
+- The model has a version (`model.v`, now 3: melody, lyrics, phrases, range); `songs.open` re-parses older ones.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: The person's own actions; Entities; Operations, with the work the app asks for; Changing this app (its code).
+
+## The person's own actions
+
+These run only from the app's screens and are not offered to agents: `app.ui`, `settings.update`, `voice.test`, `health.checkin`, `songs.open`, `songs.transpose`, `songs.backing`, `songs.remove`, `songs.restore`, `songs.reset`, `runs.save`, `runs.dispute`, `runs.track`, `runs.forget-audio`, `sessions.end`, `coach.send`, `coach.read`, `coach.retry`, `plan.start`, `plan.done`, `plan.reset`, `learn.lesson`, `drills.save`.
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -189,10 +231,6 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 ### models
 
 - `models.part` *(read-only)* — One 16 MB part of a model file the page uses to turn a recording into a song: Demucs (voice and music apart) and Whisper (the words), fetched once from Hugging Face at a pinned revision and kept on this computer. Answers bytes, not JSON; the page asks for these, an agent has no need to. Params: `f` (string, required), `i` (number, required).
-
-### The person's own actions
-
-These run only from the app's screens and are not offered to agents: `app.ui`, `settings.update`, `voice.test`, `health.checkin`, `songs.open`, `songs.transpose`, `songs.backing`, `songs.remove`, `songs.restore`, `songs.reset`, `runs.save`, `runs.dispute`, `runs.track`, `runs.forget-audio`, `sessions.end`, `coach.send`, `coach.read`, `coach.retry`, `plan.start`, `plan.done`, `plan.reset`, `learn.lesson`, `drills.save`.
 
 ### Work the app asks for
 
@@ -301,39 +339,9 @@ logic in `lib_abc.js`, `lib_model.js`, `lib_voice.js`, `lib_health.js`,
 `lib_stats.js`, `lib_app.js`, `lib_guide.js`, `lib_starter.js`,
 `lib_curriculum.js`, `lib_learn.js`, `lib_rules.js`, `lib_util.js`.
 
-## Conventions
+## Changing this app
 
-### The frontend
-
-- `App.tsx`: layout, routes (`#/today`, `#/learn`, `#/train`, `#/library?song=`, `#/reference?tab=`, `#/practice?song=&from=&to=&mode=&tempo=&key=&block=`, `#/practice?gen=<exercise>` or `?ex=<lesson.step>` with `&back=`, `#/coach`, `#/settings?section=`), the Practice button (the next plan block), first-run dialog.
-- `music/`: `pitch.ts` (McLeod pitch method, worklet source), `mic.ts` (capture without echo cancellation, voicing hysteresis, smoothing, octave guard, noise floor), `audio.ts` (the formant guide voice, piano accompaniment, drone, click; one AudioContext shared with the microphone), `judge.ts` (note, phrase and take judgements), `engine.ts` (listen, echo, sing, solo on the audio clock), `dial.ts` (the Voice Dial on two canvases), `lane.ts` (the pitch lane), `sheet.ts` (VexFlow with lyrics), `generate.ts` (vocalises, sight-singing 1-30, drone, harmony and unaccompanied exercises in the singer's range), `spec.ts`, `transpose.ts`, `play.ts`, `staffmini.ts`, `tone.ts` (brightness and clarity for the tone lab), `analysis.ts` with `transcribe.worker.ts` (a recording, or its separated parts → the sung notes in seconds, the beats, metre, bar 1, key, tuning and chords), `separate.ts` (Demucs: its spectrogram in and out, segments cross-faded), `stems.worker.ts` (separate, listen, hear the words, keep the parts), `models.ts` (the model files in parts, the browser cache), `opus.ts` (Ogg Opus by WebCodecs, else WAV), `lyrics.ts` (heard words as lines, text matched back to their times, syllables of letters and of Japanese, Chinese and Korean, laid on the notes by time), `songdoc.ts` (the song as the editor holds it, keys and transposition, shifting words), `editplay.ts` (playing it), `backing.ts` (a recording decoded once, song quarter ↔ recording seconds), `recording.ts` (the grid the person corrects, words into syllables under the notes, the backing map), `musicxml.ts` (ABC, MusicXML with lyrics and a piano part, and UltraStar in, notes from a recording (`fromNotes`), on a 48-ticks-a-quarter grid with tuplets and ties; chords worked out when a file names none: harmony.ts over piano and melody, else a melody harmoniser (the key's chords scored on strong beats, common progressions, a cadence home; Krumhansl–Schmuckler key finding for UltraStar); UltraStar out), `theory.ts`, `harmony.ts`.
-- `learn/`: lesson schema, 13 content units, glossary and vowel table, widgets, `useSing.ts` (sung tasks), drills, the drill runner, the lesson player, figures.
-- `pages/`: `Today.tsx`, `Learn.tsx`, `Train.tsx`, `Library.tsx`, `Practice.tsx`, `Reference.tsx`, `Coach.tsx`, `Settings.tsx`.
-- `components/`: `Sidebar.tsx`, `ui.tsx`, `charts.tsx` (count-up, sparkline, practice chart, week dial, calendar dots, ring, contour, range bar, voice map, ladders, bar errors), `CheckIn.tsx`, `VoiceSetup.tsx` (microphone, timing, range test), `Onboarding.tsx`, `practice/` (`VoiceDial.tsx`, `BarStrip.tsx`, `SheetView.tsx`, `ResultCard.tsx`), `library/` (`AddSong.tsx`, `SongPanel.tsx`, `NotationEditor.tsx`).
-- `theme.css`: `--sc-*` tokens from the kit's `--agent-app-*`, the voice accent, motion (off under reduced motion).
-- Drawing runs from one requestAnimationFrame loop on the practice page (engine frame, dial, lane or sheet, bar strip, readouts) without React renders.
-
-### External data
-
-None. Everything stays on this computer: the guide voice, piano and drone
-are synthesised, the sheet music font is bundled, the microphone is
-analysed in the browser, recordings are kept only when the person asks.
-
-### Background jobs
-
-- `sc_tick` (every minute): the starter library (all of it on a fresh install, new additions after an update); sessions quiet for 20 minutes closed; reviews asked for closed sessions of 3 minutes or more.
-
-### Gotchas
-
-- The microphone needs `microphone` in the host frame's `allow` list; when blocked the app offers "Open in its own tab". Nothing touches the microphone or audio on page load.
-- Capture turns off echo cancellation, noise suppression and auto gain (they bend pitch); speakers therefore leak the guide into the microphone, so with speakers the guide gives the start note only.
-- Browsers start audio only after a gesture; `audio.unlockOnGesture()` resumes the context on the first one.
-- Hooks do not hot-reload: restart the app after a hook change.
-- `lib_abc.js`, `lib_curriculum.js` and `lib_starter.js` are plain JavaScript and run in node for tests: parse every starter song and lesson example after changing them.
-- Never call `.reverse()` on what `findRecordsByFilter` returns: copy with `Array.from` first.
-- The system rate limit is 300 `/api/ops/` calls a minute, shared with the agent: one `runs.save` per take.
-- Days are local calendar days of the machine.
-- The model has a version (`model.v`, now 3: melody, lyrics, phrases, range); `songs.open` re-parses older ones.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

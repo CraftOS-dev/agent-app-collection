@@ -23,7 +23,7 @@
 
 const FRAME = [
   'Venture OS runs a venture capital firm: deal flow (Inbox and Deals), diligence, the investment committee, the portfolio, funds and LPs, the network and markets. People decide, vote, approve and send; you read, prepare and draft.',
-  'Every command is `a2app <app> <module> <op> --param value` (`a2app <app> --find <op>` names the module of an operation). Start with app.status; app.guide --module <module> for a module in full; app.guide --recipe <trigger> for the full recipe of a trigger; `a2app <app> <group>` for the ops of a group.',
+  'Every command is `a2app <app> <module> <op> --param value` (`a2app <app> --find <op>` names the module of an operation). Start with app.status; app.guide --module <module> for a module in full; app.guide --recipe <trigger> for the full recipe of a trigger; `a2app <app> --find <group>.` for the ops of a group and their modules.',
   'You are a principal of your own. You read everything except sealed values (wire details, LP tax ids), restricted deals whose team did not let you in, NDA files of a deal nobody asked you about in the last 24 hours, and LP data when the owner switched it off. Answers that withheld rows or fields say so with hidden: n; never read hidden as empty.',
   'Ops marked [People only] are refused for you (advancing, passing or holding a deal, votes, decisions, KPI verification, marks, notices, wire details, commitments, sending anything, members, roles, PINs, autonomy, exports). Never ask a person for their PIN or password. Tell the person where to do it (the refusal names the screen), or open a task for them (tasks.save --assignee).',
   'Ops marked [Proposal (kind)] wait in Next for a person to accept, unless the owner promoted that kind. Give --why (one or two lines), --evidence (the quote, or JSON {"quote","file","page","url"}) and --confidence (0 to 1). The call is checked first: a missing or unknown value is refused at once. The same change proposed twice adds nothing.',
@@ -163,7 +163,7 @@ function guide(ctx, p) {
     if (s === undefined) throw util.fail(404, 'No module ' + mod + '. Modules: ' + secs.map((x) => x.module).join(', '), 'not_found');
     const recipes = {};
     for (const k of Object.keys(s.recipes)) recipes[k] = recipeSteps(s.recipes[k]);
-    return { module: s.module, title: s.title, rules: s.rules, events: s.events, recipes: recipes, op_groups: groups[s.module] || [], ops_hint: 'Op details: a2app <app> <group>.' };
+    return { module: s.module, title: s.title, rules: s.rules, events: s.events, recipes: recipes, op_groups: groups[s.module] || [], ops_hint: 'Op details: a2app <app> --find <group>. names the module of each op; a2app <app> <module> shows its ops with their params.' };
   }
   const recipes = {};
   for (const s of secs) for (const k of Object.keys(s.recipes)) recipes[k] = s.recipes[k][0] || k;
@@ -173,7 +173,7 @@ function guide(ctx, p) {
     conventions: CONVENTIONS,
     modules: secs.map((s) => ({ module: s.module, title: s.title, op_groups: groups[s.module] || [], triggers: Object.keys(s.recipes), events: s.events.length })),
     recipes: recipes,
-    next: 'app.guide --module <module> for a module in full; app.guide --recipe <trigger> for a recipe; a2app <app> <group> for the ops of a group.',
+    next: 'app.guide --module <module> for a module in full; app.guide --recipe <trigger> for a recipe; a2app <app> --find <group>. for the ops of a group and their modules.',
     today: util.today(ctx.app),
   };
 }

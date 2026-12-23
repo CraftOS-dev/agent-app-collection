@@ -46,6 +46,59 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `sessions` | 5 | `sessions` |
 | `nodes` | 5 | `nodes` |
 
+## Conventions
+
+### Common jobs
+
+- **Start a brainstorm:** `a2app <app> sessions sessions.create --title "Launch plan" --topic "How do we launch the beta?"`.
+  - Both values are trimmed, and both are required.
+  - The root idea is placed in the middle of the canvas.
+- **Add your own question, answer or idea:** `a2app <app> nodes nodes.add --parent_id <id> --content "Who are the first users?" --type question`.
+  - `type` defaults to question.
+  - The card is placed below its parent and stored, as the Add node dialog does.
+  - Nodes are added under a parent; there is no stand-alone root.
+- **Fix a node:** `a2app <app> nodes nodes.edit --node_id <id> --content "…" --type answer`.
+  - Give either field or both.
+  - With `type` left out, the node is saved as its current screen type, so a `task` becomes `idea`, exactly as an untouched Save does.
+- **Use the AI buttons the person would press:**
+  - **Expand:** `a2app <app> nodes nodes.expand --node_id <id>` adds up to 3 question children.
+  - **Answer:** `a2app <app> nodes nodes.ai-answer --node_id <question id>` adds one answer child.
+  - **AI Explore:** `a2app <app> sessions sessions.ai-explore --session_id <id> --strategy dfs --effort 2` takes the dialog's three choices.
+    - `effort` is the number of steps (2, 3 or 5; default 3). Each step is one model call that adds up to 4 ideas under one branch.
+    - The walk starts at `start_node_id`, or, left out (the dialog's Auto), at every branch tip (a node with no children), shallowest and oldest first. An empty session's first step adds new top-level angles instead.
+    - `strategy bfs` (default) takes the oldest branch waiting next, so it grows every tip before going deeper. `dfs` takes the newest, so it keeps drilling into the ideas it just added. The prompt asks for side-by-side angles (bfs) or narrower ideas (dfs).
+    - It stops early when nothing is left to grow, or when a later step gets no answer from the model.
+- **Read a session:**
+  - `sessions.get` is the full picture.
+  - `sessions.outline` is a compact text tree in stored kinds.
+  - `sessions.summarize` gives the Summary view's AI summary. With no nodes the screen shows "No ideas explored yet." instead and makes no AI call. The operation still calls the model.
+- **Delete a node and its subtree:** `a2app <app> nodes nodes.delete --node_id <id>`.
+  - It answers `approval_required` first, standing in for the app's confirmation dialog.
+  - Deleting the root empties the session. After that only AI Explore can add nodes to it.
+
+### Gotchas
+
+- **The browser adapter.** The View is the original frontend running through a
+  browser-side adapter, `frontend/src/app/services/apiAdapter.ts`, which does
+  two jobs. It translates the frontend's calls into PocketBase record calls and
+  the app's AI routes. It also computes canvas placement. The agent operations
+  port that placement in `pb/pb_hooks/lib_agent.js` and copy the AI prompts of
+  `ops.pb.js`. Change both together.
+- **The View's AI routes.** `ops.pb.js` also serves `POST /api/ops/nodes/suggest`,
+  `/api/ops/nodes/answer` and `/api/ops/sessions/explore`. They are the View's
+  steps behind the AI buttons: they leave new nodes unplaced and write `idea`
+  where Expand shows questions, and `sessions/explore` runs one explore step
+  per call. They are deliberately not declared to agents; the agent operations
+  do the whole button.
+- **Errors.** Operation handlers answer errors as `{ error: "…" }` with 400,
+  404, 503 or 500. The adapter turns them into the protocol envelope.
+- **Hooks do not hot-reload** (`--hooksWatch=false`): restart the app after any
+  hook change.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations; Changing this app (its code).
+
 ## Entities
 
 See `reference/requirements.md` § Data Requirements.
@@ -137,34 +190,6 @@ A refusal comes back as `ok: false` with the app's message. The causes are:
 - an unknown id, answered as `node not found: <id>` or `session not found: <id>` (also for a `start_node_id` in another session);
 - `nodes.ai-answer` on a node that is not a question, answered as "Only question nodes can be answered".
 
-### Common jobs
-
-- **Start a brainstorm:** `a2app <app> sessions sessions.create --title "Launch plan" --topic "How do we launch the beta?"`.
-  - Both values are trimmed, and both are required.
-  - The root idea is placed in the middle of the canvas.
-- **Add your own question, answer or idea:** `a2app <app> nodes nodes.add --parent_id <id> --content "Who are the first users?" --type question`.
-  - `type` defaults to question.
-  - The card is placed below its parent and stored, as the Add node dialog does.
-  - Nodes are added under a parent; there is no stand-alone root.
-- **Fix a node:** `a2app <app> nodes nodes.edit --node_id <id> --content "…" --type answer`.
-  - Give either field or both.
-  - With `type` left out, the node is saved as its current screen type, so a `task` becomes `idea`, exactly as an untouched Save does.
-- **Use the AI buttons the person would press:**
-  - **Expand:** `a2app <app> nodes nodes.expand --node_id <id>` adds up to 3 question children.
-  - **Answer:** `a2app <app> nodes nodes.ai-answer --node_id <question id>` adds one answer child.
-  - **AI Explore:** `a2app <app> sessions sessions.ai-explore --session_id <id> --strategy dfs --effort 2` takes the dialog's three choices.
-    - `effort` is the number of steps (2, 3 or 5; default 3). Each step is one model call that adds up to 4 ideas under one branch.
-    - The walk starts at `start_node_id`, or, left out (the dialog's Auto), at every branch tip (a node with no children), shallowest and oldest first. An empty session's first step adds new top-level angles instead.
-    - `strategy bfs` (default) takes the oldest branch waiting next, so it grows every tip before going deeper. `dfs` takes the newest, so it keeps drilling into the ideas it just added. The prompt asks for side-by-side angles (bfs) or narrower ideas (dfs).
-    - It stops early when nothing is left to grow, or when a later step gets no answer from the model.
-- **Read a session:**
-  - `sessions.get` is the full picture.
-  - `sessions.outline` is a compact text tree in stored kinds.
-  - `sessions.summarize` gives the Summary view's AI summary. With no nodes the screen shows "No ideas explored yet." instead and makes no AI call. The operation still calls the model.
-- **Delete a node and its subtree:** `a2app <app> nodes nodes.delete --node_id <id>`.
-  - It answers `approval_required` first, standing in for the app's confirmation dialog.
-  - Deleting the root empties the session. After that only AI Explore can add nodes to it.
-
 ### When plain `data` is enough
 
 These are plain record writes in the app too, so `data` does exactly what the
@@ -217,26 +242,9 @@ The app itself never does the following, so do not do them with raw writes:
   card shows the robot icon ("Created by AI") after any reload. Nodes the
   person adds read "Created by you". Tell the person what you added.
 
-## Conventions
+## Changing this app
 
-### Gotchas
-
-- **The browser adapter.** The View is the original frontend running through a
-  browser-side adapter, `frontend/src/app/services/apiAdapter.ts`, which does
-  two jobs. It translates the frontend's calls into PocketBase record calls and
-  the app's AI routes. It also computes canvas placement. The agent operations
-  port that placement in `pb/pb_hooks/lib_agent.js` and copy the AI prompts of
-  `ops.pb.js`. Change both together.
-- **The View's AI routes.** `ops.pb.js` also serves `POST /api/ops/nodes/suggest`,
-  `/api/ops/nodes/answer` and `/api/ops/sessions/explore`. They are the View's
-  steps behind the AI buttons: they leave new nodes unplaced and write `idea`
-  where Expand shows questions, and `sessions/explore` runs one explore step
-  per call. They are deliberately not declared to agents; the agent operations
-  do the whole button.
-- **Errors.** Operation handlers answer errors as `{ error: "…" }` with 400,
-  404, 503 or 500. The adapter turns them into the protocol envelope.
-- **Hooks do not hot-reload** (`--hooksWatch=false`): restart the app after any
-  hook change.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

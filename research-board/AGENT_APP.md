@@ -44,6 +44,41 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `digests` | 7 | — |
 | `reviews` | 7 | — |
 
+## Conventions
+
+### External data
+
+| Source | Used for | Called from |
+|--------|----------|-------------|
+| The page at a link the person or agent adds | Its title, description, site name and preview picture (Open Graph, else `<title>`), read once, first 400 KB; never for local or private addresses; off in Settings | `lib_unfurl.js` |
+| YouTube oEmbed (`www.youtube.com/oembed`) | A YouTube card's title and channel | `lib_unfurl.js` |
+| YouTube stills (`i.ytimg.com`) | A YouTube card's picture (loaded by the browser) | `lib_unfurl.js` writes the address |
+
+### Background jobs
+
+- `rb_agent` (every minute): asks the agent about waiting summaries and reviews only when an ask is outstanding, and settles work it left busy. In-memory flags keep it off the database when nothing is pending.
+- `rb_trash` (hourly at :17): deletes cards trashed more than a day ago (files and links go with them).
+
+### Gotchas
+
+- Hooks do not hot-reload: restart the app after any hook change.
+- `require()` costs about 1.6 ms per call in the hooks VM: `lib_cards.serialize` and `jsonField` run per card and stay require-free; `cards.move` validates without requiring per card.
+- A file attached with `record.set('file', f)` does not show in `getString('file')` until the record is saved; `checkComplete(rec, attached)` takes that fact as a parameter.
+- Handlers run in isolated VMs: helpers used by record hooks live in `lib_rules.js` and are required inside each hook.
+- Inside `runInTransaction` only the transaction handle (`tx`) is used.
+- The install-time workspace name comes through `setup.json` (JSON-escaped by the installer); a name substituted into JS would break on an apostrophe.
+- The board keeps optimistic positions only for cards whose move is still on its way (`pending`), so a live reload mid-drag does not snap cards back.
+- Ids just created on the board (cards, links) are "expected" for a few seconds so the selection is not cleared before the live reload delivers them.
+- Links are drawn between the section frames and the cards; drawn under the sections they would vanish behind the frames' wash.
+- An address with a board id the live list does not know yet (a board just created or duplicated) gets a 2 s grace period before the app falls back to the last or first board.
+- Popovers measure themselves after opening and shift or open upward to stay inside the window (the sidebar's menus sit at the left edge).
+- The UI subscribes to all collections once at startup (`lib/live.ts`); an open page reloads itself when the served app script changes, waiting while a dialog is open or something is being typed.
+- Colors: `lib/themeColors.ts` derives every `--rb-*` token from the host theme with contrast checks: surfaces, borders at a fifth of the way to the text, secondary text at 8:1, the stage and its grid, link colors (only supports and contradicts carry a hue) and the optional card tints. Card kinds are deliberately neutral (`--rb-kind-*` resolve to ink tones). Never hardcode a hex color in components.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -160,36 +195,9 @@ Routes live in `pb/pb_hooks/ops.pb.js` (settings, summary, boards),
 `ops_cards.pb.js` (cards, tags, links) and `ops_agent.pb.js` (digests,
 reviews); logic in the `lib_*.js` modules (required inside each handler).
 
-## Conventions
+## Changing this app
 
-### External data
-
-| Source | Used for | Called from |
-|--------|----------|-------------|
-| The page at a link the person or agent adds | Its title, description, site name and preview picture (Open Graph, else `<title>`), read once, first 400 KB; never for local or private addresses; off in Settings | `lib_unfurl.js` |
-| YouTube oEmbed (`www.youtube.com/oembed`) | A YouTube card's title and channel | `lib_unfurl.js` |
-| YouTube stills (`i.ytimg.com`) | A YouTube card's picture (loaded by the browser) | `lib_unfurl.js` writes the address |
-
-### Background jobs
-
-- `rb_agent` (every minute): asks the agent about waiting summaries and reviews only when an ask is outstanding, and settles work it left busy. In-memory flags keep it off the database when nothing is pending.
-- `rb_trash` (hourly at :17): deletes cards trashed more than a day ago (files and links go with them).
-
-### Gotchas
-
-- Hooks do not hot-reload: restart the app after any hook change.
-- `require()` costs about 1.6 ms per call in the hooks VM: `lib_cards.serialize` and `jsonField` run per card and stay require-free; `cards.move` validates without requiring per card.
-- A file attached with `record.set('file', f)` does not show in `getString('file')` until the record is saved; `checkComplete(rec, attached)` takes that fact as a parameter.
-- Handlers run in isolated VMs: helpers used by record hooks live in `lib_rules.js` and are required inside each hook.
-- Inside `runInTransaction` only the transaction handle (`tx`) is used.
-- The install-time workspace name comes through `setup.json` (JSON-escaped by the installer); a name substituted into JS would break on an apostrophe.
-- The board keeps optimistic positions only for cards whose move is still on its way (`pending`), so a live reload mid-drag does not snap cards back.
-- Ids just created on the board (cards, links) are "expected" for a few seconds so the selection is not cleared before the live reload delivers them.
-- Links are drawn between the section frames and the cards; drawn under the sections they would vanish behind the frames' wash.
-- An address with a board id the live list does not know yet (a board just created or duplicated) gets a 2 s grace period before the app falls back to the last or first board.
-- Popovers measure themselves after opening and shift or open upward to stay inside the window (the sidebar's menus sit at the left edge).
-- The UI subscribes to all collections once at startup (`lib/live.ts`); an open page reloads itself when the served app script changes, waiting while a dialog is open or something is being typed.
-- Colors: `lib/themeColors.ts` derives every `--rb-*` token from the host theme with contrast checks: surfaces, borders at a fifth of the way to the text, secondary text at 8:1, the stage and its grid, link colors (only supports and contradicts carry a hue) and the optional card tints. Card kinds are deliberately neutral (`--rb-kind-*` resolve to ink tones). Never hardcode a hex color in components.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

@@ -79,6 +79,46 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `audit` | 1 | `audit` |
 | `records` | 0 | `modifier_groups`, `sale_lines` |
 
+## Conventions
+
+### External data
+
+None. Everything the app knows is typed, scanned, imported, or recorded by
+the AI agent. Card and QR payments are taken on the shop's own terminal or QR
+code; the app records them.
+
+### Background jobs
+
+- `pos_imports` (every minute): asks the agent about waiting menu files only when an ask is outstanding (in-memory flag; no blind polling).
+- `pos_cleanup` (hourly): ends expired sessions, deletes used approvals and those expired over a day ago, and ended sessions after 30 days.
+
+### Gotchas
+
+- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change.
+- Hook callbacks run in isolated VMs: shared code lives in `lib_*.js` and is required inside each callback.
+- `runInTransaction` bodies use only the transaction handle (`tx`); `$app` or `e.app` inside one deadlocks.
+- Never bind an empty string to a filter placeholder: PocketBase renders `{:v}` = `''` as the two-character string `""`, so `variant = {:v}` never matches an empty relation. Write the literal `''` (see `lib_stock.post`) or leave the clause out. SQL through `newQuery().bind()` is not affected.
+- Lines your AI agent writes (`tickets.draft`, `sales.preview`) go through `lib_carts.resolveLines`: products by id, SKU, barcode or exact name, sizes and options by id or name, default options where a group has none named; a return line (`return_of`) is read as the counter sends it. So a quote always matches the ticket it becomes.
+- A sale's first statement in its transaction is the counter UPDATE (`lib_core.bump`): it takes SQLite's write lock, so receipt numbers stay gapless under concurrent registers, and a failed sale gives its number back. Never read a counter before bumping it.
+- `sales.finalize` is idempotent by `ref` + `body_hash`: a retry with the same body returns the stored sale (`replayed: true`); a different body answers `ref_conflict`. `expected_total` makes the server refuse a sale whose total changed since the counter priced it (`total_changed`).
+- The totals engine exists twice and must agree to the minor unit: `pb/pb_hooks/lib_calc.js` (server, authoritative) and `frontend/src/app/lib/calc.ts` (counter). Tax is computed once per RATE per receipt, the order discount is shared by largest remainder (BigInt beyond 2^53), cash rounding applies to the cash-settled part only. `tools/calc_parity.mjs` fuzzes both with 20,000 carts.
+- Return lines are priced from the original line's fixed shares (`returnShare`), so returning part of a discounted line refunds exactly its share and the last return takes the remainder.
+- The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up. Views reload (debounced) when their collections change; `AppDataProvider` (`lib/context.tsx`) loads settings, catalog, taxes, tenders, registers, staff and the status counts once for the page. An open page reloads itself when the served app script changes, waiting while a dialog is open or the cart is not empty.
+- Rate limits: the seed migration sets PocketBase's limits with `/api/ops/` at 1800 per minute, because every LAN register, kitchen screen and display reaches the app through the relay's one address. The platform's bootstrap leaves limits it finds enabled.
+- Every money parameter is text in major units (`"4.50"`, `"500"` in yen); every money value read back is an integer of minor units. `lib_util.money` parses, `moneyText` formats.
+- Scans: `lib/scanner.ts` tells a scanner's burst (4+ characters, under 40 ms apart, ended by Enter or Tab or a pause) from typing; the register looks a scan up in the catalog (product SKU, size SKU, barcode) or as a receipt number (opens the return).
+- The customer display follows its register through a `BroadcastChannel`: it must open in the same browser on the same machine (a second screen). The order board reads the server and works on any device.
+- Printing: receipts and Z reports render into a print-only host (`lib/print.tsx`) with an `@page` sized to the receipt width; they print black on white whatever the theme. A reprint (from Orders, or a second print on the done screen) is marked COPY and recorded with `receipts.reprint`.
+- The drawer lines of X and Z reports keep cash taken and cash refunded apart (`cash.cash_taken`, `cash.cash_refunded`); expected cash = float + taken - refunded + paid in - paid out - drops.
+- Look: `theme.css` and `components/ui.tsx` are the design system (Expenses tracker family): `Card` (white, sand, dark), `Button` pills (`dot` marks a screen's main action; the dot always sits in the pill's start, also in a full-width pill where the label is centered, never beside the label in the middle, and holds the spinner while the button works), round `IconButton`s, pill fields (`inputCls` in cards, `pillInput` / `tone="card"` on the shell), `Chip`, `Tabs`, `Segmented`, `Badge`, `IconBadge`, `Modal`, and `RevealScreen` + `ScreenHeader` + `Step` for the full screens that grow out of a button (pay, new product, closing a register). No borders, no tables, one type scale (12, 13, 14, 15, 26).
+- Colors: `lib/themeColors.ts` derives every `--ps-*` color from the kit theme tokens with contrast checks and re-derives on every theme change. The accent has three roles per surface: `--ps-accent` for marks and text (solved to 4.6:1 on cards, ink and the dark card), `--ps-accent-fill` for fills that carry `--ps-on-accent` text, `--ps-dot` + `--ps-on-dot` for round icon badges. Surfaces set a scope class (`ps-on-dark`, `ps-on-sand`, `ps-on-ink`, `ps-on-card`) so accent and muted text re-point. The eight category hues are fixed, each with a derived tint and text color. Never hardcode a hex color in components; never override `--agent-app-*` colors.
+- Register tiles (`components/register/Catalog.tsx`): the square is the card; the name and the price (when `show_tile_prices` is on) sit under it, outside the card. `components/RollingText.tsx` measures the name and rolls it only when it does not fit (centered otherwise, an ellipsis with reduced motion). `tile_url` is the 480 px photo that dense screens load; `thumb_url` stays the 160 px one.
+- Numbers on screen follow `lib/format.ts`; typed amounts accept "." as the decimal point.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 Money is an integer of minor units (cents, sen, yen); rates are basis points
@@ -357,41 +397,9 @@ caller (a staff session from `X-Pos-Session`, or the agent from a valid
 `X-A2App-Token`) and checks `ROLE_PERMS` or `AGENT_PERMS`. Approvable actions
 take `--approvals '["<token>"]'` from `auth.approve`.
 
-## Conventions
+## Changing this app
 
-### External data
-
-None. Everything the app knows is typed, scanned, imported, or recorded by
-the AI agent. Card and QR payments are taken on the shop's own terminal or QR
-code; the app records them.
-
-### Background jobs
-
-- `pos_imports` (every minute): asks the agent about waiting menu files only when an ask is outstanding (in-memory flag; no blind polling).
-- `pos_cleanup` (hourly): ends expired sessions, deletes used approvals and those expired over a day ago, and ended sessions after 30 days.
-
-### Gotchas
-
-- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change.
-- Hook callbacks run in isolated VMs: shared code lives in `lib_*.js` and is required inside each callback.
-- `runInTransaction` bodies use only the transaction handle (`tx`); `$app` or `e.app` inside one deadlocks.
-- Never bind an empty string to a filter placeholder: PocketBase renders `{:v}` = `''` as the two-character string `""`, so `variant = {:v}` never matches an empty relation. Write the literal `''` (see `lib_stock.post`) or leave the clause out. SQL through `newQuery().bind()` is not affected.
-- Lines your AI agent writes (`tickets.draft`, `sales.preview`) go through `lib_carts.resolveLines`: products by id, SKU, barcode or exact name, sizes and options by id or name, default options where a group has none named; a return line (`return_of`) is read as the counter sends it. So a quote always matches the ticket it becomes.
-- A sale's first statement in its transaction is the counter UPDATE (`lib_core.bump`): it takes SQLite's write lock, so receipt numbers stay gapless under concurrent registers, and a failed sale gives its number back. Never read a counter before bumping it.
-- `sales.finalize` is idempotent by `ref` + `body_hash`: a retry with the same body returns the stored sale (`replayed: true`); a different body answers `ref_conflict`. `expected_total` makes the server refuse a sale whose total changed since the counter priced it (`total_changed`).
-- The totals engine exists twice and must agree to the minor unit: `pb/pb_hooks/lib_calc.js` (server, authoritative) and `frontend/src/app/lib/calc.ts` (counter). Tax is computed once per RATE per receipt, the order discount is shared by largest remainder (BigInt beyond 2^53), cash rounding applies to the cash-settled part only. `tools/calc_parity.mjs` fuzzes both with 20,000 carts.
-- Return lines are priced from the original line's fixed shares (`returnShare`), so returning part of a discounted line refunds exactly its share and the last return takes the remainder.
-- The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up. Views reload (debounced) when their collections change; `AppDataProvider` (`lib/context.tsx`) loads settings, catalog, taxes, tenders, registers, staff and the status counts once for the page. An open page reloads itself when the served app script changes, waiting while a dialog is open or the cart is not empty.
-- Rate limits: the seed migration sets PocketBase's limits with `/api/ops/` at 1800 per minute, because every LAN register, kitchen screen and display reaches the app through the relay's one address. The platform's bootstrap leaves limits it finds enabled.
-- Every money parameter is text in major units (`"4.50"`, `"500"` in yen); every money value read back is an integer of minor units. `lib_util.money` parses, `moneyText` formats.
-- Scans: `lib/scanner.ts` tells a scanner's burst (4+ characters, under 40 ms apart, ended by Enter or Tab or a pause) from typing; the register looks a scan up in the catalog (product SKU, size SKU, barcode) or as a receipt number (opens the return).
-- The customer display follows its register through a `BroadcastChannel`: it must open in the same browser on the same machine (a second screen). The order board reads the server and works on any device.
-- Printing: receipts and Z reports render into a print-only host (`lib/print.tsx`) with an `@page` sized to the receipt width; they print black on white whatever the theme. A reprint (from Orders, or a second print on the done screen) is marked COPY and recorded with `receipts.reprint`.
-- The drawer lines of X and Z reports keep cash taken and cash refunded apart (`cash.cash_taken`, `cash.cash_refunded`); expected cash = float + taken - refunded + paid in - paid out - drops.
-- Look: `theme.css` and `components/ui.tsx` are the design system (Expenses tracker family): `Card` (white, sand, dark), `Button` pills (`dot` marks a screen's main action; the dot always sits in the pill's start, also in a full-width pill where the label is centered, never beside the label in the middle, and holds the spinner while the button works), round `IconButton`s, pill fields (`inputCls` in cards, `pillInput` / `tone="card"` on the shell), `Chip`, `Tabs`, `Segmented`, `Badge`, `IconBadge`, `Modal`, and `RevealScreen` + `ScreenHeader` + `Step` for the full screens that grow out of a button (pay, new product, closing a register). No borders, no tables, one type scale (12, 13, 14, 15, 26).
-- Colors: `lib/themeColors.ts` derives every `--ps-*` color from the kit theme tokens with contrast checks and re-derives on every theme change. The accent has three roles per surface: `--ps-accent` for marks and text (solved to 4.6:1 on cards, ink and the dark card), `--ps-accent-fill` for fills that carry `--ps-on-accent` text, `--ps-dot` + `--ps-on-dot` for round icon badges. Surfaces set a scope class (`ps-on-dark`, `ps-on-sand`, `ps-on-ink`, `ps-on-card`) so accent and muted text re-point. The eight category hues are fixed, each with a derived tint and text color. Never hardcode a hex color in components; never override `--agent-app-*` colors.
-- Register tiles (`components/register/Catalog.tsx`): the square is the card; the name and the price (when `show_tile_prices` is on) sit under it, outside the card. `components/RollingText.tsx` measures the name and rolls it only when it does not fit (centered otherwise, an ellipsis with reduced motion). `tile_url` is the 480 px photo that dense screens load; `thumb_url` stays the 160 px one.
-- Numbers on screen follow `lib/format.ts`; typed amounts accept "." as the decimal point.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
