@@ -61,6 +61,39 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `export` | 4 | — |
 | `records` | 0 | `order_lines`, `count_lines` |
 
+## Conventions
+
+### External data
+
+None. Everything the app knows is typed, scanned, imported, or recorded by
+the AI agent.
+
+### Background jobs
+
+- `inv_documents` (every minute): asks the agent about waiting documents only when an ask is outstanding (in-memory flag; no blind polling).
+- `inv_restock` (every minute, only after stock, items, orders or settings changed, and once after a start): with automatic drafts on, asks the agent when an item newly needs reordering; an ask refused by the trigger cooldown is retried on the next minute.
+
+### Gotchas
+
+- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change.
+- Hook callbacks run in isolated VMs: shared code lives in `lib_*.js` and is required inside each callback (top-level functions in `*.pb.js` are invisible to callbacks).
+- Errors thrown by record hooks (BadRequestError) reach the op handler as Go errors; `lib_util.handle` keeps their 4xx status (`err.value.status`).
+- SQL aggregates return NULL on no rows: every `SUM`/`MAX` is wrapped in `IFNULL(..., 0)` (a NULL into an int column fails the scan).
+- Undo posts a batch's lines in reverse order (last change first), so an in-then-out batch can be undone without going below zero.
+- `lookup.code` answers `type: none` for a code nothing has (not a 404), so scanning unknown codes logs no errors.
+- The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up. An open page reloads itself when the served app script changes (checked on realtime reconnects and when the tab becomes visible).
+- Back buttons follow the app's own trail of pages (`lib/router.ts`); `history.back()` could leave the app inside the host's frame.
+- Scans: `lib/scanner.ts` tells a scanner's burst (4+ characters, under 40 ms apart, ended by Enter or Tab or a pause) from typing. Keys typed into a text field stay with that field; elsewhere the most recently mounted listener gets the scan (a full screen over a page, a page over the app-wide lookup). The stock change keypad takes back digits a scan typed into it.
+- Colors: `lib/themeColors.ts` derives every `--iv-*` color from the kit theme tokens with contrast checks and re-derives on every theme change. Only the stock state colors are fixed (green in stock, amber low, red out), with derived text variants. Label previews use `--iv-paper` / `--iv-paper-ink` (labels print black on white). Never hardcode a hex color in components; never override `--agent-app-*` colors.
+- Printing: `pages/Labels.tsx` renders the labels into a `.iv-print-only` element (shown only in print) with an `@page` size for the roll or sheet.
+- Numbers on screen always read "1,234.50" (`NUMBER_LOCALE` in `lib/format.ts`); typed numbers accept commas only between thousands.
+- Places nest by size. `lib_locations.js` `HOLDS` says what each kind can hold; `checkRecord` refuses a place that does not fit its parent, and a kind change that would no longer hold what is inside; deleting a place is blocked when a place inside would not fit one level up; `newPathKinds` picks fitting kinds when an import creates a path. Keep `PLACE_HOLDS` in `lib/icons.tsx` the same (the place form uses it to offer only fitting kinds and parents).
+- The stockroom map (`components/map/`): `layout.ts` turns `map.get` into bases (warehouse, room, area, container, van, or a plinth for furniture standing on its own), units drawn by kind (`modelOf`) and item spots; places deeper than the second level count toward the unit that holds them. `models.ts` builds the meshes; `shapes.ts` picks an item's look from its unit, then its category icon (`shapeFor`). `engine.ts` (three.js, loaded on its own) keeps one fixed isometric view (pan and zoom only), draws items as instanced parts, draws only when something changes, so an idle Home costs nothing; it takes every color from the theme (`--iv-floor` is the base color, kept off the stage) and reports clicks, drops and moves to `StockMap.tsx`, which owns selection, filters and arrange mode. A dropped box opens the stock change screen with the item and both places filled in; nothing moves until it is saved; a carried box stands on whatever is under the pointer, centred on it. Arrange mode picks any place (a base, or a unit inside a space; loose stock and furniture on its own pick the place they stand for; a label picks its own place), drags it within the space it stands in (`boundsOf`, the space's `inner` floor) and resizes it by four DOM corner handles (`limitsFor`: furniture down to its `minW`/`minD`, a space down to what stands in it, inside a space no further than its walls); furniture on its own is resized itself and its plinth follows (`plinthSize`). Drags are offsets per place (`zoneOffset`, `unitOffset`), summed along the nesting chain (`chain`), until the saved layout redraws. `commit` sends one `locations.arrange` with the place, every place next to it where it stands now, the space it stands in with the size it shows, and, after a resize, the places inside it re-measured, so nothing else moves. `layout.ts` honours saved positions and sizes (a saved size grows only when its contents need it; places placed by hand need no padding around them).
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 Quantities are never typed into a record. `movements` is the ledger; `stock`
@@ -273,34 +306,9 @@ history), `ops_buy.pb.js` (reorder, orders, documents) and `ops_counts.pb.js`
 (counts, import, export); logic in the `lib_*.js` modules (required inside
 each handler). `lib_ledger.js` is the only place quantities change.
 
-## Conventions
+## Changing this app
 
-### External data
-
-None. Everything the app knows is typed, scanned, imported, or recorded by
-the AI agent.
-
-### Background jobs
-
-- `inv_documents` (every minute): asks the agent about waiting documents only when an ask is outstanding (in-memory flag; no blind polling).
-- `inv_restock` (every minute, only after stock, items, orders or settings changed, and once after a start): with automatic drafts on, asks the agent when an item newly needs reordering; an ask refused by the trigger cooldown is retried on the next minute.
-
-### Gotchas
-
-- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change.
-- Hook callbacks run in isolated VMs: shared code lives in `lib_*.js` and is required inside each callback (top-level functions in `*.pb.js` are invisible to callbacks).
-- Errors thrown by record hooks (BadRequestError) reach the op handler as Go errors; `lib_util.handle` keeps their 4xx status (`err.value.status`).
-- SQL aggregates return NULL on no rows: every `SUM`/`MAX` is wrapped in `IFNULL(..., 0)` (a NULL into an int column fails the scan).
-- Undo posts a batch's lines in reverse order (last change first), so an in-then-out batch can be undone without going below zero.
-- `lookup.code` answers `type: none` for a code nothing has (not a 404), so scanning unknown codes logs no errors.
-- The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up. An open page reloads itself when the served app script changes (checked on realtime reconnects and when the tab becomes visible).
-- Back buttons follow the app's own trail of pages (`lib/router.ts`); `history.back()` could leave the app inside the host's frame.
-- Scans: `lib/scanner.ts` tells a scanner's burst (4+ characters, under 40 ms apart, ended by Enter or Tab or a pause) from typing. Keys typed into a text field stay with that field; elsewhere the most recently mounted listener gets the scan (a full screen over a page, a page over the app-wide lookup). The stock change keypad takes back digits a scan typed into it.
-- Colors: `lib/themeColors.ts` derives every `--iv-*` color from the kit theme tokens with contrast checks and re-derives on every theme change. Only the stock state colors are fixed (green in stock, amber low, red out), with derived text variants. Label previews use `--iv-paper` / `--iv-paper-ink` (labels print black on white). Never hardcode a hex color in components; never override `--agent-app-*` colors.
-- Printing: `pages/Labels.tsx` renders the labels into a `.iv-print-only` element (shown only in print) with an `@page` size for the roll or sheet.
-- Numbers on screen always read "1,234.50" (`NUMBER_LOCALE` in `lib/format.ts`); typed numbers accept commas only between thousands.
-- Places nest by size. `lib_locations.js` `HOLDS` says what each kind can hold; `checkRecord` refuses a place that does not fit its parent, and a kind change that would no longer hold what is inside; deleting a place is blocked when a place inside would not fit one level up; `newPathKinds` picks fitting kinds when an import creates a path. Keep `PLACE_HOLDS` in `lib/icons.tsx` the same (the place form uses it to offer only fitting kinds and parents).
-- The stockroom map (`components/map/`): `layout.ts` turns `map.get` into bases (warehouse, room, area, container, van, or a plinth for furniture standing on its own), units drawn by kind (`modelOf`) and item spots; places deeper than the second level count toward the unit that holds them. `models.ts` builds the meshes; `shapes.ts` picks an item's look from its unit, then its category icon (`shapeFor`). `engine.ts` (three.js, loaded on its own) keeps one fixed isometric view (pan and zoom only), draws items as instanced parts, draws only when something changes, so an idle Home costs nothing; it takes every color from the theme (`--iv-floor` is the base color, kept off the stage) and reports clicks, drops and moves to `StockMap.tsx`, which owns selection, filters and arrange mode. A dropped box opens the stock change screen with the item and both places filled in; nothing moves until it is saved; a carried box stands on whatever is under the pointer, centred on it. Arrange mode picks any place (a base, or a unit inside a space; loose stock and furniture on its own pick the place they stand for; a label picks its own place), drags it within the space it stands in (`boundsOf`, the space's `inner` floor) and resizes it by four DOM corner handles (`limitsFor`: furniture down to its `minW`/`minD`, a space down to what stands in it, inside a space no further than its walls); furniture on its own is resized itself and its plinth follows (`plinthSize`). Drags are offsets per place (`zoneOffset`, `unitOffset`), summed along the nesting chain (`chain`), until the saved layout redraws. `commit` sends one `locations.arrange` with the place, every place next to it where it stands now, the space it stands in with the size it shows, and, after a resize, the places inside it re-measured, so nothing else moves. `layout.ts` honours saved positions and sizes (a saved size grows only when its contents need it; places placed by hand need no padding around them).
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

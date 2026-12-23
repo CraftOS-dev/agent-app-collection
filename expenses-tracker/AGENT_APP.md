@@ -41,6 +41,42 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `recurring` | 5 | `recurring` |
 | `fx` | 1 | — |
 
+## Conventions
+
+### External data
+
+| Source | Used for | Auth | Called from |
+|--------|----------|------|-------------|
+| Frankfurter (`api.frankfurter.dev`, ECB reference rates) | Converting an expense paid in another currency on its day (asked first, and once more last) | None (keyless) | `lib_fx.js` |
+| currency-api (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api`) | The same, when Frankfurter does not answer or lacks the currency (TWD and 170+ others; dated history from 2024-03-02) | None (keyless) | `lib_fx.js` |
+
+### Background jobs
+
+- `et_receipts` (every minute): asks the agent about waiting receipts only when an ask is outstanding, and marks failed any receipt the agent left `reading`: taken 3+ minutes ago while the agent has made no op call for 3 minutes (`lib_util.handle` stamps every agent call), or taken 15+ minutes ago regardless. A later `receipts.complete` still records it. Both use in-memory flags; no blind polling. App hooks never read the `agent_requests` queue (the validate gate rejects any mention): it is the agent's surface.
+- `et_recurring` (hourly at :07) and `et_recurring_boot` (once after start): add due recurring expenses.
+
+### Gotchas
+
+- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change.
+- `getString('mapping')` reads the imports json field; never parse a raw byte slice.
+- The import mapping includes an explicit `rate` (cleared by another `currency` or `rate=auto`), and every preview of a file that is not currently imported (previewed or undone) saves it, so `import.run --import_id` converts and maps exactly as last previewed. The Import page sends mapping changes one at a time for the same reason.
+- `require()` costs about a millisecond per call in the hooks VM: never call it inside per-row or per-cell helpers (`lib_csv.validDay`, `lib_expenses.dedupeKey` stay require-free). With it there, a 1,000-row CSV preview took 12 s; without, about 1 s.
+- `lib_util.list` keeps a one-item list a list (`["id"]`, not `"id"`); only `scalar()` unwraps multipart one-element values.
+- CSV amounts must be written as amounts (`lib_csv.amountLike`): a number with at most a currency sign or code or a CR/DR mark. Text such as "Bus route 88" is a description, not 88.
+- The kit's toasts are lifted above the app's dialogs in `theme.css`; forms inside a dialog still show their own errors in place (the category editor checks names as you type).
+- Receipts `file_path` is absolute so the agent can read the file from disk.
+- The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up.
+- The base font size sits on `body` only; putting it on `html` shrinks every rem-based size.
+- An open page keeps the code it loaded; `lib/live.ts` compares its app script with the one the server serves (on every realtime reconnect after the first, and when the tab becomes visible) and reloads when they differ, waiting while any `[role="dialog"]` is open.
+- Numbers on screen always read "1,234.50" (`NUMBER_LOCALE` in `lib/money.ts`), whatever the browser language: "," separates thousands and "." is the decimal point the keypad types. Typing "," in the entry screen adds nothing; `normalizeAmount` accepts commas only between thousands, so "12,50" is rejected, never misread.
+- Api.frankfurter.dev is intermittently unreachable from some networks (requests hang to the timeout). `lib_fx.rate` asks Frankfurter, then currency-api, then Frankfurter again, 6 s each; the entry-screen preview is a quiet call that shows a failure in place. Op errors carry an `agentHint` (the `rate=` param) that `lib_util.handle` adds only for agent calls.
+- Colors: `lib/themeColors.ts` reads what the kit theme tokens (`--agent-app-bg/surface/text/muted/border/accent/accent-contrast`) resolve to and writes every `--et-*` color on `<html>`, again on each theme change. It checks each pairing: some packs use the text color as the accent (ink, atelier, drafting) or the background as the surface (ink, brutalist, drafting, clay), so the accent, cards, ring colors and muted text fall back to theme colors that contrast. Dark cards, ink pills and sand cards carry the scope classes `et-on-dark`, `et-on-ink`, `et-on-sand` (and `et-on-card` for a light panel inside them), which switch `--et-accent`, `--et-on-accent` and `--et-muted` to the variant made for that background. Never hardcode a hex color in components; never override `--agent-app-*` colors. Font and radius are the app's own, set on `html:root[data-theme=...]` to out-rank the kit defaults.
+- Fixed-width elements must fit 320 px (the ring measures its container); an overflow makes phones zoom out and misplaces the floating bar.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 Money is an integer count of the home currency's minor unit (cents for USD,
@@ -160,37 +196,9 @@ Categorize the uncategorized expenses in this Expenses tracker app. 1) `a2app <a
 Routes live in `pb/pb_hooks/ops.pb.js` and `ops_more.pb.js`; logic in the
 `lib_*.js` modules (required inside each handler).
 
-## Conventions
+## Changing this app
 
-### External data
-
-| Source | Used for | Auth | Called from |
-|--------|----------|------|-------------|
-| Frankfurter (`api.frankfurter.dev`, ECB reference rates) | Converting an expense paid in another currency on its day (asked first, and once more last) | None (keyless) | `lib_fx.js` |
-| currency-api (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api`) | The same, when Frankfurter does not answer or lacks the currency (TWD and 170+ others; dated history from 2024-03-02) | None (keyless) | `lib_fx.js` |
-
-### Background jobs
-
-- `et_receipts` (every minute): asks the agent about waiting receipts only when an ask is outstanding, and marks failed any receipt the agent left `reading`: taken 3+ minutes ago while the agent has made no op call for 3 minutes (`lib_util.handle` stamps every agent call), or taken 15+ minutes ago regardless. A later `receipts.complete` still records it. Both use in-memory flags; no blind polling. App hooks never read the `agent_requests` queue (the validate gate rejects any mention): it is the agent's surface.
-- `et_recurring` (hourly at :07) and `et_recurring_boot` (once after start): add due recurring expenses.
-
-### Gotchas
-
-- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change.
-- `getString('mapping')` reads the imports json field; never parse a raw byte slice.
-- The import mapping includes an explicit `rate` (cleared by another `currency` or `rate=auto`), and every preview of a file that is not currently imported (previewed or undone) saves it, so `import.run --import_id` converts and maps exactly as last previewed. The Import page sends mapping changes one at a time for the same reason.
-- `require()` costs about a millisecond per call in the hooks VM: never call it inside per-row or per-cell helpers (`lib_csv.validDay`, `lib_expenses.dedupeKey` stay require-free). With it there, a 1,000-row CSV preview took 12 s; without, about 1 s.
-- `lib_util.list` keeps a one-item list a list (`["id"]`, not `"id"`); only `scalar()` unwraps multipart one-element values.
-- CSV amounts must be written as amounts (`lib_csv.amountLike`): a number with at most a currency sign or code or a CR/DR mark. Text such as "Bus route 88" is a description, not 88.
-- The kit's toasts are lifted above the app's dialogs in `theme.css`; forms inside a dialog still show their own errors in place (the category editor checks names as you type).
-- Receipts `file_path` is absolute so the agent can read the file from disk.
-- The UI subscribes to all collections once at startup (`lib/live.ts`): the SDK drops subscriptions made while its first connection is being set up.
-- The base font size sits on `body` only; putting it on `html` shrinks every rem-based size.
-- An open page keeps the code it loaded; `lib/live.ts` compares its app script with the one the server serves (on every realtime reconnect after the first, and when the tab becomes visible) and reloads when they differ, waiting while any `[role="dialog"]` is open.
-- Numbers on screen always read "1,234.50" (`NUMBER_LOCALE` in `lib/money.ts`), whatever the browser language: "," separates thousands and "." is the decimal point the keypad types. Typing "," in the entry screen adds nothing; `normalizeAmount` accepts commas only between thousands, so "12,50" is rejected, never misread.
-- Api.frankfurter.dev is intermittently unreachable from some networks (requests hang to the timeout). `lib_fx.rate` asks Frankfurter, then currency-api, then Frankfurter again, 6 s each; the entry-screen preview is a quiet call that shows a failure in place. Op errors carry an `agentHint` (the `rate=` param) that `lib_util.handle` adds only for agent calls.
-- Colors: `lib/themeColors.ts` reads what the kit theme tokens (`--agent-app-bg/surface/text/muted/border/accent/accent-contrast`) resolve to and writes every `--et-*` color on `<html>`, again on each theme change. It checks each pairing: some packs use the text color as the accent (ink, atelier, drafting) or the background as the surface (ink, brutalist, drafting, clay), so the accent, cards, ring colors and muted text fall back to theme colors that contrast. Dark cards, ink pills and sand cards carry the scope classes `et-on-dark`, `et-on-ink`, `et-on-sand` (and `et-on-card` for a light panel inside them), which switch `--et-accent`, `--et-on-accent` and `--et-muted` to the variant made for that background. Never hardcode a hex color in components; never override `--agent-app-*` colors. Font and radius are the app's own, set on `html:root[data-theme=...]` to out-rank the kit defaults.
-- Fixed-width elements must fit 320 px (the ring measures its container); an overflow makes phones zoom out and misplaces the floating bar.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

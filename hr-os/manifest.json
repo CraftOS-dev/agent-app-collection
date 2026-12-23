@@ -7,820 +7,345 @@
   "authMode": "none",
   "modules": [
     {
-      "name": "advances",
-      "summary": "get, list",
-      "entities": [
-        "advances"
-      ]
-    },
-    {
-      "name": "agent",
-      "summary": "triggers",
-      "entities": [
-        "agent_questions"
-      ]
-    },
-    {
       "name": "app",
-      "summary": "guide, home, status",
-      "entities": []
-    },
-    {
-      "name": "applications",
-      "summary": "add, get, list",
+      "summary": "guide, status, search, settings, members, exchange rates",
       "entities": [
-        "applications"
-      ]
-    },
-    {
-      "name": "approval-flows",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "approvals",
-      "summary": "get, list",
-      "entities": [
-        "approvals"
-      ]
-    },
-    {
-      "name": "assets",
-      "summary": "add, get, import, import-check, issue, list, return, update",
-      "entities": [
-        "assets"
-      ]
-    },
-    {
-      "name": "attendance-requests",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "attendance",
-      "summary": "board, get, list, mark, mark-bulk, month, process, reset",
-      "entities": [
-        "attendance",
-        "attendance_requests"
-      ]
-    },
-    {
-      "name": "audit",
-      "summary": "list",
-      "entities": [
-        "audit"
-      ]
-    },
-    {
-      "name": "auth",
-      "summary": "me",
-      "entities": []
-    },
-    {
-      "name": "backpay",
-      "summary": "apply, preview",
-      "entities": []
-    },
-    {
-      "name": "bank",
-      "summary": "list",
-      "entities": [
-        "bank_accounts",
-        "bank_files"
-      ]
-    },
-    {
-      "name": "bankfiles",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "benefits",
-      "summary": "end, enroll, list, plan-save, plans",
-      "entities": []
-    },
-    {
-      "name": "calendars",
-      "summary": "add, get, list, seed, update, working-days",
-      "entities": []
-    },
-    {
-      "name": "calibration",
-      "summary": "view",
-      "entities": []
-    },
-    {
-      "name": "candidates",
-      "summary": "add, check, get, import, list, note, resume, resume-set, update",
-      "entities": [
-        "candidates"
-      ]
-    },
-    {
-      "name": "checkins",
-      "summary": "add, flagged, list, void",
-      "entities": [
-        "checkins"
-      ]
-    },
-    {
-      "name": "checklist-templates",
-      "summary": "copy, get, list, save, seed",
-      "entities": []
-    },
-    {
-      "name": "checklists",
-      "summary": "first-day, get, list, start",
-      "entities": [
-        "checklists"
-      ]
-    },
-    {
-      "name": "claim-lines",
-      "summary": "add, delete, flag, read-failed, read-result, receipt, update…",
-      "entities": []
-    },
-    {
-      "name": "claims",
-      "summary": "create, delete, get, list, reopen, update",
-      "entities": [
-        "claims"
-      ]
-    },
-    {
-      "name": "clock",
-      "summary": "status",
-      "entities": []
-    },
-    {
-      "name": "comp",
-      "summary": "list, request",
-      "entities": [
-        "comp_changes"
-      ]
-    },
-    {
-      "name": "components",
-      "summary": "list, save, seed",
-      "entities": []
-    },
-    {
-      "name": "cost-centers",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "countries",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "cycles",
-      "summary": "create, defaults, get, list, preview, update",
-      "entities": []
-    },
-    {
-      "name": "declarations",
-      "summary": "file, get, list, proof, save, types",
-      "entities": []
-    },
-    {
-      "name": "departments",
-      "summary": "add, list, update",
-      "entities": [
-        "departments"
-      ]
-    },
-    {
-      "name": "documents",
-      "summary": "add, file, list, update",
-      "entities": [
-        "documents"
-      ]
-    },
-    {
-      "name": "employee-skills",
-      "summary": "list, remove, set",
-      "entities": [
-        "employees"
-      ]
-    },
-    {
-      "name": "employment-types",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "employments",
-      "summary": "update",
-      "entities": [
-        "employments"
-      ]
-    },
-    {
-      "name": "entities",
-      "summary": "add, get, list, update",
-      "entities": [
-        "entities"
-      ]
-    },
-    {
-      "name": "exit-forms",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "expense-categories",
-      "summary": "list, save, seed",
-      "entities": []
-    },
-    {
-      "name": "expenses",
-      "summary": "home, me, policy, policy-save, spend",
-      "entities": []
-    },
-    {
-      "name": "feedback",
-      "summary": "list",
-      "entities": [
-        "feedback"
-      ]
-    },
-    {
-      "name": "filings",
-      "summary": "calendar, generate, get, list, prepare, set-due",
-      "entities": [
-        "filings"
-      ]
-    },
-    {
-      "name": "fx",
-      "summary": "list, refresh",
-      "entities": [
-        "fx_rates"
-      ]
-    },
-    {
-      "name": "goals",
-      "summary": "checkin, create, get, import, import-check, list, tree, update",
-      "entities": [
-        "goals"
-      ]
-    },
-    {
-      "name": "grades",
-      "summary": "add, list, update",
-      "entities": [
-        "grades"
-      ]
-    },
-    {
-      "name": "grievance-types",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "grievances",
-      "summary": "get, list, note",
-      "entities": [
-        "grievances"
-      ]
-    },
-    {
-      "name": "handbook",
-      "summary": "acks, get, list, save, text",
-      "entities": [
-        "handbook",
-        "handbook_versions",
-        "handbook_acks"
-      ]
-    },
-    {
-      "name": "hiring",
-      "summary": "calendar, home, people, retention, settings",
-      "entities": [
-        "hiring_config",
-        "hiring_events"
-      ]
-    },
-    {
-      "name": "holds",
-      "summary": "hold, list",
-      "entities": []
-    },
-    {
-      "name": "holidays",
-      "summary": "add, update",
-      "entities": [
-        "holidays"
-      ]
-    },
-    {
-      "name": "home",
-      "summary": "admin, directory, manager, me",
-      "entities": []
-    },
-    {
-      "name": "ids",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "imports",
-      "summary": "list",
-      "entities": [
-        "imports"
+        "audit",
+        "fx_rates",
+        "imports",
+        "members",
+        "roles",
+        "settings",
+        "counters",
+        "pin_vault"
       ]
     },
     {
       "name": "inbox",
-      "summary": "route",
-      "entities": []
-    },
-    {
-      "name": "interview-kits",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "interviews",
-      "summary": "get, list, schedule, summary, update",
+      "summary": "proposals, approvals, questions, notifications",
       "entities": [
-        "interviews"
+        "agent_questions",
+        "approvals",
+        "notifications",
+        "proposals",
+        "approval_flows"
       ]
     },
     {
-      "name": "job",
-      "summary": "edit, history, update",
+      "name": "reports",
+      "summary": "home pages, the directory, company reports",
       "entities": [
+        "report_cache"
+      ]
+    },
+    {
+      "name": "organisation",
+      "summary": "legal entities, departments, locations",
+      "entities": [
+        "departments",
+        "entities",
+        "locations",
+        "cost_centers"
+      ]
+    },
+    {
+      "name": "job-titles",
+      "summary": "titles, grades, employment types",
+      "entities": [
+        "grades",
         "job_titles",
-        "job_records"
+        "employment_types"
       ]
     },
     {
-      "name": "journal",
-      "summary": "accounts, accounts-set, preview",
+      "name": "calendars",
+      "summary": "holiday calendars and work schedules",
       "entities": [
-        "journal_exports"
+        "holidays",
+        "holiday_calendars",
+        "work_schedules"
       ]
     },
     {
-      "name": "kiosk",
-      "summary": "devices, pin-status",
+      "name": "people",
+      "summary": "people, the org chart, their documents",
       "entities": [
+        "documents",
+        "employees"
+      ]
+    },
+    {
+      "name": "job-and-pay",
+      "summary": "dated job and pay records, bank details, IDs",
+      "entities": [
+        "bank_accounts",
+        "comp_changes",
+        "employments",
+        "job_records",
+        "pay_records",
+        "identity_docs"
+      ]
+    },
+    {
+      "name": "attendance",
+      "summary": "attendance days, punches, the clock and kiosk",
+      "entities": [
+        "attendance",
+        "attendance_requests",
+        "checkins",
         "kiosk_devices",
         "kiosk_pins"
       ]
     },
     {
-      "name": "leave",
-      "summary": "approval-context, assignments, attachment, attention…",
+      "name": "shifts",
+      "summary": "shift types, patterns and the published schedule",
       "entities": [
-        "leave_types",
-        "leave_policies",
-        "leave_policy_assignments",
+        "shift_types",
+        "shift_patterns",
+        "shift_assignments",
+        "shift_requests"
+      ]
+    },
+    {
+      "name": "timesheets",
+      "summary": "timesheets, overtime, hours for payroll",
+      "entities": [
+        "timesheet_reviews",
+        "timesheets",
+        "timesheet_entries",
+        "overtime_rules",
+        "overtime_requests"
+      ]
+    },
+    {
+      "name": "leave",
+      "summary": "leave requests, balances, the calendar, cashing in",
+      "entities": [
         "leave_requests",
         "leave_ledger",
-        "leave_blocks",
         "leave_encash_requests",
         "leave_comp_offs",
-        "leave_sync",
         "leave_attention",
         "leave_balances"
       ]
     },
     {
-      "name": "leave-edit",
-      "summary": "adjust, assign, assign-bulk, block-save, comp-off-request…",
-      "entities": []
-    },
-    {
-      "name": "letter-templates",
-      "summary": "get, list, save",
-      "entities": []
-    },
-    {
-      "name": "letters",
-      "summary": "draft, get, list, preview, update",
+      "name": "leave-setup",
+      "summary": "leave types, policies, assignments, adjustments",
       "entities": [
-        "letters"
+        "leave_types",
+        "leave_policies",
+        "leave_policy_assignments",
+        "leave_blocks",
+        "leave_sync"
       ]
     },
     {
-      "name": "lifecycle",
-      "summary": "home, profile, welcome",
-      "entities": []
-    },
-    {
-      "name": "loans",
-      "summary": "get, list, request, reschedule",
+      "name": "claims",
+      "summary": "expense claims, their lines and receipts",
       "entities": [
-        "loans"
+        "claims",
+        "claim_lines"
       ]
     },
     {
-      "name": "locations",
-      "summary": "add, list, update",
+      "name": "expenses",
+      "summary": "expense policy and spend, travel, advances",
       "entities": [
-        "locations"
+        "advances",
+        "travel_requests",
+        "expense_categories",
+        "expense_policies",
+        "advance_settlements"
       ]
-    },
-    {
-      "name": "members",
-      "summary": "get, list",
-      "entities": [
-        "members"
-      ]
-    },
-    {
-      "name": "notifications",
-      "summary": "list",
-      "entities": [
-        "notifications"
-      ]
-    },
-    {
-      "name": "offer-templates",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "offer-terms",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "offers",
-      "summary": "get, hire-draft, letter, list",
-      "entities": [
-        "offers"
-      ]
-    },
-    {
-      "name": "openings",
-      "summary": "add, board, get, list, open-roles, stages, update",
-      "entities": [
-        "openings"
-      ]
-    },
-    {
-      "name": "overtime-requests",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "overtime-rules",
-      "summary": "defaults, list, reset, save, try",
-      "entities": []
-    },
-    {
-      "name": "packs",
-      "summary": "ask-update, check-updates, checked, draft, get, list, test",
-      "entities": []
-    },
-    {
-      "name": "participants",
-      "summary": "get, list",
-      "entities": []
-    },
-    {
-      "name": "pay-inputs",
-      "summary": "add, import, import-check, list, update, void",
-      "entities": []
-    },
-    {
-      "name": "pay-schedules",
-      "summary": "calendar, list, save",
-      "entities": []
-    },
-    {
-      "name": "pay",
-      "summary": "edit, history, update",
-      "entities": [
-        "pay_records",
-        "pay_schedules",
-        "pay_components",
-        "pay_inputs"
-      ]
-    },
-    {
-      "name": "payout",
-      "summary": "formats, list, overview, run, settings",
-      "entities": [
-        "payout_settings",
-        "payout_lists"
-      ]
-    },
-    {
-      "name": "payreports",
-      "summary": "cost, headcount, register, remittance, ytd",
-      "entities": []
     },
     {
       "name": "payroll",
-      "summary": "fields, home, person-set, settings, settings-save",
+      "summary": "payroll settings, pay schedules, pay components",
       "entities": [
+        "pay_schedules",
+        "pay_components",
         "payroll_settings"
       ]
     },
     {
-      "name": "payruns",
-      "summary": "calculate, create, explain, get, issues, list, next, note…",
-      "entities": []
-    },
-    {
-      "name": "payslips",
-      "summary": "get, line, list, mine, recent",
+      "name": "pay-runs",
+      "summary": "pay runs, payslips, salary holds",
       "entities": [
-        "payslips"
+        "payslips",
+        "payslip_lines",
+        "salary_holds",
+        "payrun_notes"
       ]
     },
     {
-      "name": "people",
-      "summary": "directory, get, hire, import, import-check, org-chart, photo…",
-      "entities": []
-    },
-    {
-      "name": "perf",
-      "summary": "home, inbox, profile, settings",
+      "name": "pay-items",
+      "summary": "one-off and recurring pay, back pay, year to date",
       "entities": [
-        "perf_settings",
-        "perf_nudges"
+        "pay_inputs",
+        "recurring_items",
+        "ytd_openings"
       ]
     },
     {
-      "name": "proposals",
-      "summary": "create, get, list, withdraw",
+      "name": "loans-and-benefits",
+      "summary": "staff loans and benefit plans",
       "entities": [
-        "proposals"
-      ]
-    },
-    {
-      "name": "questions",
-      "summary": "answer, get, list",
-      "entities": []
-    },
-    {
-      "name": "recurring",
-      "summary": "end, list, save",
-      "entities": [
-        "recurring_items"
-      ]
-    },
-    {
-      "name": "referrals",
-      "summary": "list, mine",
-      "entities": [
-        "referrals"
-      ]
-    },
-    {
-      "name": "rejection-reasons",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "reports",
-      "summary": "absence, comp-bands, cost, diversity, headcount, hiring…",
-      "entities": []
-    },
-    {
-      "name": "requisitions",
-      "summary": "get, list, save",
-      "entities": [
-        "requisitions"
-      ]
-    },
-    {
-      "name": "review-summaries",
-      "summary": "submit",
-      "entities": [
-        "review_summaries"
-      ]
-    },
-    {
-      "name": "review-templates",
-      "summary": "create, get, list, update",
-      "entities": []
-    },
-    {
-      "name": "reviews",
-      "summary": "context, get, list",
-      "entities": [
-        "reviews"
-      ]
-    },
-    {
-      "name": "roles",
-      "summary": "list",
-      "entities": [
-        "roles"
-      ]
-    },
-    {
-      "name": "schedules",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "scorecards",
-      "summary": "get, mine",
-      "entities": []
-    },
-    {
-      "name": "search",
-      "summary": "query",
-      "entities": []
-    },
-    {
-      "name": "separations",
-      "summary": "get, list, settlement",
-      "entities": [
-        "separations"
-      ]
-    },
-    {
-      "name": "settings",
-      "summary": "get",
-      "entities": [
-        "settings"
-      ]
-    },
-    {
-      "name": "setup",
-      "summary": "countries, status",
-      "entities": []
-    },
-    {
-      "name": "shift-patterns",
-      "summary": "list, save",
-      "entities": []
-    },
-    {
-      "name": "shift-requests",
-      "summary": "list",
-      "entities": []
-    },
-    {
-      "name": "shift-types",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "shifts",
-      "summary": "assign-pattern, colleagues, copy-week, discard, mine, of…",
-      "entities": [
-        "shift_types"
-      ]
-    },
-    {
-      "name": "skills",
-      "summary": "add, list, matrix, update",
-      "entities": [
-        "skills"
-      ]
-    },
-    {
-      "name": "staffing-plans",
-      "summary": "get, line-save, list, save",
-      "entities": []
-    },
-    {
-      "name": "todos",
-      "summary": "add, complete, list, reopen, update",
-      "entities": [
-        "tasks"
+        "loans",
+        "benefit_plans",
+        "benefit_enrollments",
+        "loan_repayments"
       ]
     },
     {
       "name": "tax",
-      "summary": "edit, history, update",
+      "summary": "tax records, profiles and declarations",
       "entities": [
         "tax_profiles",
         "tax_declarations"
       ]
     },
     {
-      "name": "taxprofile",
-      "summary": "get, submit",
-      "entities": []
-    },
-    {
-      "name": "time",
-      "summary": "pay-inputs, payroll-check, review",
-      "entities": []
-    },
-    {
-      "name": "timesheet-reviews",
-      "summary": "done, get, list",
+      "name": "filings",
+      "summary": "statutory filings, year-end papers, rule packs",
       "entities": [
-        "timesheet_reviews"
+        "filings",
+        "yearend_docs",
+        "rule_packs"
       ]
     },
     {
-      "name": "timesheets",
-      "summary": "get, list, mine, save-entries",
+      "name": "payout",
+      "summary": "paying people: bank files, journals, payroll reports",
       "entities": [
-        "timesheets"
+        "bank_files",
+        "journal_exports",
+        "payout_settings",
+        "payout_lists"
       ]
     },
     {
-      "name": "titles",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "training-attendees",
-      "summary": "file",
-      "entities": []
-    },
-    {
-      "name": "training-programs",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "training-requirements",
-      "summary": "add, list, update",
-      "entities": []
-    },
-    {
-      "name": "trainings",
-      "summary": "add, attendance, compliance, enrol, get, list, update",
+      "name": "hiring",
+      "summary": "hiring home, offers, offer terms, referrals",
       "entities": [
-        "trainings"
-      ]
-    },
-    {
-      "name": "travel",
-      "summary": "get, list, save",
-      "entities": [
-        "travel_requests"
-      ]
-    },
-    {
-      "name": "yearend",
-      "summary": "document, issued, mine, overview, view",
-      "entities": [
-        "yearend_docs"
-      ]
-    },
-    {
-      "name": "ytd",
-      "summary": "import, import-check, list, set, sheet, sheet-save",
-      "entities": [
-        "ytd_openings"
-      ]
-    },
-    {
-      "name": "records",
-      "summary": "the app's other stored records",
-      "entities": [
-        "counters",
-        "pin_vault",
-        "holiday_calendars",
-        "work_schedules",
-        "cost_centers",
-        "employment_types",
-        "approval_flows",
-        "identity_docs",
-        "employee_skills",
-        "shift_patterns",
-        "shift_assignments",
-        "shift_requests",
-        "timesheet_entries",
-        "overtime_rules",
-        "overtime_requests",
-        "expense_categories",
-        "expense_policies",
-        "claim_lines",
-        "advance_settlements",
-        "benefit_plans",
-        "benefit_enrollments",
-        "rule_packs",
-        "payslip_lines",
-        "loan_repayments",
-        "salary_holds",
-        "payrun_notes",
+        "hiring_config",
+        "hiring_events",
+        "offers",
+        "referrals",
         "rejection_reasons",
         "offer_terms",
-        "offer_templates",
+        "offer_templates"
+      ]
+    },
+    {
+      "name": "openings",
+      "summary": "job openings, requisitions",
+      "entities": [
+        "openings",
+        "requisitions"
+      ]
+    },
+    {
+      "name": "staffing-plans",
+      "summary": "headcount plans",
+      "entities": [
         "staffing_plans",
-        "staffing_plan_lines",
+        "staffing_plan_lines"
+      ]
+    },
+    {
+      "name": "candidates",
+      "summary": "candidates and their applications",
+      "entities": [
+        "applications",
+        "candidates"
+      ]
+    },
+    {
+      "name": "interviews",
+      "summary": "interviews, kits, scorecards",
+      "entities": [
+        "interviews",
         "interview_kits",
-        "interview_feedback",
-        "checklist_templates",
-        "letter_templates",
+        "interview_feedback"
+      ]
+    },
+    {
+      "name": "checklists",
+      "summary": "onboarding and offboarding checklists, to-dos",
+      "entities": [
+        "checklists",
+        "tasks",
+        "checklist_templates"
+      ]
+    },
+    {
+      "name": "letters",
+      "summary": "letters and the handbook",
+      "entities": [
+        "handbook",
+        "handbook_versions",
+        "handbook_acks",
+        "letters",
+        "letter_templates"
+      ]
+    },
+    {
+      "name": "separations",
+      "summary": "leavers, exit forms, grievances",
+      "entities": [
+        "grievances",
+        "separations",
         "exit_forms",
-        "grievance_types",
+        "grievance_types"
+      ]
+    },
+    {
+      "name": "assets",
+      "summary": "equipment given to people",
+      "entities": [
+        "assets"
+      ]
+    },
+    {
+      "name": "performance",
+      "summary": "goals, feedback, performance settings",
+      "entities": [
+        "feedback",
+        "goals",
+        "perf_settings",
+        "perf_nudges",
+        "goal_checkins"
+      ]
+    },
+    {
+      "name": "reviews",
+      "summary": "review cycles, templates, calibration",
+      "entities": [
+        "review_summaries",
+        "reviews",
         "review_templates",
         "review_cycles",
-        "goal_checkins",
-        "review_participants",
+        "review_participants"
+      ]
+    },
+    {
+      "name": "training",
+      "summary": "courses, attendance, requirements",
+      "entities": [
+        "trainings",
         "training_programs",
         "training_attendees",
-        "training_requirements",
-        "report_cache"
+        "training_requirements"
+      ]
+    },
+    {
+      "name": "skills",
+      "summary": "skills and who has them",
+      "entities": [
+        "skills",
+        "employee_skills"
       ]
     }
   ],

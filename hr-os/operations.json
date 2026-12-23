@@ -5,7 +5,7 @@
       "description": "One advance with its balance, settlements (claims, repayments, payroll recoveries), approval and what the caller can do.",
       "destructive": false,
       "readOnly": true,
-      "module": "advances",
+      "module": "expenses",
       "params": {
         "advance": {
           "type": "string",
@@ -19,7 +19,7 @@
       "description": "Advances the caller may see with totals per currency (outstanding balance, approved and not paid).",
       "destructive": false,
       "readOnly": true,
-      "module": "advances",
+      "module": "expenses",
       "params": {
         "status": {
           "type": "enum",
@@ -67,7 +67,7 @@
       "description": "What wakes your AI agent: each trigger in plain words (what fires it, the record it names, its cooldown) and the Automatic work switches.",
       "destructive": false,
       "readOnly": true,
-      "module": "agent",
+      "module": "inbox",
       "params": {}
     },
     {
@@ -107,7 +107,7 @@
       "name": "applications.add",
       "description": "Put an existing candidate on an opening (its first stage; people may name another stage).",
       "destructive": false,
-      "module": "applications",
+      "module": "candidates",
       "params": {
         "candidate": {
           "type": "string",
@@ -138,7 +138,7 @@
       "description": "One application with its stages, interviews, visible scorecards and offers.",
       "destructive": false,
       "readOnly": true,
-      "module": "applications",
+      "module": "candidates",
       "params": {
         "application": {
           "type": "string",
@@ -152,7 +152,7 @@
       "description": "Applications (a candidate on an opening) by opening, candidate, status or stage.",
       "destructive": false,
       "readOnly": true,
-      "module": "applications",
+      "module": "candidates",
       "params": {
         "opening": {
           "type": "string",
@@ -196,7 +196,7 @@
       "description": "Approval flows (steps per kind, entity and department, auto-approve limits) and the kinds modules handle.",
       "destructive": false,
       "readOnly": true,
-      "module": "approval-flows",
+      "module": "inbox",
       "params": {}
     },
     {
@@ -204,7 +204,7 @@
       "description": "One approval with its steps, history and whether the caller can decide it.",
       "destructive": false,
       "readOnly": true,
-      "module": "approvals",
+      "module": "inbox",
       "params": {
         "approval": {
           "type": "string",
@@ -218,7 +218,7 @@
       "description": "Approvals by --view: mine (waiting for the caller, default; also counts overseen ones), overseen (waiting for others, overseen as owner or…",
       "destructive": false,
       "readOnly": true,
-      "module": "approvals",
+      "module": "inbox",
       "params": {
         "view": {
           "type": "enum",
@@ -613,7 +613,7 @@
       "description": "Attendance requests: mine or my team's, open by default.",
       "destructive": false,
       "readOnly": true,
-      "module": "attendance-requests",
+      "module": "attendance",
       "params": {
         "view": {
           "type": "enum",
@@ -937,7 +937,7 @@
       "description": "The audit trail, newest first: who (person, your AI agent, the app) did what to which record, with before and after.",
       "destructive": false,
       "readOnly": true,
-      "module": "audit",
+      "module": "app",
       "params": {
         "collection": {
           "type": "string",
@@ -991,14 +991,14 @@
       "description": "Who is calling: member, role and levels, linked employee and employments, entities in scope, whether a PIN is set, company basics.",
       "destructive": false,
       "readOnly": true,
-      "module": "auth",
+      "module": "app",
       "params": {}
     },
     {
       "name": "backpay.apply",
       "description": "Pay the back pay: one ARREARS input per period into the next regular run, or a new off-cycle run.",
       "destructive": false,
-      "module": "backpay",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",
@@ -1037,7 +1037,7 @@
       "description": "Back pay for a back-dated pay change: for each locked period since the day, the base pay paid, what it is now, the difference and the net…",
       "destructive": false,
       "readOnly": true,
-      "module": "backpay",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",
@@ -1056,7 +1056,7 @@
       "description": "A person's bank accounts (numbers masked) with split and status (pending until approved).",
       "destructive": false,
       "readOnly": true,
-      "module": "bank",
+      "module": "job-and-pay",
       "params": {
         "employee": {
           "type": "string",
@@ -1070,7 +1070,7 @@
       "description": "Bank files of a run or an entity: format, count, total, hash, status (exported, uploaded, superseded, void), reference.",
       "destructive": false,
       "readOnly": true,
-      "module": "bankfiles",
+      "module": "payout",
       "params": {
         "payrun": {
           "type": "string",
@@ -1086,7 +1086,7 @@
       "name": "benefits.end",
       "description": "End an enrolment on a day.",
       "destructive": false,
-      "module": "benefits",
+      "module": "loans-and-benefits",
       "params": {
         "enrollment": {
           "type": "string",
@@ -1107,7 +1107,7 @@
       "name": "benefits.enroll",
       "description": "Enrol a person in a plan from a day (amounts override the plan when given).",
       "destructive": false,
-      "module": "benefits",
+      "module": "loans-and-benefits",
       "params": {
         "employment": {
           "type": "string",
@@ -1154,7 +1154,7 @@
       "description": "Benefit enrolments of an employment.",
       "destructive": false,
       "readOnly": true,
-      "module": "benefits",
+      "module": "loans-and-benefits",
       "params": {
         "employment": {
           "type": "string",
@@ -1167,7 +1167,7 @@
       "name": "benefits.plan-save",
       "description": "Add or change a benefit plan: an employee deduction component (pre-tax ones carry the pack tags) and an employer cost component, as…",
       "destructive": false,
-      "module": "benefits",
+      "module": "loans-and-benefits",
       "params": {
         "plan": {
           "type": "string",
@@ -1228,7 +1228,7 @@
       "description": "Benefit plans (health, retirement, transport...) with their employee and employer components and amounts.",
       "destructive": false,
       "readOnly": true,
-      "module": "benefits",
+      "module": "loans-and-benefits",
       "params": {
         "entity": {
           "type": "string",
@@ -1375,10 +1375,10 @@
     },
     {
       "name": "calibration.view",
-      "description": "Calibration of a cycle for HR and people leaders: rating distribution (final, else the manager's) per department and overall, people with…",
+      "description": "Calibration of a cycle for HR and people leaders: rating distribution (final, else the manager's) per department and overall…",
       "destructive": false,
       "readOnly": true,
-      "module": "calibration",
+      "module": "reviews",
       "params": {
         "cycle": {
           "type": "string",
@@ -1755,7 +1755,7 @@
       "name": "checkins.add",
       "description": "Add a missing punch to a person's day (HR, their manager; your AI agent proposes it).",
       "destructive": false,
-      "module": "checkins",
+      "module": "attendance",
       "params": {
         "employment": {
           "type": "string",
@@ -1799,7 +1799,7 @@
       "description": "Punches made outside their location area (last 14 days by default), newest first, for a look; they were never refused.",
       "destructive": false,
       "readOnly": true,
-      "module": "checkins",
+      "module": "attendance",
       "params": {
         "entity": {
           "type": "string",
@@ -1824,7 +1824,7 @@
       "description": "Punches of one person between two days (default the last 7), with source, location, area flags, corrections and taken-out punches.",
       "destructive": false,
       "readOnly": true,
-      "module": "checkins",
+      "module": "attendance",
       "params": {
         "employment": {
           "type": "string",
@@ -1848,7 +1848,7 @@
       "name": "checkins.void",
       "description": "Take a wrong punch out (it stays in the history with the reason) and work the day out again.",
       "destructive": false,
-      "module": "checkins",
+      "module": "attendance",
       "params": {
         "checkin": {
           "type": "string",
@@ -1870,7 +1870,7 @@
       "name": "checklist-templates.copy",
       "description": "Copy a checklist template (for another entity or a variant).",
       "destructive": false,
-      "module": "checklist-templates",
+      "module": "checklists",
       "params": {
         "template": {
           "type": "string",
@@ -1896,7 +1896,7 @@
       "description": "One checklist template with its tasks.",
       "destructive": false,
       "readOnly": true,
-      "module": "checklist-templates",
+      "module": "checklists",
       "params": {
         "template": {
           "type": "string",
@@ -1907,10 +1907,10 @@
     },
     {
       "name": "checklist-templates.list",
-      "description": "Checklist templates (onboarding, offboarding, custom) with their tasks: title, assignee lane, due offset in days from the first or last…",
+      "description": "Checklist templates (onboarding, offboarding, custom) with their tasks: title, assignee lane, due offset in days from the first…",
       "destructive": false,
       "readOnly": true,
-      "module": "checklist-templates",
+      "module": "checklists",
       "params": {
         "kind": {
           "type": "enum",
@@ -1935,7 +1935,7 @@
       "name": "checklist-templates.save",
       "description": "Add or change a checklist template; --tasks replaces the list in order (shape: app.guide --module lifecycle).",
       "destructive": false,
-      "module": "checklist-templates",
+      "module": "checklists",
       "params": {
         "template": {
           "type": "string",
@@ -1984,7 +1984,7 @@
       "name": "checklist-templates.seed",
       "description": "Add the country defaults an entity lacks: onboarding and offboarding templates with its country's documents and deadlines, letter…",
       "destructive": false,
-      "module": "checklist-templates",
+      "module": "checklists",
       "params": {
         "entity": {
           "type": "string",
@@ -2050,7 +2050,7 @@
     },
     {
       "name": "checklists.list",
-      "description": "Checklists the caller may see (HR: their entities; managers: their reports; everyone: their own) with progress (done, open, overdue).",
+      "description": "Checklists the caller may see (HR: their entities; managers: their reports; everyone: their own) with progress (done, open…",
       "destructive": false,
       "readOnly": true,
       "module": "checklists",
@@ -2134,7 +2134,7 @@
       "name": "claim-lines.add",
       "description": "Add an expense: amount, category and day, or just a receipt photo (your AI agent reads it).",
       "destructive": false,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "claim": {
           "type": "string",
@@ -2202,7 +2202,7 @@
       "name": "claim-lines.delete",
       "description": "Remove an expense from a draft claim.",
       "destructive": true,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "line": {
           "type": "string",
@@ -2219,7 +2219,7 @@
       "name": "claim-lines.flag",
       "description": "Flag an expense for the approver with --code (your AI agent or HR).",
       "destructive": false,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "line": {
           "type": "string",
@@ -2249,7 +2249,7 @@
       "name": "claim-lines.read-failed",
       "description": "Your AI agent: the receipt could not be read with confidence; say why so the person types it in.",
       "destructive": false,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "line": {
           "type": "string",
@@ -2277,7 +2277,7 @@
       "name": "claim-lines.read-result",
       "description": "Your AI agent: what you read on a receipt.",
       "destructive": false,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "line": {
           "type": "string",
@@ -2336,7 +2336,7 @@
       "description": "Open an expense's receipt.",
       "destructive": false,
       "readOnly": true,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "line": {
           "type": "string",
@@ -2353,7 +2353,7 @@
       "name": "claim-lines.update",
       "description": "Change an expense on a draft claim: any field, a new receipt (upload, or --path for your AI agent) or --clear_receipt true.",
       "destructive": false,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "line": {
           "type": "string",
@@ -2423,7 +2423,7 @@
       "description": "Receipts waiting for your AI agent to read (draft claims), oldest first; --claim for one claim (the claim_id of receipt_review).",
       "destructive": false,
       "readOnly": true,
-      "module": "claim-lines",
+      "module": "claims",
       "params": {
         "claim": {
           "type": "string",
@@ -2647,7 +2647,7 @@
       "description": "The caller's clock: today's shift or work hours, punches today, state (out, in, break), the next punches allowed, worked so far, the…",
       "destructive": false,
       "readOnly": true,
-      "module": "clock",
+      "module": "attendance",
       "params": {
         "employment": {
           "type": "string",
@@ -2660,7 +2660,7 @@
       "description": "Compensation of an employment: every pay record (past, current, scheduled) and the pay change requests, for those who may see the pay.",
       "destructive": false,
       "readOnly": true,
-      "module": "comp",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -2673,7 +2673,7 @@
       "name": "comp.request",
       "description": "Ask for a pay change from a day (payroll, or the manager): a pay_change approval decides it, then the pay record is written.",
       "destructive": false,
-      "module": "comp",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -2741,7 +2741,7 @@
       "description": "Pay components (earnings, deductions, employer costs, reimbursements, information lines) with their role, calculation, pack tags and…",
       "destructive": false,
       "readOnly": true,
-      "module": "components",
+      "module": "payroll",
       "params": {
         "entity": {
           "type": "string",
@@ -2761,7 +2761,7 @@
       "name": "components.save",
       "description": "Add or change a pay component.",
       "destructive": false,
-      "module": "components",
+      "module": "payroll",
       "params": {
         "component": {
           "type": "string",
@@ -2886,7 +2886,7 @@
       "name": "components.seed",
       "description": "Add the default components of an entity's packs and the basic set (existing codes are kept).",
       "destructive": false,
-      "module": "components",
+      "module": "payroll",
       "params": {
         "entity": {
           "type": "string",
@@ -2898,7 +2898,7 @@
       "name": "cost-centers.add",
       "description": "Add a cost centre.",
       "destructive": false,
-      "module": "cost-centers",
+      "module": "organisation",
       "params": {
         "code": {
           "type": "string",
@@ -2925,7 +2925,7 @@
       "description": "Cost centres.",
       "destructive": false,
       "readOnly": true,
-      "module": "cost-centers",
+      "module": "organisation",
       "params": {
         "entity": {
           "type": "string",
@@ -2941,7 +2941,7 @@
       "name": "cost-centers.update",
       "description": "Change a cost centre.",
       "destructive": false,
-      "module": "cost-centers",
+      "module": "organisation",
       "params": {
         "cost_center": {
           "type": "string",
@@ -2975,7 +2975,7 @@
       "description": "One country in full: identity document types, bank file formats, default work week, employment and leave types, minimum wage reference…",
       "destructive": false,
       "readOnly": true,
-      "module": "countries",
+      "module": "app",
       "params": {
         "country": {
           "type": "string",
@@ -2989,14 +2989,14 @@
       "description": "Countries HR OS knows: code, name, currency, time zone, regions, default packs, holiday years.",
       "destructive": false,
       "readOnly": true,
-      "module": "countries",
+      "module": "app",
       "params": {}
     },
     {
       "name": "cycles.create",
       "description": "Draft a review cycle.",
       "destructive": false,
-      "module": "cycles",
+      "module": "reviews",
       "params": {
         "name": {
           "type": "string",
@@ -3052,7 +3052,7 @@
       "description": "Suggested name, period, phases with dates and template for a new cycle of a kind (the wizard starts from these).",
       "destructive": false,
       "readOnly": true,
-      "module": "cycles",
+      "module": "reviews",
       "params": {
         "kind": {
           "type": "enum",
@@ -3080,7 +3080,7 @@
       "description": "One review cycle: phases, template copy, participants rule, progress, and the caller's own participation.",
       "destructive": false,
       "readOnly": true,
-      "module": "cycles",
+      "module": "reviews",
       "params": {
         "cycle": {
           "type": "string",
@@ -3091,10 +3091,10 @@
     },
     {
       "name": "cycles.list",
-      "description": "Review cycles the caller runs, takes part in, reviews in or has reports in: kind, period, status (draft, active, closed), phases with…",
+      "description": "Review cycles the caller runs, takes part in, reviews in or has reports in: kind, period, status (draft, active, closed), phases…",
       "destructive": false,
       "readOnly": true,
-      "module": "cycles",
+      "module": "reviews",
       "params": {
         "status": {
           "type": "enum",
@@ -3114,7 +3114,7 @@
       "description": "Who a draft cycle would include if launched today, and how many have no manager.",
       "destructive": false,
       "readOnly": true,
-      "module": "cycles",
+      "module": "reviews",
       "params": {
         "cycle": {
           "type": "string",
@@ -3127,7 +3127,7 @@
       "name": "cycles.update",
       "description": "Change a draft cycle (anything), or the name, note and phase dates of an active one.",
       "destructive": false,
-      "module": "cycles",
+      "module": "reviews",
       "params": {
         "cycle": {
           "type": "string",
@@ -3188,7 +3188,7 @@
       "description": "Open a proof file of a declaration.",
       "destructive": false,
       "readOnly": true,
-      "module": "declarations",
+      "module": "tax",
       "params": {
         "declaration": {
           "type": "string",
@@ -3211,7 +3211,7 @@
       "description": "One declaration with its items, proofs and status.",
       "destructive": false,
       "readOnly": true,
-      "module": "declarations",
+      "module": "tax",
       "params": {
         "declaration": {
           "type": "string",
@@ -3225,7 +3225,7 @@
       "description": "Tax declarations (payroll sees every one in scope; a person their own).",
       "destructive": false,
       "readOnly": true,
-      "module": "declarations",
+      "module": "tax",
       "params": {
         "employment": {
           "type": "string",
@@ -3250,7 +3250,7 @@
       "name": "declarations.proof",
       "description": "Attach a proof (receipt, certificate, rent receipt) to a declaration section.",
       "destructive": false,
-      "module": "declarations",
+      "module": "tax",
       "params": {
         "declaration": {
           "type": "string",
@@ -3275,7 +3275,7 @@
       "name": "declarations.save",
       "description": "Start or change a draft declaration: the regime and items [{\"section\":\"80C\",\"amount\":\"150000\",\"description\":\"PPF\"}].",
       "destructive": false,
-      "module": "declarations",
+      "module": "tax",
       "params": {
         "declaration": {
           "type": "string",
@@ -3308,7 +3308,7 @@
       "description": "What a country's tax declaration covers (India: 80C, 80CCD(1B), 80D, HRA, LTA, 24(b), 80E, 80G, 80TTA, previous employer) and its regimes.",
       "destructive": false,
       "readOnly": true,
-      "module": "declarations",
+      "module": "tax",
       "params": {
         "country": {
           "type": "string",
@@ -3324,7 +3324,7 @@
       "name": "departments.add",
       "description": "Add a department.",
       "destructive": false,
-      "module": "departments",
+      "module": "organisation",
       "params": {
         "name": {
           "type": "string",
@@ -3366,7 +3366,7 @@
       "description": "Departments with parent, head, approver, cost centre and people count.",
       "destructive": false,
       "readOnly": true,
-      "module": "departments",
+      "module": "organisation",
       "params": {
         "entity": {
           "type": "string",
@@ -3382,7 +3382,7 @@
       "name": "departments.update",
       "description": "Change a department (head, approver, parent).",
       "destructive": false,
-      "module": "departments",
+      "module": "organisation",
       "params": {
         "department": {
           "type": "string",
@@ -3429,9 +3429,9 @@
     },
     {
       "name": "documents.add",
-      "description": "Add a document to a person (upload the file, or your AI agent gives --path); optionally ask them to acknowledge it.",
+      "description": "Add a document to a person (upload the file, or your AI agent gives --path); optionally ask them…",
       "destructive": false,
-      "module": "documents",
+      "module": "people",
       "params": {
         "employee": {
           "type": "string",
@@ -3478,7 +3478,7 @@
       "description": "Open a document's file (your AI agent gets its path on this machine).",
       "destructive": false,
       "readOnly": true,
-      "module": "documents",
+      "module": "people",
       "params": {
         "document": {
           "type": "string",
@@ -3493,10 +3493,10 @@
     },
     {
       "name": "documents.list",
-      "description": "A person's documents (contracts, policies, letters, certificates); a person sees the ones shared with them.",
+      "description": "A person's documents (contracts, policies, letters, certificates); a person sees the ones shared…",
       "destructive": false,
       "readOnly": true,
-      "module": "documents",
+      "module": "people",
       "params": {
         "employee": {
           "type": "string",
@@ -3513,7 +3513,7 @@
       "name": "documents.update",
       "description": "Change a document (title, category, sharing, acknowledgement, expiry).",
       "destructive": false,
-      "module": "documents",
+      "module": "people",
       "params": {
         "document": {
           "type": "string",
@@ -3551,7 +3551,7 @@
       "description": "A person's skills with level (1 to 5) and who verified them.",
       "destructive": false,
       "readOnly": true,
-      "module": "employee-skills",
+      "module": "skills",
       "params": {
         "employee": {
           "type": "string",
@@ -3564,7 +3564,7 @@
       "name": "employee-skills.remove",
       "description": "Remove a skill entry.",
       "destructive": true,
-      "module": "employee-skills",
+      "module": "skills",
       "params": {
         "skill": {
           "type": "string",
@@ -3581,7 +3581,7 @@
       "name": "employee-skills.set",
       "description": "Add or change a skill of a person (people set their own; managers and HR can verify).",
       "destructive": false,
-      "module": "employee-skills",
+      "module": "skills",
       "params": {
         "employee": {
           "type": "string",
@@ -3611,7 +3611,7 @@
       "name": "employment-types.add",
       "description": "Add an employment type.",
       "destructive": false,
-      "module": "employment-types",
+      "module": "job-titles",
       "params": {
         "code": {
           "type": "string",
@@ -3642,7 +3642,7 @@
       "description": "Employment types (full time, part time, contractor...) with statutory notes per country.",
       "destructive": false,
       "readOnly": true,
-      "module": "employment-types",
+      "module": "job-titles",
       "params": {
         "archived": {
           "type": "boolean",
@@ -3654,7 +3654,7 @@
       "name": "employment-types.update",
       "description": "Change an employment type.",
       "destructive": false,
-      "module": "employment-types",
+      "module": "job-titles",
       "params": {
         "employment_type": {
           "type": "string",
@@ -3691,7 +3691,7 @@
       "name": "employments.update",
       "description": "Change an employment: probation end, notice day, start day (before later changes), on leave, primary.",
       "destructive": false,
-      "module": "employments",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -3728,7 +3728,7 @@
       "name": "entities.add",
       "description": "Add a legal entity in a country: seeds its public holidays, a standard work week, employment types and statutory packs; modules seed…",
       "destructive": false,
-      "module": "entities",
+      "module": "organisation",
       "params": {
         "name": {
           "type": "string",
@@ -3823,7 +3823,7 @@
       "description": "One entity with its locations and departments.",
       "destructive": false,
       "readOnly": true,
-      "module": "entities",
+      "module": "organisation",
       "params": {
         "entity": {
           "type": "string",
@@ -3837,7 +3837,7 @@
       "description": "Legal entities the caller may see (country, currency, time zone, fiscal year, packs, people count).",
       "destructive": false,
       "readOnly": true,
-      "module": "entities",
+      "module": "organisation",
       "params": {
         "all": {
           "type": "boolean",
@@ -3849,7 +3849,7 @@
       "name": "entities.update",
       "description": "Change an entity (the currency is fixed once people are paid in it).",
       "destructive": false,
-      "module": "entities",
+      "module": "organisation",
       "params": {
         "entity": {
           "type": "string",
@@ -3943,14 +3943,14 @@
       "description": "Exit interview forms and their questions.",
       "destructive": false,
       "readOnly": true,
-      "module": "exit-forms",
+      "module": "separations",
       "params": {}
     },
     {
       "name": "exit-forms.save",
       "description": "Add or change an exit interview form: --questions, a JSON list of {key, label, type, options}; types text, rating (1 to 5), choice, yes_no…",
       "destructive": false,
-      "module": "exit-forms",
+      "module": "separations",
       "params": {
         "form": {
           "type": "string",
@@ -3983,7 +3983,7 @@
       "description": "An entity's expense categories (default: your own entity) with limits, receipt rules, mileage rate, pay component and GL account, and the…",
       "destructive": false,
       "readOnly": true,
-      "module": "expense-categories",
+      "module": "expenses",
       "params": {
         "entity": {
           "type": "string",
@@ -3999,7 +3999,7 @@
       "name": "expense-categories.save",
       "description": "Add or change (--category) an entity's expense category: limits per expense and per day, receipt rule, mileage rate, taxable, pay…",
       "destructive": false,
-      "module": "expense-categories",
+      "module": "expenses",
       "params": {
         "category": {
           "type": "string",
@@ -4096,7 +4096,7 @@
       "name": "expense-categories.seed",
       "description": "Add the standard categories an entity lacks: meals, travel, lodging, mileage at the country's usual rate, phone and internet, training…",
       "destructive": false,
-      "module": "expense-categories",
+      "module": "expenses",
       "params": {
         "entity": {
           "type": "string",
@@ -4249,7 +4249,7 @@
       "description": "Feedback the caller may see by --view: received (default), given, requests (asked of me), asked (my requests and their answers), about…",
       "destructive": false,
       "readOnly": true,
-      "module": "feedback",
+      "module": "performance",
       "params": {
         "view": {
           "type": "enum",
@@ -4420,7 +4420,7 @@
       "description": "Stored exchange rates (latest first) and the currencies in use.",
       "destructive": false,
       "readOnly": true,
-      "module": "fx",
+      "module": "app",
       "params": {
         "limit": {
           "type": "number",
@@ -4432,14 +4432,14 @@
       "name": "fx.refresh",
       "description": "Fetch today's exchange rates for the currencies in use (ECB via Frankfurter, then currency-api).",
       "destructive": false,
-      "module": "fx",
+      "module": "app",
       "params": {}
     },
     {
       "name": "goals.checkin",
       "description": "Check in on a goal: a note, new key result values (JSON {\"kr1\": 40}) or the progress (no key results), and the status.",
       "destructive": false,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "goal": {
           "type": "string",
@@ -4478,7 +4478,7 @@
       "name": "goals.create",
       "description": "Add a goal for you (default), a person (--employee; manager or HR), a team (--department) or the company (--company true; HR).",
       "destructive": false,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "title": {
           "type": "string",
@@ -4562,7 +4562,7 @@
       "description": "One goal with its key results, check-in history, the goals aligned to it and the chain of goals above it.",
       "destructive": false,
       "readOnly": true,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "goal": {
           "type": "string",
@@ -4575,7 +4575,7 @@
       "name": "goals.import",
       "description": "Import a goals CSV (all rows or none; run goals.import-check first).",
       "destructive": false,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "csv": {
           "type": "string",
@@ -4595,7 +4595,7 @@
       "name": "goals.import-check",
       "description": "Check a goals CSV row by row, changing nothing (columns in app.guide --module performance).",
       "destructive": false,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "csv": {
           "type": "string",
@@ -4612,7 +4612,7 @@
       "description": "Goals the caller may see, open and troubled first: owner, key results with progress, weight, status, due day, last check-in, why a goal…",
       "destructive": false,
       "readOnly": true,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "view": {
           "type": "enum",
@@ -4687,7 +4687,7 @@
       "description": "The alignment tree: every goal the caller may see as a node with its parent, owner, progress and status; roots are the goals that align to…",
       "destructive": false,
       "readOnly": true,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "cycle": {
           "type": "string",
@@ -4707,7 +4707,7 @@
       "name": "goals.update",
       "description": "Change a goal: title, description, key results (the list replaces the old; same keys keep their values), weight, status (done or dropped…",
       "destructive": false,
-      "module": "goals",
+      "module": "performance",
       "params": {
         "goal": {
           "type": "string",
@@ -4776,7 +4776,7 @@
       "name": "grades.add",
       "description": "Add a grade with an optional pay range (major units in its currency).",
       "destructive": false,
-      "module": "grades",
+      "module": "job-titles",
       "params": {
         "code": {
           "type": "string",
@@ -4819,7 +4819,7 @@
       "description": "Grades (bands) with currency and pay range.",
       "destructive": false,
       "readOnly": true,
-      "module": "grades",
+      "module": "job-titles",
       "params": {
         "entity": {
           "type": "string",
@@ -4835,7 +4835,7 @@
       "name": "grades.update",
       "description": "Change a grade.",
       "destructive": false,
-      "module": "grades",
+      "module": "job-titles",
       "params": {
         "grade": {
           "type": "string",
@@ -4885,7 +4885,7 @@
       "description": "Grievance types (harassment, discrimination, safety, pay...), each confidential or not by default.",
       "destructive": false,
       "readOnly": true,
-      "module": "grievance-types",
+      "module": "separations",
       "params": {
         "archived": {
           "type": "boolean",
@@ -4897,7 +4897,7 @@
       "name": "grievance-types.save",
       "description": "Add or change a grievance type.",
       "destructive": false,
-      "module": "grievance-types",
+      "module": "separations",
       "params": {
         "type": {
           "type": "string",
@@ -4934,7 +4934,7 @@
       "description": "One grievance with its notes (the reporter sees the notes meant for them).",
       "destructive": false,
       "readOnly": true,
-      "module": "grievances",
+      "module": "separations",
       "params": {
         "grievance": {
           "type": "string",
@@ -4948,7 +4948,7 @@
       "description": "Grievances: HR (people full) sees their entities; investigators and members HR shared a case with see those; a person sees their own…",
       "destructive": false,
       "readOnly": true,
-      "module": "grievances",
+      "module": "separations",
       "params": {
         "status": {
           "type": "enum",
@@ -4985,7 +4985,7 @@
       "name": "grievances.note",
       "description": "Add a note to a grievance: HR and the investigator (internal, or for the reporter), the reporter (to HR), your AI agent on a case HR…",
       "destructive": false,
-      "module": "grievances",
+      "module": "separations",
       "params": {
         "grievance": {
           "type": "string",
@@ -5008,7 +5008,7 @@
       "description": "Who acknowledged the current version of a page and who has not yet.",
       "destructive": false,
       "readOnly": true,
-      "module": "handbook",
+      "module": "letters",
       "params": {
         "page": {
           "type": "string",
@@ -5022,7 +5022,7 @@
       "description": "One handbook page: the published text (HR: also the draft and every version).",
       "destructive": false,
       "readOnly": true,
-      "module": "handbook",
+      "module": "letters",
       "params": {
         "page": {
           "type": "string",
@@ -5040,7 +5040,7 @@
       "description": "Handbook pages: people see the published pages for them (and which they still have to acknowledge); HR also drafts and changes not…",
       "destructive": false,
       "readOnly": true,
-      "module": "handbook",
+      "module": "letters",
       "params": {
         "view": {
           "type": "enum",
@@ -5060,7 +5060,7 @@
       "name": "handbook.save",
       "description": "Add a handbook page or change its draft (markdown).",
       "destructive": false,
-      "module": "handbook",
+      "module": "letters",
       "params": {
         "page": {
           "type": "string",
@@ -5105,7 +5105,7 @@
       "description": "The published handbook as text, page by page with its version, to answer people's questions about policies.",
       "destructive": false,
       "readOnly": true,
-      "module": "handbook",
+      "module": "letters",
       "params": {
         "employee": {
           "type": "string",
@@ -5171,7 +5171,7 @@
       "name": "holds.hold",
       "description": "Hold a person's net pay in a run before it is locked (the payslip is made, the money is not paid until released).",
       "destructive": false,
-      "module": "holds",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -5199,7 +5199,7 @@
       "description": "Held pay (salary withholding): who, which run, how much, why, released or not.",
       "destructive": false,
       "readOnly": true,
-      "module": "holds",
+      "module": "pay-runs",
       "params": {
         "status": {
           "type": "enum",
@@ -5217,7 +5217,7 @@
       "name": "holidays.add",
       "description": "Add a holiday to a calendar.",
       "destructive": false,
-      "module": "holidays",
+      "module": "calendars",
       "params": {
         "calendar": {
           "type": "string",
@@ -5258,7 +5258,7 @@
       "name": "holidays.update",
       "description": "Change a holiday.",
       "destructive": false,
-      "module": "holidays",
+      "module": "calendars",
       "params": {
         "holiday": {
           "type": "string",
@@ -5298,7 +5298,7 @@
       "description": "Home for HR, payroll and finance: to-dos (approvals, proposals, pay run blockers, expiring documents, movers, probations), readouts…",
       "destructive": false,
       "readOnly": true,
-      "module": "home",
+      "module": "reports",
       "params": {}
     },
     {
@@ -5306,7 +5306,7 @@
       "description": "The company directory every signed-in person may read: people in work today with work details only (name, title, department, location…",
       "destructive": false,
       "readOnly": true,
-      "module": "home",
+      "module": "reports",
       "params": {
         "q": {
           "type": "string",
@@ -5339,7 +5339,7 @@
       "description": "Home for a manager: the team (direct and all reports), who is out today, leave days this month, probations ending in 30 days and approvals…",
       "destructive": false,
       "readOnly": true,
-      "module": "home",
+      "module": "reports",
       "params": {}
     },
     {
@@ -5347,7 +5347,7 @@
       "description": "The caller's own Home: employments, documents to acknowledge, latest requests, answers from your AI agent, today's clock.",
       "destructive": false,
       "readOnly": true,
-      "module": "home",
+      "module": "reports",
       "params": {
         "places": {
           "type": "boolean",
@@ -5360,7 +5360,7 @@
       "description": "A person's identity documents (numbers masked) and the document types of their countries.",
       "destructive": false,
       "readOnly": true,
-      "module": "ids",
+      "module": "job-and-pay",
       "params": {
         "employee": {
           "type": "string",
@@ -5374,7 +5374,7 @@
       "description": "CSV imports (checks and commits) with their reports.",
       "destructive": false,
       "readOnly": true,
-      "module": "imports",
+      "module": "app",
       "params": {
         "kind": {
           "type": "string",
@@ -5432,7 +5432,7 @@
       "description": "Interview kits (criteria and questions): the shared ones, or with --opening also that opening's own.",
       "destructive": false,
       "readOnly": true,
-      "module": "interview-kits",
+      "module": "interviews",
       "params": {
         "opening": {
           "type": "string",
@@ -5448,7 +5448,7 @@
       "name": "interview-kits.save",
       "description": "Add or change an interview kit: name, kind, minutes, criteria [{name, description}] scored 1 to 4, questions [{text, criterion, guidance}].",
       "destructive": false,
-      "module": "interview-kits",
+      "module": "interviews",
       "params": {
         "kit": {
           "type": "string",
@@ -5732,7 +5732,7 @@
       "name": "job.edit",
       "description": "Correct a job record in place (a typo, a wrong department).",
       "destructive": false,
-      "module": "job",
+      "module": "job-and-pay",
       "params": {
         "record": {
           "type": "string",
@@ -5809,7 +5809,7 @@
       "description": "Every job record of an employment (past, current, scheduled).",
       "destructive": false,
       "readOnly": true,
-      "module": "job",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -5822,7 +5822,7 @@
       "name": "job.update",
       "description": "A job change from a day (promotion, transfer, new manager...): a new record, history kept; the fields you leave out carry over.",
       "destructive": false,
-      "module": "job",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -5903,7 +5903,7 @@
       "description": "An entity's GL accounts: defaults by role (wages, employer cost, reimbursements, liabilities, net pay), by line code and payee, components…",
       "destructive": false,
       "readOnly": true,
-      "module": "journal",
+      "module": "payout",
       "params": {
         "entity": {
           "type": "string",
@@ -5916,7 +5916,7 @@
       "name": "journal.accounts-set",
       "description": "Set GL accounts: --gl JSON {wages_expense, employer_expense, reimbursement_expense, liabilities, net_pay, by_code, by_payee, xero_tax_rate}.",
       "destructive": false,
-      "module": "journal",
+      "module": "payout",
       "params": {
         "entity": {
           "type": "string",
@@ -5948,7 +5948,7 @@
       "description": "The GL journal of a locked run: debit and credit lines by account, cost centre and department, whether it balances, accounts not set yet…",
       "destructive": false,
       "readOnly": true,
-      "module": "journal",
+      "module": "payout",
       "params": {
         "payrun": {
           "type": "string",
@@ -5971,7 +5971,7 @@
       "description": "Kiosk tablets started at the locations, with when each was last used.",
       "destructive": false,
       "readOnly": true,
-      "module": "kiosk",
+      "module": "attendance",
       "params": {
         "location": {
           "type": "string",
@@ -5984,7 +5984,7 @@
       "description": "Whether a person has a kiosk PIN and whether it is locked after wrong tries.",
       "destructive": false,
       "readOnly": true,
-      "module": "kiosk",
+      "module": "attendance",
       "params": {
         "employee": {
           "type": "string",
@@ -5996,7 +5996,7 @@
       "name": "leave.adjust",
       "description": "Adjust one person's balance with a reason (an opening balance from an old system, a correction, days given).",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "employment": {
           "type": "string",
@@ -6034,6 +6034,7 @@
     },
     {
       "name": "leave.approval-context",
+      "description": "What an approver needs for a leave approval (leave_request, leave_encash, comp_off): the request, balance before and after, who else is…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6049,7 +6050,7 @@
       "name": "leave.assign",
       "description": "Make a person follow a leave policy from a day (earlier days keep their policy).",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "employment": {
           "type": "string",
@@ -6077,9 +6078,9 @@
     },
     {
       "name": "leave.assign-bulk",
-      "description": "Assign a policy to many people at once (by entity, department, location, employment type, or a list), from a day.",
+      "description": "Assign a policy to many people at once (by entity, department, location, employment type, or a list), from a…",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "policy": {
           "type": "string",
@@ -6130,9 +6131,10 @@
     },
     {
       "name": "leave.assignments",
+      "description": "Which policy a person follows from which day (one person's history, or everyone on a policy).",
       "destructive": false,
       "readOnly": true,
-      "module": "leave",
+      "module": "leave-setup",
       "params": {
         "employment": {
           "type": "string",
@@ -6150,6 +6152,7 @@
     },
     {
       "name": "leave.attachment",
+      "description": "Open a leave request's certificate (the person, their managers, HR and the approver; your AI agent gets the file path).",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6167,6 +6170,7 @@
     },
     {
       "name": "leave.attention",
+      "description": "Balances that need attention: people short of the Japanese five-day rule (at risk or missed), days that lapse within 60 days, balances…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6187,6 +6191,7 @@
     },
     {
       "name": "leave.balance",
+      "description": "One balance explained: how the number was reached (opening, grants, accruals, carry-over, expiries, leave taken, adjustments, running…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6212,6 +6217,7 @@
     },
     {
       "name": "leave.balances",
+      "description": "Balance table: one row per person in an entity (HR) or the team (managers), a column per leave type with the balance and what is available.",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6248,9 +6254,9 @@
     },
     {
       "name": "leave.block-save",
-      "description": "Lock days against leave (people see the reason; managers and HR can still go past with override), or change a lock.",
+      "description": "Lock days against leave (people see the reason; managers and HR can still go past with override), or change…",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "block": {
           "type": "string",
@@ -6292,9 +6298,10 @@
     },
     {
       "name": "leave.blocks",
+      "description": "Locked periods: days when leave cannot be requested (an entity or a department, with people allowed through).",
       "destructive": false,
       "readOnly": true,
-      "module": "leave",
+      "module": "leave-setup",
       "params": {
         "from": {
           "type": "string",
@@ -6308,6 +6315,7 @@
     },
     {
       "name": "leave.calendar",
+      "description": "The wallchart for up to two months: people as rows, leave bars by type, holidays, days off and locked periods.",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6336,6 +6344,7 @@
     },
     {
       "name": "leave.check",
+      "description": "Check a request before sending it (nothing is written): the days it takes, the balance before and after, notice, locked dates…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6389,7 +6398,7 @@
       "name": "leave.comp-off-request",
       "description": "Ask for compensatory leave for a rest day or holiday worked.",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave",
       "params": {
         "employment": {
           "type": "string",
@@ -6424,6 +6433,7 @@
     },
     {
       "name": "leave.comp-offs",
+      "description": "Compensatory leave requests: one person, the team or all (HR).",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6436,6 +6446,7 @@
     },
     {
       "name": "leave.encashments",
+      "description": "Requests to cash in leave: one person, or all (HR, payroll), by status.",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6452,6 +6463,7 @@
     },
     {
       "name": "leave.get",
+      "description": "One leave request with its days, warnings, approvals, the balance and what the caller can do (withdraw, cancel, attach, decide).",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6467,7 +6479,7 @@
       "name": "leave.grant-bulk",
       "description": "Give (or take away) days of a leave type to many people at once, e.g.",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "type": {
           "type": "string",
@@ -6524,6 +6536,7 @@
     },
     {
       "name": "leave.home",
+      "description": "Leave home: who is out today and this week, requests waiting for a decision, entities without leave set up.",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6544,6 +6557,7 @@
     },
     {
       "name": "leave.ledger",
+      "description": "The ledger rows of one person's leave (every grant, accrual, take, adjustment, carry-over, expiry, cash-in and compensatory grant), newest…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6572,6 +6586,7 @@
     },
     {
       "name": "leave.mine",
+      "description": "One person's leave (default the caller): a balance per type (available, taken, booked, waiting, expiring), the types they can request…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6584,6 +6599,7 @@
     },
     {
       "name": "leave.obligation",
+      "description": "Japan five-day rule: everyone granted 10 or more days of annual paid leave, with the grant day, deadline, days taken, planned and short…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6608,6 +6624,7 @@
     },
     {
       "name": "leave.out",
+      "description": "Who is out on a day or between two days (approved leave; add pending with include_pending), with a count per day.",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6636,9 +6653,10 @@
     },
     {
       "name": "leave.policies",
+      "description": "Leave policies: the rule per type (fixed, monthly_accrual, per_hours_worked, tenure_table, statutory_jp…",
       "destructive": false,
       "readOnly": true,
-      "module": "leave",
+      "module": "leave-setup",
       "params": {
         "entity": {
           "type": "string",
@@ -6652,9 +6670,10 @@
     },
     {
       "name": "leave.policy",
+      "description": "One leave policy with every version of its rules.",
       "destructive": false,
       "readOnly": true,
-      "module": "leave",
+      "module": "leave-setup",
       "params": {
         "policy": {
           "type": "string",
@@ -6667,7 +6686,7 @@
       "name": "leave.policy-save",
       "description": "Add or change a leave policy.",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "policy": {
           "type": "string",
@@ -6713,6 +6732,7 @@
     },
     {
       "name": "leave.register",
+      "description": "Japan's annual paid leave register (年次有給休暇管理簿): per person and grant year the base date, days carried and granted, each leave taken, what…",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6743,7 +6763,7 @@
       "name": "leave.request",
       "description": "Request time off for yourself or (manager, HR) someone else; it goes to the approval flow.",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave",
       "params": {
         "employment": {
           "type": "string",
@@ -6804,6 +6824,7 @@
     },
     {
       "name": "leave.requests",
+      "description": "Leave requests: mine, my team or all I may see, filtered by status (open = pending, approved, cancelling), person, type, entity and days.",
       "destructive": false,
       "readOnly": true,
       "module": "leave",
@@ -6861,9 +6882,9 @@
     },
     {
       "name": "leave.seed-defaults",
-      "description": "Set up leave for an entity from its country's defaults: the leave types it lacks and a default policy; people without a policy follow it…",
+      "description": "Set up leave for an entity from its country's defaults: the leave types it lacks and a default policy…",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "entity": {
           "type": "string",
@@ -6878,9 +6899,9 @@
     },
     {
       "name": "leave.sync",
-      "description": "Run the daily leave run now (grants, accruals, the leave year close, expiries) for one person or entity, or all.",
+      "description": "Run the daily leave run now (grants, accruals, the leave year close, expiries) for one person or entity, or…",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "employment": {
           "type": "string",
@@ -6894,9 +6915,10 @@
     },
     {
       "name": "leave.sync-log",
+      "description": "The daily leave runs: per entity and local day, people covered, rows written, errors.",
       "destructive": false,
       "readOnly": true,
-      "module": "leave",
+      "module": "leave-setup",
       "params": {
         "limit": {
           "type": "number",
@@ -6906,9 +6928,10 @@
     },
     {
       "name": "leave.types",
+      "description": "Leave types per entity (code, name, paid, unit, colour, icon, half days, hours, negative balance…",
       "destructive": false,
       "readOnly": true,
-      "module": "leave",
+      "module": "leave-setup",
       "params": {
         "entity": {
           "type": "string",
@@ -6924,7 +6947,7 @@
       "name": "leave.types-save",
       "description": "Add a leave type or change one (only the fields you give change).",
       "destructive": false,
-      "module": "leave-edit",
+      "module": "leave-setup",
       "params": {
         "type": {
           "type": "string",
@@ -7061,7 +7084,7 @@
       "description": "One letter template with its body.",
       "destructive": false,
       "readOnly": true,
-      "module": "letter-templates",
+      "module": "letters",
       "params": {
         "template": {
           "type": "string",
@@ -7075,7 +7098,7 @@
       "description": "Letter templates by kind (offer, appointment, confirmation, experience, salary certificate, warning, relieving, custom) with the…",
       "destructive": false,
       "readOnly": true,
-      "module": "letter-templates",
+      "module": "letters",
       "params": {
         "kind": {
           "type": "enum",
@@ -7105,7 +7128,7 @@
       "name": "letter-templates.save",
       "description": "Add or change a letter template: markdown with placeholders such as {{employee.name}}, or {{letter.<word>}} for a value given with each…",
       "destructive": false,
-      "module": "letter-templates",
+      "module": "letters",
       "params": {
         "template": {
           "type": "string",
@@ -7382,10 +7405,10 @@
     },
     {
       "name": "lifecycle.home",
-      "description": "Lifecycle at a glance: people starting and leaving soon with checklist progress, the caller's open and overdue tasks, letters to issue…",
+      "description": "Lifecycle at a glance: people starting and leaving soon with checklist progress, the caller's open and overdue tasks, letters to…",
       "destructive": false,
       "readOnly": true,
-      "module": "lifecycle",
+      "module": "checklists",
       "params": {
         "days": {
           "type": "number",
@@ -7395,10 +7418,10 @@
     },
     {
       "name": "lifecycle.profile",
-      "description": "The Lifecycle tab of a person: checklists with progress, open tasks, assets held, letters, separations and handbook pages they still have…",
+      "description": "The Lifecycle tab of a person: checklists with progress, open tasks, assets held, letters, separations and handbook pages they…",
       "destructive": false,
       "readOnly": true,
-      "module": "lifecycle",
+      "module": "checklists",
       "params": {
         "employee": {
           "type": "string",
@@ -7409,10 +7432,10 @@
     },
     {
       "name": "lifecycle.welcome",
-      "description": "The signed-in person's onboarding: first-day details (day, time, place, contact, what to bring), their tasks, documents and letters to…",
+      "description": "The signed-in person's onboarding: first-day details (day, time, place, contact, what to bring), their tasks, documents and…",
       "destructive": false,
       "readOnly": true,
-      "module": "lifecycle",
+      "module": "checklists",
       "params": {}
     },
     {
@@ -7420,7 +7443,7 @@
       "description": "One loan with its schedule and repayments.",
       "destructive": false,
       "readOnly": true,
-      "module": "loans",
+      "module": "loans-and-benefits",
       "params": {
         "loan": {
           "type": "string",
@@ -7434,7 +7457,7 @@
       "description": "Employee loans with balance, installment, schedule ahead and repayments.",
       "destructive": false,
       "readOnly": true,
-      "module": "loans",
+      "module": "loans-and-benefits",
       "params": {
         "employment": {
           "type": "string",
@@ -7450,7 +7473,7 @@
       "name": "loans.request",
       "description": "Ask for a loan repaid through payroll (a person for themself, payroll for anyone): amount, installments and the first month; a loan…",
       "destructive": false,
-      "module": "loans",
+      "module": "loans-and-benefits",
       "params": {
         "employment": {
           "type": "string",
@@ -7501,7 +7524,7 @@
       "name": "loans.reschedule",
       "description": "Change an active loan: installment amount, number of installments left, pause or resume, first month.",
       "destructive": false,
-      "module": "loans",
+      "module": "loans-and-benefits",
       "params": {
         "loan": {
           "type": "string",
@@ -7534,7 +7557,7 @@
       "name": "locations.add",
       "description": "Add a location of an entity.",
       "destructive": false,
-      "module": "locations",
+      "module": "organisation",
       "params": {
         "entity": {
           "type": "string",
@@ -7589,7 +7612,7 @@
       "description": "Locations (branches, sites) with address, geofence, calendar and kiosk code.",
       "destructive": false,
       "readOnly": true,
-      "module": "locations",
+      "module": "organisation",
       "params": {
         "entity": {
           "type": "string",
@@ -7605,7 +7628,7 @@
       "name": "locations.update",
       "description": "Change a location.",
       "destructive": false,
-      "module": "locations",
+      "module": "organisation",
       "params": {
         "location": {
           "type": "string",
@@ -7663,7 +7686,7 @@
       "description": "One member.",
       "destructive": false,
       "readOnly": true,
-      "module": "members",
+      "module": "app",
       "params": {
         "member": {
           "type": "string",
@@ -7677,7 +7700,7 @@
       "description": "Team members with role, linked employee, entities in scope, PIN set, last seen.",
       "destructive": false,
       "readOnly": true,
-      "module": "members",
+      "module": "app",
       "params": {
         "q": {
           "type": "string",
@@ -7711,7 +7734,7 @@
       "description": "Your notifications, newest first, with the unread count.",
       "destructive": false,
       "readOnly": true,
-      "module": "notifications",
+      "module": "inbox",
       "params": {
         "unread": {
           "type": "boolean",
@@ -7732,7 +7755,7 @@
       "description": "Offer letter templates (markdown with {{placeholders}}) and the placeholders they may use.",
       "destructive": false,
       "readOnly": true,
-      "module": "offer-templates",
+      "module": "hiring",
       "params": {
         "archived": {
           "type": "boolean",
@@ -7744,7 +7767,7 @@
       "name": "offer-templates.save",
       "description": "Add or change an offer letter template: markdown with placeholders such as {{candidate_name}}, {{title}}, {{start_day}}, {{pay}}…",
       "destructive": false,
-      "module": "offer-templates",
+      "module": "hiring",
       "params": {
         "template": {
           "type": "string",
@@ -7781,7 +7804,7 @@
       "description": "Offer terms to pick for offers (probation, notice, confidentiality...).",
       "destructive": false,
       "readOnly": true,
-      "module": "offer-terms",
+      "module": "hiring",
       "params": {
         "archived": {
           "type": "boolean",
@@ -7793,7 +7816,7 @@
       "name": "offer-terms.save",
       "description": "Add or change an offer term (text may use {{country}}, {{company}}, {{entity}}).",
       "destructive": false,
-      "module": "offer-terms",
+      "module": "hiring",
       "params": {
         "term": {
           "type": "string",
@@ -7830,7 +7853,7 @@
       "description": "One offer with its approval, the letter (markdown) and, once accepted, the prefilled hire.",
       "destructive": false,
       "readOnly": true,
-      "module": "offers",
+      "module": "hiring",
       "params": {
         "offer": {
           "type": "string",
@@ -7844,7 +7867,7 @@
       "description": "The people.hire params for an accepted offer (entity, name, email, title, department, location, type, start day, pay, from_application).",
       "destructive": false,
       "readOnly": true,
-      "module": "offers",
+      "module": "hiring",
       "params": {
         "offer": {
           "type": "string",
@@ -7861,7 +7884,7 @@
       "description": "The offer letter as markdown with the entity and candidate names (the print page renders it).",
       "destructive": false,
       "readOnly": true,
-      "module": "offers",
+      "module": "hiring",
       "params": {
         "offer": {
           "type": "string",
@@ -7875,7 +7898,7 @@
       "description": "Offers the caller may see.",
       "destructive": false,
       "readOnly": true,
-      "module": "offers",
+      "module": "hiring",
       "params": {
         "status": {
           "type": "string",
@@ -8237,7 +8260,7 @@
       "description": "Overtime requests: mine or my team's.",
       "destructive": false,
       "readOnly": true,
-      "module": "overtime-requests",
+      "module": "timesheets",
       "params": {
         "view": {
           "type": "enum",
@@ -8269,7 +8292,7 @@
       "description": "The default overtime rules for a country (and region), with notes.",
       "destructive": false,
       "readOnly": true,
-      "module": "overtime-rules",
+      "module": "timesheets",
       "params": {
         "country": {
           "type": "string",
@@ -8287,7 +8310,7 @@
       "description": "Overtime rule sets of the entities: rules with multipliers and pay component codes, settings (clocking, timesheets, severities…",
       "destructive": false,
       "readOnly": true,
-      "module": "overtime-rules",
+      "module": "timesheets",
       "params": {
         "entity": {
           "type": "string",
@@ -8299,7 +8322,7 @@
       "name": "overtime-rules.reset",
       "description": "Put an entity's general overtime rules back to its country's defaults (the old set is kept, inactive).",
       "destructive": false,
-      "module": "overtime-rules",
+      "module": "timesheets",
       "params": {
         "entity": {
           "type": "string",
@@ -8316,7 +8339,7 @@
       "name": "overtime-rules.save",
       "description": "Add or change an overtime rule set: rules, settings, caps (minutes) and applies, each as JSON (app.guide time has the shapes).",
       "destructive": false,
-      "module": "overtime-rules",
+      "module": "timesheets",
       "params": {
         "rule_set": {
           "type": "string",
@@ -8365,7 +8388,7 @@
       "description": "Try rules on made-up days (nothing saved): days JSON [{\"day\":\"2026-11-02\",\"kind\":\"work\",\"worked\":600,\"night\":0}] with a saved rule set or…",
       "destructive": false,
       "readOnly": true,
-      "module": "overtime-rules",
+      "module": "timesheets",
       "params": {
         "rule_set": {
           "type": "string",
@@ -8390,7 +8413,7 @@
       "name": "packs.ask-update",
       "description": "Ask your AI agent to check a pack's official sources and draft an update (the pack_update_draft trigger with the pack).",
       "destructive": false,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "pack": {
           "type": "string",
@@ -8407,7 +8430,7 @@
       "name": "packs.check-updates",
       "description": "Ask your AI agent to check one pack's official sources for changes now (pack_update_draft).",
       "destructive": false,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "pack": {
           "type": "string",
@@ -8420,7 +8443,7 @@
       "name": "packs.checked",
       "description": "Your AI agent: you checked a pack's official sources and draft nothing (no change, or sources you could not verify).",
       "destructive": false,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "pack": {
           "type": "string",
@@ -8446,7 +8469,7 @@
       "name": "packs.draft",
       "description": "Add a draft version of a pack (the whole pack object as JSON with a new version, sources and vectors).",
       "destructive": false,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "body": {
           "type": "string",
@@ -8468,7 +8491,7 @@
       "description": "One rule pack: sources, notes, profile fields, tags, tables, steps, filings, documents and every vector run now (pass or fail); its…",
       "destructive": false,
       "readOnly": true,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "pack": {
           "type": "string",
@@ -8482,7 +8505,7 @@
       "description": "Rule packs, compact: code, name, version, status, dates in force, vectors passed, entities using it, open update jobs.",
       "destructive": false,
       "readOnly": true,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "country": {
           "type": "string",
@@ -8508,7 +8531,7 @@
       "name": "packs.test",
       "description": "Validate a pack and run its vectors now; a draft that passes becomes tested.",
       "destructive": false,
-      "module": "packs",
+      "module": "filings",
       "params": {
         "pack": {
           "type": "string",
@@ -8519,10 +8542,10 @@
     },
     {
       "name": "participants.get",
-      "description": "One person in a cycle: the reviews the caller may read, the stage, rating and calibration history (when the caller may see them) and what…",
+      "description": "One person in a cycle: the reviews the caller may read, the stage, rating and calibration history (when the caller may see them)…",
       "destructive": false,
       "readOnly": true,
-      "module": "participants",
+      "module": "reviews",
       "params": {
         "participant": {
           "type": "string",
@@ -8533,10 +8556,10 @@
     },
     {
       "name": "participants.list",
-      "description": "The people in a cycle the caller may see, with each review's status (who has not submitted), stage (open, submitted, shared, acknowledged…",
+      "description": "The people in a cycle the caller may see, with each review's status (who has not submitted), stage (open, submitted, shared…",
       "destructive": false,
       "readOnly": true,
-      "module": "participants",
+      "module": "reviews",
       "params": {
         "cycle": {
           "type": "string",
@@ -8581,7 +8604,7 @@
       "name": "pay-inputs.add",
       "description": "Add a one-off pay input: a component with an amount (or qty and rate) for a period (default the next period); with --payrun it goes into…",
       "destructive": false,
-      "module": "pay-inputs",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",
@@ -8631,7 +8654,7 @@
       "name": "pay-inputs.import",
       "description": "Add every row of a pay inputs CSV (all rows or none; run pay-inputs.import-check first).",
       "destructive": false,
-      "module": "pay-inputs",
+      "module": "pay-items",
       "params": {
         "csv": {
           "type": "string",
@@ -8651,7 +8674,7 @@
       "name": "pay-inputs.import-check",
       "description": "Check a pay inputs CSV row by row (a dry run, nothing changes).",
       "destructive": false,
-      "module": "pay-inputs",
+      "module": "pay-items",
       "params": {
         "csv": {
           "type": "string",
@@ -8668,7 +8691,7 @@
       "description": "One-off pay inputs (bonus, commission, deduction, back pay...) by status: open (waiting for a run), used (a locked run paid it) or void.",
       "destructive": false,
       "readOnly": true,
-      "module": "pay-inputs",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",
@@ -8702,7 +8725,7 @@
       "name": "pay-inputs.update",
       "description": "Change an open pay input (a used one never changes).",
       "destructive": false,
-      "module": "pay-inputs",
+      "module": "pay-items",
       "params": {
         "input": {
           "type": "string",
@@ -8751,7 +8774,7 @@
       "name": "pay-inputs.void",
       "description": "Void an open pay input.",
       "destructive": false,
-      "module": "pay-inputs",
+      "module": "pay-items",
       "params": {
         "input": {
           "type": "string",
@@ -8773,7 +8796,7 @@
       "description": "The pay calendar of a schedule for a year: every period with its pay day (moved off weekends and holidays, with why), input cutoff and run.",
       "destructive": false,
       "readOnly": true,
-      "module": "pay-schedules",
+      "module": "payroll",
       "params": {
         "schedule": {
           "type": "string",
@@ -8791,7 +8814,7 @@
       "description": "Pay schedules with their next period, pay day, input cutoff, countdown and open run.",
       "destructive": false,
       "readOnly": true,
-      "module": "pay-schedules",
+      "module": "payroll",
       "params": {
         "entity": {
           "type": "string",
@@ -8807,7 +8830,7 @@
       "name": "pay-schedules.save",
       "description": "Add or change a pay schedule: frequency, the first day of a period, the pay day rule (JSON, examples in app.guide --module payroll), input…",
       "destructive": false,
-      "module": "pay-schedules",
+      "module": "payroll",
       "params": {
         "schedule": {
           "type": "string",
@@ -8869,7 +8892,7 @@
       "name": "pay.edit",
       "description": "Correct a pay record in place.",
       "destructive": false,
-      "module": "pay",
+      "module": "job-and-pay",
       "params": {
         "record": {
           "type": "string",
@@ -8931,7 +8954,7 @@
       "description": "Every pay record of an employment (past, current, scheduled), for those who may see the pay.",
       "destructive": false,
       "readOnly": true,
-      "module": "pay",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -8944,7 +8967,7 @@
       "name": "pay.update",
       "description": "A pay change from a day (a raise, a promotion, or a joiner's starting pay with reason hire): a new record, history kept; what you leave…",
       "destructive": false,
-      "module": "pay",
+      "module": "job-and-pay",
       "params": {
         "employment": {
           "type": "string",
@@ -9115,7 +9138,7 @@
       "description": "Employer cost (gross + employer contributions + reimbursements) by entity, department or cost centre in the reporting currency (FX at each…",
       "destructive": false,
       "readOnly": true,
-      "module": "payreports",
+      "module": "payout",
       "params": {
         "entity": {
           "type": "string",
@@ -9145,7 +9168,7 @@
       "description": "People paid in regular and leaver runs by month, with total and average gross and net pay in the reporting currency.",
       "destructive": false,
       "readOnly": true,
-      "module": "payreports",
+      "module": "payout",
       "params": {
         "entity": {
           "type": "string",
@@ -9166,7 +9189,7 @@
       "description": "The payroll register: a row per payslip of a run, or of locked runs between two pay dates (gross, deductions by stage, employer cost…",
       "destructive": false,
       "readOnly": true,
-      "module": "payreports",
+      "module": "payout",
       "params": {
         "payrun": {
           "type": "string",
@@ -9199,7 +9222,7 @@
       "description": "What is owed to each authority or fund: employee deductions and employer contributions by payee, filing and month, with the line codes.",
       "destructive": false,
       "readOnly": true,
-      "module": "payreports",
+      "module": "payout",
       "params": {
         "entity": {
           "type": "string",
@@ -9220,7 +9243,7 @@
       "description": "Year to date per employee for the entity's tax year: payslips, gross, deductions by stage, employer cost, net and each statutory line.",
       "destructive": false,
       "readOnly": true,
-      "module": "payreports",
+      "module": "payout",
       "params": {
         "entity": {
           "type": "string",
@@ -9437,7 +9460,7 @@
       "name": "payruns.calculate",
       "description": "Calculate or recalculate a run in chunks: time, leave…",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9458,7 +9481,7 @@
       "name": "payruns.create",
       "description": "Start a pay run: regular (the next due period of…",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "kind": {
           "type": "enum",
@@ -9534,7 +9557,7 @@
       "name": "payruns.explain",
       "description": "Ask your AI agent to explain why one person's pay changed…",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9553,7 +9576,7 @@
       "description": "One pay run: status steps, totals, approval, links…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9587,7 +9610,7 @@
       "description": "Pre-flight issues of a run: blockers (stop approval) and…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9609,7 +9632,7 @@
       "description": "Pay runs, newest pay day first, with totals, blockers and…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "entity": {
           "type": "string",
@@ -9657,7 +9680,7 @@
       "description": "For every pay schedule: the next period due, its pay day…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "entity": {
           "type": "string",
@@ -9669,7 +9692,7 @@
       "name": "payruns.note",
       "description": "Add a note to a run.",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9713,7 +9736,7 @@
       "name": "payruns.note-resolve",
       "description": "Mark a note or flag as resolved.",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "note": {
           "type": "string",
@@ -9731,7 +9754,7 @@
       "description": "Notes, reviews and flags on a run (people and your AI…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9744,7 +9767,7 @@
       "name": "payruns.people",
       "description": "Add people to a run or leave people out (with a reason)…",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9769,7 +9792,7 @@
       "name": "payruns.review",
       "description": "Ask your AI agent to review a run (the payrun_review…",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9786,7 +9809,7 @@
       "name": "payruns.submit",
       "description": "Send a calculated run for approval (the entity's pay run…",
       "destructive": false,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9804,7 +9827,7 @@
       "description": "How the run compares with the last regular run: totals…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9818,7 +9841,7 @@
       "description": "Recalculate every payslip of a run from its stored input…",
       "destructive": false,
       "readOnly": true,
-      "module": "payruns",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9832,7 +9855,7 @@
       "description": "One payslip: earnings, deductions, employer costs, reimbursements, net, year to date, and each line with its explanation.",
       "destructive": false,
       "readOnly": true,
-      "module": "payslips",
+      "module": "pay-runs",
       "params": {
         "payslip": {
           "type": "string",
@@ -9843,10 +9866,10 @@
     },
     {
       "name": "payslips.line",
-      "description": "One payslip line in full: the rule (formula, condition, rounding), every value it read, table rows used, the pack version and its sources.",
+      "description": "One payslip line in full: the rule (formula, condition, rounding), every value it read, table rows used, the pack version and…",
       "destructive": false,
       "readOnly": true,
-      "module": "payslips",
+      "module": "pay-runs",
       "params": {
         "line": {
           "type": "string",
@@ -9860,7 +9883,7 @@
       "description": "Payslips of a run or of an employment.",
       "destructive": false,
       "readOnly": true,
-      "module": "payslips",
+      "module": "pay-runs",
       "params": {
         "payrun": {
           "type": "string",
@@ -9885,7 +9908,7 @@
       "description": "Your published payslips, latest first.",
       "destructive": false,
       "readOnly": true,
-      "module": "payslips",
+      "module": "pay-runs",
       "params": {
         "limit": {
           "type": "number",
@@ -9902,7 +9925,7 @@
       "description": "Recent payslips of one employment that you may see (profile Pay tab).",
       "destructive": false,
       "readOnly": true,
-      "module": "payslips",
+      "module": "pay-runs",
       "params": {
         "employment": {
           "type": "string",
@@ -9917,7 +9940,7 @@
     },
     {
       "name": "people.directory",
-      "description": "People the caller may see, one row per employment, as of a day: number, name, title, department, location, entity, manager, status.",
+      "description": "People the caller may see, one row per employment, as of a day: number, name, title, department…",
       "destructive": false,
       "readOnly": true,
       "module": "people",
@@ -9986,7 +10009,7 @@
     },
     {
       "name": "people.get",
-      "description": "One person: details the caller may see, employments with the job, pay and tax records on the day and scheduled changes, manager…",
+      "description": "One person: details the caller may see, employments with the job, pay and tax records on the day…",
       "destructive": false,
       "readOnly": true,
       "module": "people",
@@ -10004,7 +10027,7 @@
     },
     {
       "name": "people.hire",
-      "description": "Hire into an entity from a day: employee (or new employment of --employee), employment, first job record, optional pay record, tax profile.",
+      "description": "Hire into an entity from a day: employee (or new employment of --employee), employment, first job…",
       "destructive": false,
       "module": "people",
       "params": {
@@ -10210,7 +10233,7 @@
     },
     {
       "name": "people.import-check",
-      "description": "Check a people CSV row by row, changing nothing: legal_name, entity and start_day are required; the other columns are in app.guide…",
+      "description": "Check a people CSV row by row, changing nothing: legal_name, entity and start_day are required…",
       "destructive": false,
       "module": "people",
       "params": {
@@ -10261,7 +10284,7 @@
     },
     {
       "name": "people.photo-set",
-      "description": "Set a photo (upload the photo field: JPEG, PNG or WebP up to 5 MB; your AI agent gives --path), or remove it with --clear true.",
+      "description": "Set a photo (upload the photo field: JPEG, PNG or WebP up to 5 MB; your AI agent gives --path), or…",
       "destructive": false,
       "module": "people",
       "params": {
@@ -10282,7 +10305,7 @@
     },
     {
       "name": "people.timeline",
-      "description": "History of one employment: every job, pay and tax record (past, current, scheduled) and changes to the employment.",
+      "description": "History of one employment: every job, pay and tax record (past, current, scheduled) and changes to…",
       "destructive": false,
       "readOnly": true,
       "module": "people",
@@ -10384,7 +10407,7 @@
       "description": "Performance home for the caller: active cycles and phases, reviews owed (with due days) and to acknowledge, feedback requests, goals…",
       "destructive": false,
       "readOnly": true,
-      "module": "perf",
+      "module": "performance",
       "params": {}
     },
     {
@@ -10392,7 +10415,7 @@
       "description": "The caller's own open performance items for the Inbox: reviews to write (with due days), shared reviews to acknowledge, feedback requests…",
       "destructive": false,
       "readOnly": true,
-      "module": "perf",
+      "module": "performance",
       "params": {}
     },
     {
@@ -10400,7 +10423,7 @@
       "description": "A person's performance tab: goals, reviews the caller may open (with the rating when allowed), feedback and praise the caller may see…",
       "destructive": false,
       "readOnly": true,
-      "module": "perf",
+      "module": "performance",
       "params": {
         "employee": {
           "type": "string",
@@ -10414,14 +10437,14 @@
       "description": "Performance settings: company values (praise tags), praise wall on or off, days before a goal needs an update, reminder days before a…",
       "destructive": false,
       "readOnly": true,
-      "module": "perf",
+      "module": "performance",
       "params": {}
     },
     {
       "name": "proposals.create",
       "description": "Your AI agent: propose several changes as one set (each item an op that becomes a proposal, with its params).",
       "destructive": false,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "title": {
           "type": "string",
@@ -10443,7 +10466,7 @@
       "description": "One proposal with its items and their states (pending, applied, stale, failed, dismissed, superseded).",
       "destructive": false,
       "readOnly": true,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "proposal": {
           "type": "string",
@@ -10457,7 +10480,7 @@
       "description": "Your AI agent's proposals the caller can act on: pending (default, oldest first) or decided, each with items (what changes, before and…",
       "destructive": false,
       "readOnly": true,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "status": {
           "type": "enum",
@@ -10486,7 +10509,7 @@
       "name": "proposals.withdraw",
       "description": "Withdraw a pending proposal that no longer applies.",
       "destructive": false,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "proposal": {
           "type": "string",
@@ -10499,7 +10522,7 @@
       "name": "questions.answer",
       "description": "Your AI agent: answer the question named by the question_asked trigger.",
       "destructive": false,
-      "module": "questions",
+      "module": "inbox",
       "params": {
         "question": {
           "type": "string",
@@ -10518,7 +10541,7 @@
       "description": "One question with who asked it, from where, and the answer.",
       "destructive": false,
       "readOnly": true,
-      "module": "questions",
+      "module": "inbox",
       "params": {
         "question": {
           "type": "string",
@@ -10532,7 +10555,7 @@
       "description": "Questions to your AI agent: the ones the caller asked (administrators add --everyone true; your AI agent sees all), newest first, with the…",
       "destructive": false,
       "readOnly": true,
-      "module": "questions",
+      "module": "inbox",
       "params": {
         "status": {
           "type": "enum",
@@ -10562,7 +10585,7 @@
       "name": "recurring.end",
       "description": "End a recurring item on a day (an item that has not started is removed).",
       "destructive": false,
-      "module": "recurring",
+      "module": "pay-items",
       "params": {
         "item": {
           "type": "string",
@@ -10584,7 +10607,7 @@
       "description": "Recurring pay items (allowances, deductions every period) with their days and state (current, scheduled, ended).",
       "destructive": false,
       "readOnly": true,
-      "module": "recurring",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",
@@ -10600,7 +10623,7 @@
       "name": "recurring.save",
       "description": "Add or change a recurring item: a component with an amount or a percent from a day (to a day).",
       "destructive": false,
-      "module": "recurring",
+      "module": "pay-items",
       "params": {
         "item": {
           "type": "string",
@@ -10645,7 +10668,7 @@
       "description": "Referrals on the openings the caller may see, with who referred whom.",
       "destructive": false,
       "readOnly": true,
-      "module": "referrals",
+      "module": "hiring",
       "params": {
         "opening": {
           "type": "string",
@@ -10662,7 +10685,7 @@
       "description": "The caller's referrals with what they may know: submitted, in process, hired or not moving forward.",
       "destructive": false,
       "readOnly": true,
-      "module": "referrals",
+      "module": "hiring",
       "params": {
         "limit": {
           "type": "number",
@@ -10675,7 +10698,7 @@
       "description": "Reasons an application closes (kind company or candidate), each with an optional message template to the candidate.",
       "destructive": false,
       "readOnly": true,
-      "module": "rejection-reasons",
+      "module": "hiring",
       "params": {
         "archived": {
           "type": "boolean",
@@ -10687,7 +10710,7 @@
       "name": "rejection-reasons.save",
       "description": "Add or change a rejection reason and its message template (placeholders {{candidate_name}}, {{job_title}}, {{company}}, {{sender_name}}).",
       "destructive": false,
-      "module": "rejection-reasons",
+      "module": "hiring",
       "params": {
         "reason": {
           "type": "string",
@@ -11090,7 +11113,7 @@
       "description": "One requisition with its approval, openings made from it and hires so far.",
       "destructive": false,
       "readOnly": true,
-      "module": "requisitions",
+      "module": "openings",
       "params": {
         "requisition": {
           "type": "string",
@@ -11104,7 +11127,7 @@
       "description": "Requisitions (requests for new people) the caller may see; managers see the ones they asked for or manage.",
       "destructive": false,
       "readOnly": true,
-      "module": "requisitions",
+      "module": "openings",
       "params": {
         "status": {
           "type": "string",
@@ -11132,7 +11155,7 @@
       "name": "requisitions.save",
       "description": "Draft or change a requisition (only a draft or a rejected one changes).",
       "destructive": false,
-      "module": "requisitions",
+      "module": "openings",
       "params": {
         "requisition": {
           "type": "string",
@@ -11231,9 +11254,9 @@
     },
     {
       "name": "review-summaries.submit",
-      "description": "Your AI agent: answer a summary request (the summary_id of review_summary_draft) with a neutral, factual summary of the period and its…",
+      "description": "Your AI agent: answer a summary request (the summary_id of review_summary_draft) with a neutral, factual summary of the period…",
       "destructive": false,
-      "module": "review-summaries",
+      "module": "reviews",
       "params": {
         "summary": {
           "type": "string",
@@ -11255,7 +11278,7 @@
       "name": "review-templates.create",
       "description": "Add a review template (or copy one with --copy_of and change what you give).",
       "destructive": false,
-      "module": "review-templates",
+      "module": "reviews",
       "params": {
         "name": {
           "type": "string",
@@ -11297,7 +11320,7 @@
       "description": "One review template.",
       "destructive": false,
       "readOnly": true,
-      "module": "review-templates",
+      "module": "reviews",
       "params": {
         "template": {
           "type": "string",
@@ -11308,10 +11331,10 @@
     },
     {
       "name": "review-templates.list",
-      "description": "Review templates: their rating scale, sections (goals with weight, competencies with descriptions, questions) and who answers each section.",
+      "description": "Review templates: their rating scale, sections (goals with weight, competencies with descriptions, questions) and who answers…",
       "destructive": false,
       "readOnly": true,
-      "module": "review-templates",
+      "module": "reviews",
       "params": {
         "archived": {
           "type": "boolean",
@@ -11323,7 +11346,7 @@
       "name": "review-templates.update",
       "description": "Change a review template (name, scale, sections, overall rating kinds, archived).",
       "destructive": false,
-      "module": "review-templates",
+      "module": "reviews",
       "params": {
         "template": {
           "type": "string",
@@ -11366,7 +11389,7 @@
     },
     {
       "name": "reviews.context",
-      "description": "What the reviewer has at hand, limited to what they may see: goals and check-ins of the period, feedback and praise, trainings completed…",
+      "description": "What the reviewer has at hand, limited to what they may see: goals and check-ins of the period, feedback and praise, trainings…",
       "destructive": false,
       "readOnly": true,
       "module": "reviews",
@@ -11384,7 +11407,7 @@
     },
     {
       "name": "reviews.get",
-      "description": "One review: its sections (the goals section lists the period's goals), scale, answers and ratings the caller may read, the person's other…",
+      "description": "One review: its sections (the goals section lists the period's goals), scale, answers and ratings the caller may read, the…",
       "destructive": false,
       "readOnly": true,
       "module": "reviews",
@@ -11398,7 +11421,7 @@
     },
     {
       "name": "reviews.list",
-      "description": "The caller's reviews: to_write (default, with due days), written, about_me (self reviews and shared manager reviews), team (reviews of…",
+      "description": "The caller's reviews: to_write (default, with due days), written, about_me (self reviews and shared manager reviews), team…",
       "destructive": false,
       "readOnly": true,
       "module": "reviews",
@@ -11420,14 +11443,14 @@
       "description": "Roles with their level per module (people, time, leave, expenses, payroll, hiring, performance, reports, admin), team scope and member…",
       "destructive": false,
       "readOnly": true,
-      "module": "roles",
+      "module": "app",
       "params": {}
     },
     {
       "name": "schedules.add",
       "description": "Add a work schedule.",
       "destructive": false,
-      "module": "schedules",
+      "module": "calendars",
       "params": {
         "name": {
           "type": "string",
@@ -11470,7 +11493,7 @@
       "description": "Work schedules (the week with start, end and break per weekday, hours per week, grace, night hours).",
       "destructive": false,
       "readOnly": true,
-      "module": "schedules",
+      "module": "calendars",
       "params": {
         "archived": {
           "type": "boolean",
@@ -11482,7 +11505,7 @@
       "name": "schedules.update",
       "description": "Change a work schedule.",
       "destructive": false,
-      "module": "schedules",
+      "module": "calendars",
       "params": {
         "schedule": {
           "type": "string",
@@ -11532,7 +11555,7 @@
       "description": "The caller's scorecard for an interview with the kit criteria, questions, the scale and the candidate's basics.",
       "destructive": false,
       "readOnly": true,
-      "module": "scorecards",
+      "module": "interviews",
       "params": {
         "interview": {
           "type": "string",
@@ -11546,7 +11569,7 @@
       "description": "The caller's scorecards (owed, submitted or all) and the ones owed now.",
       "destructive": false,
       "readOnly": true,
-      "module": "scorecards",
+      "module": "interviews",
       "params": {
         "status": {
           "type": "enum",
@@ -11568,7 +11591,7 @@
       "description": "Search people, departments, entities, pay runs, leave requests, expense claims and candidates the caller may see.",
       "destructive": false,
       "readOnly": true,
-      "module": "search",
+      "module": "app",
       "params": {
         "q": {
           "type": "string",
@@ -11660,7 +11683,7 @@
       "description": "Company settings: name, reporting currency, date style, your AI agent's autonomy per kind, pay visibility, email notifications, payslip…",
       "destructive": false,
       "readOnly": true,
-      "module": "settings",
+      "module": "app",
       "params": {}
     },
     {
@@ -11668,7 +11691,7 @@
       "description": "The countries HR OS knows (name, currency, time zone, regions, packs) for the setup screen.",
       "destructive": false,
       "readOnly": true,
-      "module": "setup",
+      "module": "app",
       "params": {}
     },
     {
@@ -11676,7 +11699,7 @@
       "description": "Whether HR OS still needs its first-run setup (no accounts yet).",
       "destructive": false,
       "readOnly": true,
-      "module": "setup",
+      "module": "app",
       "params": {}
     },
     {
@@ -11684,7 +11707,7 @@
       "description": "Repeating shift patterns (a cycle of shift types and days off) to lay over many people.",
       "destructive": false,
       "readOnly": true,
-      "module": "shift-patterns",
+      "module": "shifts",
       "params": {
         "entity": {
           "type": "string",
@@ -11698,9 +11721,9 @@
     },
     {
       "name": "shift-patterns.save",
-      "description": "Add or change a shift pattern: days is a JSON list, one item per day of the cycle, each a shift type (id, code or name) or \"\" for a day off.",
+      "description": "Add or change a shift pattern: days is a JSON list, one item per day of the cycle, each a shift type (id, code or name) or \"\"…",
       "destructive": false,
-      "module": "shift-patterns",
+      "module": "shifts",
       "params": {
         "pattern": {
           "type": "string",
@@ -11737,7 +11760,7 @@
       "description": "Shift requests: mine (asked by me or asking me to swap) or my team's.",
       "destructive": false,
       "readOnly": true,
-      "module": "shift-requests",
+      "module": "shifts",
       "params": {
         "view": {
           "type": "enum",
@@ -11771,7 +11794,7 @@
       "name": "shift-types.add",
       "description": "Add a shift type to an entity.",
       "destructive": false,
-      "module": "shift-types",
+      "module": "shifts",
       "params": {
         "name": {
           "type": "string",
@@ -11850,7 +11873,7 @@
       "description": "Shift types (start, end, break, grace, code and colour) of the entities the caller may see.",
       "destructive": false,
       "readOnly": true,
-      "module": "shift-types",
+      "module": "shifts",
       "params": {
         "entity": {
           "type": "string",
@@ -11866,7 +11889,7 @@
       "name": "shift-types.update",
       "description": "Change a shift type (shifts already published keep their hours in attendance worked out before the change).",
       "destructive": false,
-      "module": "shift-types",
+      "module": "shifts",
       "params": {
         "shift_type": {
           "type": "string",
@@ -12077,7 +12100,7 @@
     },
     {
       "name": "shifts.mine",
-      "description": "The caller's published shifts (and work hours on days without a shift), leave and holidays for two weeks, plus their open shift requests.",
+      "description": "The caller's published shifts (and work hours on days without a shift), leave and holidays for two weeks, plus their open shift…",
       "destructive": false,
       "readOnly": true,
       "module": "shifts",
@@ -12120,7 +12143,7 @@
     },
     {
       "name": "shifts.publish",
-      "description": "Publish the draft schedule (a week by default): people then see their shifts, attendance follows them, and only the people whose shifts…",
+      "description": "Publish the draft schedule (a week by default): people then see their shifts, attendance follows them, and only the people whose…",
       "destructive": false,
       "module": "shifts",
       "params": {
@@ -12188,7 +12211,7 @@
     },
     {
       "name": "shifts.week",
-      "description": "The schedule of a week: people by days with their shift (draft or published), work weeks, approved leave, holidays, conflicts, hours per…",
+      "description": "The schedule of a week: people by days with their shift (draft or published), work weeks, approved leave, holidays, conflicts…",
       "destructive": false,
       "readOnly": true,
       "module": "shifts",
@@ -12494,7 +12517,7 @@
       "name": "tasks.add",
       "description": "Add a task to a checklist: for a lane (hr, manager, it, employee, agent) or a named member, due on a day or at an offset from the…",
       "destructive": false,
-      "module": "todos",
+      "module": "checklists",
       "params": {
         "checklist": {
           "type": "string",
@@ -12545,7 +12568,7 @@
       "name": "tasks.complete",
       "description": "Mark a task done with a note.",
       "destructive": false,
-      "module": "todos",
+      "module": "checklists",
       "params": {
         "task": {
           "type": "string",
@@ -12571,7 +12594,7 @@
       "description": "Checklist tasks: assigned to the caller (view mine, default) or all the caller may see (view all).",
       "destructive": false,
       "readOnly": true,
-      "module": "todos",
+      "module": "checklists",
       "params": {
         "view": {
           "type": "enum",
@@ -12631,7 +12654,7 @@
       "name": "tasks.reopen",
       "description": "Reopen a done or skipped task.",
       "destructive": false,
-      "module": "todos",
+      "module": "checklists",
       "params": {
         "task": {
           "type": "string",
@@ -12648,7 +12671,7 @@
       "name": "tasks.update",
       "description": "Change a task: title, details, assignee, due day, kind or order.",
       "destructive": false,
-      "module": "todos",
+      "module": "checklists",
       "params": {
         "task": {
           "type": "string",
@@ -12783,7 +12806,7 @@
       "description": "The tax profile form of an employment: the pack field definitions (W-4, 扶養控除等申告書, CPF residency, Indian regime, TP1, UK tax code, TFN)…",
       "destructive": false,
       "readOnly": true,
-      "module": "taxprofile",
+      "module": "tax",
       "params": {
         "employment": {
           "type": "string",
@@ -12800,7 +12823,7 @@
       "name": "taxprofile.submit",
       "description": "Change tax profile fields from a day (fields merge).",
       "destructive": false,
-      "module": "taxprofile",
+      "module": "tax",
       "params": {
         "employment": {
           "type": "string",
@@ -12834,7 +12857,7 @@
       "description": "One person's hours for payroll for a period, as payroll reads them (lib_time.payInputs), with the days behind them.",
       "destructive": false,
       "readOnly": true,
-      "module": "time",
+      "module": "timesheets",
       "params": {
         "employment": {
           "type": "string",
@@ -12856,7 +12879,7 @@
       "description": "Hours for payroll per person in an entity for a period (default this month): worked, regular, overtime by pay component, absences, late…",
       "destructive": false,
       "readOnly": true,
-      "module": "time",
+      "module": "timesheets",
       "params": {
         "entity": {
           "type": "string",
@@ -12878,7 +12901,7 @@
       "description": "Everyone's time exceptions in a period (default the last 7 days): missed punches with the day's punches and plan, absences, long days…",
       "destructive": false,
       "readOnly": true,
-      "module": "time",
+      "module": "timesheets",
       "params": {
         "from": {
           "type": "string",
@@ -12906,7 +12929,7 @@
       "name": "timesheet-reviews.done",
       "description": "Your AI agent: finish a timesheet check with what you proposed and found.",
       "destructive": false,
-      "module": "timesheet-reviews",
+      "module": "timesheets",
       "params": {
         "review": {
           "type": "string",
@@ -12937,7 +12960,7 @@
       "description": "One timesheet check (the review_id of timesheet_review or timesheet_check): the week (from, to), the entity or the people of a team, the…",
       "destructive": false,
       "readOnly": true,
-      "module": "timesheet-reviews",
+      "module": "timesheets",
       "params": {
         "review": {
           "type": "string",
@@ -12951,7 +12974,7 @@
       "description": "The latest timesheet checks of your AI agent the caller asked for or may see, newest first, with their state and result.",
       "destructive": false,
       "readOnly": true,
-      "module": "timesheet-reviews",
+      "module": "timesheets",
       "params": {
         "limit": {
           "type": "number",
@@ -13077,7 +13100,7 @@
       "name": "titles.add",
       "description": "Add a job title.",
       "destructive": false,
-      "module": "titles",
+      "module": "job-titles",
       "params": {
         "name": {
           "type": "string",
@@ -13107,7 +13130,7 @@
       "description": "Job titles (designations) with family and grade.",
       "destructive": false,
       "readOnly": true,
-      "module": "titles",
+      "module": "job-titles",
       "params": {
         "archived": {
           "type": "boolean",
@@ -13119,7 +13142,7 @@
       "name": "titles.update",
       "description": "Change a job title.",
       "destructive": false,
-      "module": "titles",
+      "module": "job-titles",
       "params": {
         "title": {
           "type": "string",
@@ -13157,7 +13180,7 @@
       "description": "Open a certificate (the person, their managers, HR; your AI agent gets its path).",
       "destructive": false,
       "readOnly": true,
-      "module": "training-attendees",
+      "module": "training",
       "params": {
         "attendee": {
           "type": "string",
@@ -13174,7 +13197,7 @@
       "name": "training-programs.add",
       "description": "Add a training program.",
       "destructive": false,
-      "module": "training-programs",
+      "module": "training",
       "params": {
         "name": {
           "type": "string",
@@ -13222,10 +13245,10 @@
     },
     {
       "name": "training-programs.list",
-      "description": "Training programs (courses, workshops, certifications) with sessions, upcoming sessions, completions and whether they are required.",
+      "description": "Training programs (courses, workshops, certifications) with sessions, upcoming sessions…",
       "destructive": false,
       "readOnly": true,
-      "module": "training-programs",
+      "module": "training",
       "params": {
         "q": {
           "type": "string",
@@ -13251,7 +13274,7 @@
       "name": "training-programs.update",
       "description": "Change a training program (archive it to hide it).",
       "destructive": false,
-      "module": "training-programs",
+      "module": "training",
       "params": {
         "program": {
           "type": "string",
@@ -13307,9 +13330,9 @@
     },
     {
       "name": "training-requirements.add",
-      "description": "Require a training program for everyone, an entity, a department or a job title: due by a day and/or N days after starting (default 30).",
+      "description": "Require a training program for everyone, an entity, a department or a job title: due by a day…",
       "destructive": false,
-      "module": "training-requirements",
+      "module": "training",
       "params": {
         "program": {
           "type": "string",
@@ -13352,10 +13375,10 @@
     },
     {
       "name": "training-requirements.list",
-      "description": "Required trainings (program, for whom, due rule) with how many people are done, expiring, due and overdue.",
+      "description": "Required trainings (program, for whom, due rule) with how many people are done, expiring, due and…",
       "destructive": false,
       "readOnly": true,
-      "module": "training-requirements",
+      "module": "training",
       "params": {
         "inactive": {
           "type": "boolean",
@@ -13367,7 +13390,7 @@
       "name": "training-requirements.update",
       "description": "Change a training requirement.",
       "destructive": false,
-      "module": "training-requirements",
+      "module": "training",
       "params": {
         "requirement": {
           "type": "string",
@@ -13416,7 +13439,7 @@
       "name": "trainings.add",
       "description": "Schedule a training session of a program (or start a new program with --program_name).",
       "destructive": false,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "program": {
           "type": "string",
@@ -13509,9 +13532,9 @@
     },
     {
       "name": "trainings.attendance",
-      "description": "Mark attendance and results: --rows, a JSON list of {attendee or employee, status, score, result} (example in app.guide).",
+      "description": "Mark attendance and results: --rows, a JSON list of {attendee or employee, status, score, result}…",
       "destructive": false,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "training": {
           "type": "string",
@@ -13531,10 +13554,10 @@
     },
     {
       "name": "trainings.compliance",
-      "description": "Required trainings per person: done, expiring (30 days), due or overdue, with due day, last completion, expiry, enrolled session.",
+      "description": "Required trainings per person: done, expiring (30 days), due or overdue, with due day, last…",
       "destructive": false,
       "readOnly": true,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "employee": {
           "type": "string",
@@ -13574,7 +13597,7 @@
       "name": "trainings.enrol",
       "description": "Enrol yourself in an open session (no --employees), or people you manage (managers, HR).",
       "destructive": false,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "training": {
           "type": "string",
@@ -13593,10 +13616,10 @@
     },
     {
       "name": "trainings.get",
-      "description": "One training session with the attendees the caller may see (status, score, result, certificate), the feedback average and what the caller…",
+      "description": "One training session with the attendees the caller may see (status, score, result, certificate)…",
       "destructive": false,
       "readOnly": true,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "training": {
           "type": "string",
@@ -13607,10 +13630,10 @@
     },
     {
       "name": "trainings.list",
-      "description": "Training sessions: upcoming (default), past, mine or all, with seats taken, status and the caller's own place.",
+      "description": "Training sessions: upcoming (default), past, mine or all, with seats taken, status and the…",
       "destructive": false,
       "readOnly": true,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "view": {
           "type": "enum",
@@ -13649,9 +13672,9 @@
     },
     {
       "name": "trainings.update",
-      "description": "Change a session (days, place, seats, status: open enrolment, done, cancelled; cancelling tells the people on it).",
+      "description": "Change a session (days, place, seats, status: open enrolment, done, cancelled; cancelling tells…",
       "destructive": false,
-      "module": "trainings",
+      "module": "training",
       "params": {
         "training": {
           "type": "string",
@@ -13752,7 +13775,7 @@
       "description": "One trip: purpose, days, destinations, itinerary, estimate by category, the claims made on it and their total, advances, approval and what…",
       "destructive": false,
       "readOnly": true,
-      "module": "travel",
+      "module": "expenses",
       "params": {
         "travel": {
           "type": "string",
@@ -13766,7 +13789,7 @@
       "description": "Trips the caller may see, latest first, each with what was claimed against its estimate.",
       "destructive": false,
       "readOnly": true,
-      "module": "travel",
+      "module": "expenses",
       "params": {
         "status": {
           "type": "enum",
@@ -13813,7 +13836,7 @@
       "name": "travel.save",
       "description": "Start a draft trip (for yourself, or for --employment as HR or your AI agent drafting for someone who asked) or change a draft (--travel).",
       "destructive": false,
-      "module": "travel",
+      "module": "expenses",
       "params": {
         "travel": {
           "type": "string",
@@ -13867,7 +13890,7 @@
       "description": "A year-end document from locked runs only: boxes per person (quarters for 24Q, state lines for W-2, municipality groups for 給与支払報告書)…",
       "destructive": false,
       "readOnly": true,
-      "module": "yearend",
+      "module": "filings",
       "params": {
         "entity": {
           "type": "string",
@@ -13894,7 +13917,7 @@
       "description": "Who received a year-end document, when, and whether they opened it.",
       "destructive": false,
       "readOnly": true,
-      "module": "yearend",
+      "module": "filings",
       "params": {
         "entity": {
           "type": "string",
@@ -13917,7 +13940,7 @@
       "description": "The caller's own issued year-end documents (W-2, P60, 源泉徴収票, IR8A, Form 16, EA).",
       "destructive": false,
       "readOnly": true,
-      "module": "yearend",
+      "module": "filings",
       "params": {}
     },
     {
@@ -13925,7 +13948,7 @@
       "description": "Year-end documents per entity for a tax year: people with locked pay, locked and open runs, how many were issued.",
       "destructive": false,
       "readOnly": true,
-      "module": "yearend",
+      "module": "filings",
       "params": {
         "entity": {
           "type": "string",
@@ -13942,7 +13965,7 @@
       "description": "One issued year-end document: the person themself, or payroll.",
       "destructive": false,
       "readOnly": true,
-      "module": "yearend",
+      "module": "filings",
       "params": {
         "id": {
           "type": "string",
@@ -13955,7 +13978,7 @@
       "name": "ytd.import",
       "description": "Save every row of a checked CSV of opening figures (all rows or none), merged into each person's opening balance.",
       "destructive": false,
-      "module": "ytd",
+      "module": "pay-items",
       "params": {
         "entity": {
           "type": "string",
@@ -13983,7 +14006,7 @@
       "name": "ytd.import-check",
       "description": "Check a CSV of opening figures (a dry run, nothing changes): column employee, then one column per figure key or label from ytd.sheet.",
       "destructive": false,
-      "module": "ytd",
+      "module": "pay-items",
       "params": {
         "entity": {
           "type": "string",
@@ -14008,7 +14031,7 @@
       "description": "Opening year to date figures of an employment (from before HR OS or a previous employer).",
       "destructive": false,
       "readOnly": true,
-      "module": "ytd",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",
@@ -14021,7 +14044,7 @@
       "name": "ytd.set",
       "description": "Save opening year to date figures by pack tag and by code in major units, up to a day.",
       "destructive": false,
-      "module": "ytd",
+      "module": "pay-items",
       "params": {
         "opening": {
           "type": "string",
@@ -14068,7 +14091,7 @@
       "description": "People paid before HR OS this tax year with the year to date figures their packs need (columns by tag or code), their opening balances and…",
       "destructive": false,
       "readOnly": true,
-      "module": "ytd",
+      "module": "pay-items",
       "params": {
         "entity": {
           "type": "string",
@@ -14084,7 +14107,7 @@
       "name": "ytd.sheet-save",
       "description": "Save one person's opening figures: values is JSON by column key in major units ({\"us_fica_wages\":\"52000\"}); an empty value removes one.",
       "destructive": false,
-      "module": "ytd",
+      "module": "pay-items",
       "params": {
         "employment": {
           "type": "string",

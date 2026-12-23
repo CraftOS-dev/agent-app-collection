@@ -60,6 +60,97 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `requests` | 4 | — |
 | `records` | 1 | `briefs` |
 
+## Conventions
+
+### The geometry engine
+
+`engine/` holds an embedded CPython 3.11.9 (`python/cad-engine.exe`) with
+OCP 8.0.1 (OpenCascade 8.0.1), numpy and Pillow in `site-packages/`, and the
+app's engine code in `cad_engine/` (features, sketches, naming, references,
+measurements, tessellation to view.bin, STEP / STL / 3MF / GLB writers, a
+small rasterizer for `views.render` and thumbnails). Provenance, versions
+and licenses: `engine/licenses/NOTICE.md` (with the license texts).
+
+- One long-lived process per data folder, started on the first job (or by
+  `jobs.run job=engine_start`, which the workspace calls when it opens),
+  exits when PocketBase is gone, on `<data>/cad-engine/stop`, or after 20
+  idle minutes. Load takes about 1.5 s warm and 10 s or more from a cold disk.
+- Jobs are JSON files: `<data>/cad-engine/inbox` to `outbox`, written to a
+  temporary name and renamed. Both sides retry file access for a few seconds,
+  because Windows briefly refuses a file a virus scan is reading; a job the
+  engine cannot read is answered with an error, never dropped.
+- Built features stay cached in memory: the key of feature k hashes feature
+  k-1's key, feature k's canonical JSON and the engine version, so editing a
+  feature rebuilds only from there.
+- Face keys come from OCCT's own history (`ext1.cap_end`,
+  `ext1.side.r1.top`, `fil1.blend.3`, `shell1.inner.<key>`, `@pat1.2` for
+  copies, `~n` for pieces of a split face); edge keys join two face keys with
+  `|`. References are selectors with an `expect` count; a mismatch fails the
+  build with `stale_reference`, the counts and the candidates, never a guess.
+- The engine folder is part of the app folder (about 250 MB). It is not
+  built by the frontend build and not in backups (backups hold `pb_data`).
+- First run: only `cad_engine/` and `licenses/` ship with the app.
+  `lib_setup.js` (cron lane `cad_engine_setup`) downloads the rest once,
+  about 79 MB, pinned by URL, size and SHA-256: the CPython 3.11.9
+  embeddable zip from python.org and the cadquery-ocp-novtk / -proxy
+  8.0.1.1.0, numpy 2.4.6 and pillow 12.3.0 wheels from PyPI. Each download
+  is checked before it is unpacked (Windows' own curl.exe, certutil.exe,
+  tar.exe), unpacked into `engine/.download/` and moved into place folder by
+  folder; `python.exe` becomes `cad-engine.exe` and `python311._pth` is
+  written as NOTICE.md says. It starts by itself within a minute of the first
+  boot (never in a `CRAFTBOT_APP_ENV=shadow` boot), resumes a partial
+  download, and after a failure waits for `jobs.run job=engine_install` (the
+  Retry button on Home and in Settings). `app.status` → `engine.setup` gives
+  `{ state: ready|pending|downloading|installing|failed|off, step,
+  done_bytes, total_bytes, error }`. While it is on its way, builds stay
+  queued (the worker and waiting edits do not run them; an edit answers
+  `queued` at once with a hint) and run when it finishes; other engine calls
+  answer `engine_unavailable` with the progress in the message.
+
+### Builds
+
+Every edit queues a build of the part's new input or reuses one with the
+same input hash (current, queued or finished, which makes undo instant).
+The cron worker `cad_builds` (every minute) runs builds and then waits on a
+wake flag until second 59, so it never polls; an op that waits for its build
+runs the queue itself when no worker is up. A build becomes the part's
+current build only if the tree still has its hash when it finishes. Saving a
+build retries for a moment and otherwise records a failure, so a build never
+stays running. Builds interrupted by a restart are queued again on boot.
+
+### External data
+
+None at run time. Everything comes from the person, the AI agent, or STEP
+files added to a part. The only downloads are the engine's one-off first-run
+setup (www.python.org, files.pythonhosted.org; see The geometry engine).
+
+### Background jobs
+
+- `cad_builds` (every minute): the build worker (above). At most once an hour it also prunes builds that are no longer current: finished ones after a day, previews and cancelled ones after an hour.
+- `cad_engine_setup` (every minute): the engine's first-run download (`lib_setup.js`); returns at once when the engine is in place.
+
+### Gotchas
+
+- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change. Engine code changes take effect when the engine restarts (it stops with the app).
+- Inside `mutate` / `runInTransaction` use only the transaction handle; `$app` or `e.app` there deadlocks the process.
+- The agent-app CLI sends every param as a string; `lib_util.js` readers accept strings and real JSON alike and answer a 400 with a valid example.
+- The UI subscribes to all collections once at startup (`lib/live.ts`); the SDK drops subscriptions made during its first connection.
+- The viewer's BVH is built in indirect mode: the index buffer must keep its order, since each face is a range of triangles (picking and highlighting depend on it).
+- The key light rides with the camera and so does its target; with the target at the world origin the light becomes a headlight and every face shades the same. The hemisphere light points along +Z (Z is up).
+- Colors: `lib/themeColors.ts` derives every `--cw-*` color from the kit theme tokens with contrast checks, re-derived on every theme change; the viewport palette (stage, bodies, edges, selection, compare, axes) comes from the same place, and swatches and legends use `useViewportPalette()` so they match the 3D view. Never hardcode a color in components.
+- The visual system is compact: build screens from `components/ui.tsx` (Panel, PropSection, Button, IconButton, ButtonGroup, Badge, Segmented, Tabs, Select, Field, inputCls, menuItem, Stat) and `components/PartsTable.tsx`. Corners come from the `--cw-r-sm|r|r-md|r-lg` tokens (4, 6, 8, 10 px); `rounded-full` only on status dots, color swatches, switches, slider knobs and count badges. Dense tables use the `.cw-table` class (theme.css); dividers inside panels use `--cw-hair`.
+- Headless test browsers render WebGL in software: a screenshot started while shaders compile can hang; retry it.
+- Stored topology files keep the shape of the engine that wrote them. After the topology format changes, force a rebuild of every part (`builds.run force=true`; builds are derived data) instead of making the frontend accept the old shape.
+- PocketBase 0.39 JSVM: `tx.delete(rec)` panics (nil pointer, a 500 that escapes try/catch) when `rec` came from `findRecordsByFilter`; delete a record read by id (`tx.delete(tx.findRecordById(col, rec.id))`). Every delete in the hooks does this.
+- `compare.builds` on a part's first batch compares against nothing (no build exists for the empty part); the features before a batch = features now minus the net adds of that batch and every later one.
+- Arrow handles can carry a `lead` (screen pixels past their value) so a move gizmo keeps a fixed on-screen size; a handle drag subtracts the grab offset so grabbing the head does not jump the value.
+- Keep three.js out of the main bundle: outside `components/viewer/` import only types from `engine.ts` and `overlays.ts`; plane frames come from `frames.ts`.
+- In sketch mode the canvas labels take clicks only with the Select tool; with a drawing tool they are display-only, so a click on the canvas always draws.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 Lengths are millimetres and angles degrees everywhere; inches are a display
@@ -247,52 +338,9 @@ render, compare), `lib_exports.js`, `lib_misc.js` (settings, selection,
 checks, assets, requests, status, jobs), `lib_delete.js`, `lib_guide.js`,
 `lib_rules.js`, `lib_util.js`.
 
-## Conventions
+## Changing this app
 
-### The geometry engine
-
-`engine/` holds an embedded CPython 3.11.9 (`python/cad-engine.exe`) with
-OCP 8.0.1 (OpenCascade 8.0.1), numpy and Pillow in `site-packages/`, and the
-app's engine code in `cad_engine/` (features, sketches, naming, references,
-measurements, tessellation to view.bin, STEP / STL / 3MF / GLB writers, a
-small rasterizer for `views.render` and thumbnails). Provenance, versions
-and licenses: `engine/licenses/NOTICE.md` (with the license texts).
-
-- One long-lived process per data folder, started on the first job (or by
-  `jobs.run job=engine_start`, which the workspace calls when it opens),
-  exits when PocketBase is gone, on `<data>/cad-engine/stop`, or after 20
-  idle minutes. Load takes about 1.5 s warm and 10 s or more from a cold disk.
-- Jobs are JSON files: `<data>/cad-engine/inbox` to `outbox`, written to a
-  temporary name and renamed. Both sides retry file access for a few seconds,
-  because Windows briefly refuses a file a virus scan is reading; a job the
-  engine cannot read is answered with an error, never dropped.
-- Built features stay cached in memory: the key of feature k hashes feature
-  k-1's key, feature k's canonical JSON and the engine version, so editing a
-  feature rebuilds only from there.
-- Face keys come from OCCT's own history (`ext1.cap_end`,
-  `ext1.side.r1.top`, `fil1.blend.3`, `shell1.inner.<key>`, `@pat1.2` for
-  copies, `~n` for pieces of a split face); edge keys join two face keys with
-  `|`. References are selectors with an `expect` count; a mismatch fails the
-  build with `stale_reference`, the counts and the candidates, never a guess.
-- The engine folder is part of the app folder (about 250 MB). It is not
-  built by the frontend build and not in backups (backups hold `pb_data`).
-- First run: only `cad_engine/` and `licenses/` ship with the app.
-  `lib_setup.js` (cron lane `cad_engine_setup`) downloads the rest once,
-  about 79 MB, pinned by URL, size and SHA-256: the CPython 3.11.9
-  embeddable zip from python.org and the cadquery-ocp-novtk / -proxy
-  8.0.1.1.0, numpy 2.4.6 and pillow 12.3.0 wheels from PyPI. Each download
-  is checked before it is unpacked (Windows' own curl.exe, certutil.exe,
-  tar.exe), unpacked into `engine/.download/` and moved into place folder by
-  folder; `python.exe` becomes `cad-engine.exe` and `python311._pth` is
-  written as NOTICE.md says. It starts by itself within a minute of the first
-  boot (never in a `CRAFTBOT_APP_ENV=shadow` boot), resumes a partial
-  download, and after a failure waits for `jobs.run job=engine_install` (the
-  Retry button on Home and in Settings). `app.status` → `engine.setup` gives
-  `{ state: ready|pending|downloading|installing|failed|off, step,
-  done_bytes, total_bytes, error }`. While it is on its way, builds stay
-  queued (the worker and waiting edits do not run them; an edit answers
-  `queued` at once with a hint) and run when it finishes; other engine calls
-  answer `engine_unavailable` with the progress in the message.
+For whoever changes the app's code. Working the app does not need it.
 
 ### The workspace (frontend)
 
@@ -302,46 +350,6 @@ and licenses: `engine/licenses/NOTICE.md` (with the license texts).
 - `Toolbar.tsx`, `ContextMenu.tsx`, `AgentPanel.tsx`, `Tree.tsx`, `Panels.tsx`, `fields.tsx` (pick fields, numbers with arrow-key steps; help text is the label's tooltip).
 - Names on screen: `lib/keys.ts` reads our structured keys ("Side face of Extrude 1"); feature titles come from the schema's `name_labels` (ext reads Extrude). Raw keys only go to the clipboard for the agent. `lib/errors.ts` turns error codes into a title and a tip per feature kind (keyed by code, never by message text).
 - The topology file a build writes carries `sketches` (loops and construction lines per sketch, with the plane frame), edge `ends` and a `frame` per flat face; the viewer and the tools depend on them.
-
-### Builds
-
-Every edit queues a build of the part's new input or reuses one with the
-same input hash (current, queued or finished, which makes undo instant).
-The cron worker `cad_builds` (every minute) runs builds and then waits on a
-wake flag until second 59, so it never polls; an op that waits for its build
-runs the queue itself when no worker is up. A build becomes the part's
-current build only if the tree still has its hash when it finishes. Saving a
-build retries for a moment and otherwise records a failure, so a build never
-stays running. Builds interrupted by a restart are queued again on boot.
-
-### External data
-
-None at run time. Everything comes from the person, the AI agent, or STEP
-files added to a part. The only downloads are the engine's one-off first-run
-setup (www.python.org, files.pythonhosted.org; see The geometry engine).
-
-### Background jobs
-
-- `cad_builds` (every minute): the build worker (above). At most once an hour it also prunes builds that are no longer current: finished ones after a day, previews and cancelled ones after an hour.
-- `cad_engine_setup` (every minute): the engine's first-run download (`lib_setup.js`); returns at once when the engine is in place.
-
-### Gotchas
-
-- Hooks do not hot-reload (`--hooksWatch=false`): restart the app after any hook change. Engine code changes take effect when the engine restarts (it stops with the app).
-- Inside `mutate` / `runInTransaction` use only the transaction handle; `$app` or `e.app` there deadlocks the process.
-- The agent-app CLI sends every param as a string; `lib_util.js` readers accept strings and real JSON alike and answer a 400 with a valid example.
-- The UI subscribes to all collections once at startup (`lib/live.ts`); the SDK drops subscriptions made during its first connection.
-- The viewer's BVH is built in indirect mode: the index buffer must keep its order, since each face is a range of triangles (picking and highlighting depend on it).
-- The key light rides with the camera and so does its target; with the target at the world origin the light becomes a headlight and every face shades the same. The hemisphere light points along +Z (Z is up).
-- Colors: `lib/themeColors.ts` derives every `--cw-*` color from the kit theme tokens with contrast checks, re-derived on every theme change; the viewport palette (stage, bodies, edges, selection, compare, axes) comes from the same place, and swatches and legends use `useViewportPalette()` so they match the 3D view. Never hardcode a color in components.
-- The visual system is compact: build screens from `components/ui.tsx` (Panel, PropSection, Button, IconButton, ButtonGroup, Badge, Segmented, Tabs, Select, Field, inputCls, menuItem, Stat) and `components/PartsTable.tsx`. Corners come from the `--cw-r-sm|r|r-md|r-lg` tokens (4, 6, 8, 10 px); `rounded-full` only on status dots, color swatches, switches, slider knobs and count badges. Dense tables use the `.cw-table` class (theme.css); dividers inside panels use `--cw-hair`.
-- Headless test browsers render WebGL in software: a screenshot started while shaders compile can hang; retry it.
-- Stored topology files keep the shape of the engine that wrote them. After the topology format changes, force a rebuild of every part (`builds.run force=true`; builds are derived data) instead of making the frontend accept the old shape.
-- PocketBase 0.39 JSVM: `tx.delete(rec)` panics (nil pointer, a 500 that escapes try/catch) when `rec` came from `findRecordsByFilter`; delete a record read by id (`tx.delete(tx.findRecordById(col, rec.id))`). Every delete in the hooks does this.
-- `compare.builds` on a part's first batch compares against nothing (no build exists for the empty part); the features before a batch = features now minus the net adds of that batch and every later one.
-- Arrow handles can carry a `lead` (screen pixels past their value) so a move gizmo keeps a fixed on-screen size; a handle drag subtracts the grab offset so grabbing the head does not jump the value.
-- Keep three.js out of the main bundle: outside `components/viewer/` import only types from `engine.ts` and `overlays.ts`; plane frames come from `frames.ts`.
-- In sketch mode the canvas labels take clicks only with the Select tool; with a drawing tool they are display-only, so a click on the canvas always draws.
 
 ### Ownership map
 

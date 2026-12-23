@@ -63,6 +63,53 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `requests` | 4 | `requests` |
 | `records` | 1 | `cash_moves`, `order_lines`, `account_moves` |
 
+## Conventions
+
+### Pricing
+
+Per line: the price (or an approved override) plus options times the
+quantity. One item discount per line: a manual one, otherwise the best of
+the automatic and code promotions (including buy X get Y). Then the order
+discount, shared over the discountable lines by largest remainder. Tax per
+rate, sales and returns apart, computed on the total of each rate and
+shared back to its lines, inclusive or exclusive; rounding half away from
+zero. Returned lines refund their share of what was actually paid,
+counted cumulatively so returning everything refunds exactly the line.
+
+### Frontend
+
+`frontend/src/app/`: `App.tsx` (setup, lock, providers, routes),
+`lib/` (`api.ts` typed operations with the session, approvals and
+idempotency; `session.tsx` sign-in and locking; `context.tsx` settings,
+catalog and status, live; `live.ts` one realtime hub; `format.ts` money and
+dates; `print.ts` receipts and Z reports; `scanner.ts` wedge scanners;
+`themeColors.ts` colors from the host theme), `components/` (`Shell.tsx`
+rail and phone bar, `LockScreen.tsx`, `Setup.tsx`, `Approval.tsx`,
+`pads.tsx` PIN and amount pads, `DrawerDialogs.tsx`, `DeleteButton.tsx`,
+`ImportDialog.tsx`, `charts.tsx`, `common.tsx`, `ui.tsx`, `RollingText.tsx`
+(a name too long for its tile rolls), and `sell/`: `ticket.tsx` the sale
+state, `Catalog.tsx` (search, tabs and the product tiles), `TicketPanel.tsx`,
+`ItemDialog.tsx`, `LineDialog.tsx`, `Checkout.tsx`, `ReturnDialog.tsx`,
+`dialogs.tsx`, `intent.ts`), `pages/` (Sell, Orders, Products, Product,
+Stock, Customers, Promotions, Reports, Drawer, Team, Activity, Requests,
+Settings, Display).
+
+Visual system: a slim icon rail, compact back office (28 px controls,
+hairline panels, 4 to 10 px corners, dense tables), a touch-first sell
+screen (tiles, keypads, one dark charge card); one type scale (12, 13, 14,
+15, 26); every color is a `--ps-*` token derived from the host's
+`--agent-app-*` tokens with contrast checks (`themeColors.ts`).
+
+### External data
+
+| Source | Used for | Auth | Called from |
+|--------|----------|------|-------------|
+| (none) | Card payments are taken on the shop's own terminal and recorded; receipts by email or text are sent by your AI agent with its own tools | | |
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: Entities; Operations, with the work the app asks for; Changing this app (its code).
+
 ## Entities
 
 Money is whole minor units (cents) everywhere; `*_text` fields are
@@ -317,48 +364,9 @@ approvals), `lib_audit.js`, `lib_settings.js` (settings, setup, status),
 `lib_receipt.js` (receipt data and 40-column text), `lib_requests.js`,
 `lib_csv.js`, `lib_delete.js`, `lib_guide.js`, `lib_rules.js`.
 
-## Conventions
+## Changing this app
 
-### Pricing
-
-Per line: the price (or an approved override) plus options times the
-quantity. One item discount per line: a manual one, otherwise the best of
-the automatic and code promotions (including buy X get Y). Then the order
-discount, shared over the discountable lines by largest remainder. Tax per
-rate, sales and returns apart, computed on the total of each rate and
-shared back to its lines, inclusive or exclusive; rounding half away from
-zero. Returned lines refund their share of what was actually paid,
-counted cumulatively so returning everything refunds exactly the line.
-
-### Frontend
-
-`frontend/src/app/`: `App.tsx` (setup, lock, providers, routes),
-`lib/` (`api.ts` typed operations with the session, approvals and
-idempotency; `session.tsx` sign-in and locking; `context.tsx` settings,
-catalog and status, live; `live.ts` one realtime hub; `format.ts` money and
-dates; `print.ts` receipts and Z reports; `scanner.ts` wedge scanners;
-`themeColors.ts` colors from the host theme), `components/` (`Shell.tsx`
-rail and phone bar, `LockScreen.tsx`, `Setup.tsx`, `Approval.tsx`,
-`pads.tsx` PIN and amount pads, `DrawerDialogs.tsx`, `DeleteButton.tsx`,
-`ImportDialog.tsx`, `charts.tsx`, `common.tsx`, `ui.tsx`, `RollingText.tsx`
-(a name too long for its tile rolls), and `sell/`: `ticket.tsx` the sale
-state, `Catalog.tsx` (search, tabs and the product tiles), `TicketPanel.tsx`,
-`ItemDialog.tsx`, `LineDialog.tsx`, `Checkout.tsx`, `ReturnDialog.tsx`,
-`dialogs.tsx`, `intent.ts`), `pages/` (Sell, Orders, Products, Product,
-Stock, Customers, Promotions, Reports, Drawer, Team, Activity, Requests,
-Settings, Display).
-
-Visual system: a slim icon rail, compact back office (28 px controls,
-hairline panels, 4 to 10 px corners, dense tables), a touch-first sell
-screen (tiles, keypads, one dark charge card); one type scale (12, 13, 14,
-15, 26); every color is a `--ps-*` token derived from the host's
-`--agent-app-*` tokens with contrast checks (`themeColors.ts`).
-
-### External data
-
-| Source | Used for | Auth | Called from |
-|--------|----------|------|-------------|
-| (none) | Card payments are taken on the shop's own terminal and recorded; receipts by email or text are sent by your AI agent with its own tools | | |
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 

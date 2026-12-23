@@ -4,7 +4,7 @@
       "name": "agent.ask-end",
       "description": "Your AI agent: close the ask of a job that needs a person instead (a blocked send, a missing setting, their decision), with the reason…",
       "destructive": false,
-      "module": "agent",
+      "module": "inbox",
       "params": {
         "job": {
           "type": "string",
@@ -32,7 +32,7 @@
       "description": "What wakes your AI agent: each job in plain words (the record it names, its cooldown) and the automatic switches with their state.",
       "destructive": false,
       "readOnly": true,
-      "module": "agent",
+      "module": "inbox",
       "params": {}
     },
     {
@@ -40,7 +40,7 @@
       "description": "The allergen codes menu items and tickets use: the outlet's list (EU 14, US 9, Canada, Australia and New Zealand, Japan, Korea, China), or…",
       "destructive": false,
       "readOnly": true,
-      "module": "allergens",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -57,7 +57,7 @@
       "description": "The allergen matrix of an outlet: each menu item against the country's allergen list, from the recipe, from the menu item or both…",
       "destructive": false,
       "readOnly": true,
-      "module": "allergens",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -108,7 +108,7 @@
       "description": "Reason codes a manager picks when approving: of one rule, or all.",
       "destructive": false,
       "readOnly": true,
-      "module": "approve",
+      "module": "register",
       "params": {
         "rule": {
           "type": "string",
@@ -121,7 +121,7 @@
       "description": "The manager approval rules and the role limit each checks.",
       "destructive": false,
       "readOnly": true,
-      "module": "approve",
+      "module": "register",
       "params": {}
     },
     {
@@ -129,7 +129,7 @@
       "description": "The areas of an outlet in order (dining room, patio, bar) with their size, version, tables and seats.",
       "destructive": false,
       "readOnly": true,
-      "module": "areas",
+      "module": "floor",
       "params": {
         "outlet": {
           "type": "string",
@@ -146,7 +146,7 @@
       "description": "The activity trail, newest first: who (member, staff on a device, a device, your AI agent, the app) did what to which record, with before…",
       "destructive": false,
       "readOnly": true,
-      "module": "audit",
+      "module": "app",
       "params": {
         "outlet": {
           "type": "string",
@@ -206,7 +206,7 @@
       "description": "Who is calling: the member, role, levels, outlets, linked staff record, whether a PIN is set.",
       "destructive": false,
       "readOnly": true,
-      "module": "auth",
+      "module": "app",
       "params": {}
     },
     {
@@ -214,7 +214,7 @@
       "description": "Weekly availability of a person (null weekly: any time) and their work terms.",
       "destructive": false,
       "readOnly": true,
-      "module": "availability",
+      "module": "team",
       "params": {
         "staff": {
           "type": "string",
@@ -227,7 +227,7 @@
       "description": "Weekly availability of everyone at the outlet.",
       "destructive": false,
       "readOnly": true,
-      "module": "availability",
+      "module": "team",
       "params": {
         "outlet": {
           "type": "string",
@@ -240,7 +240,7 @@
       "description": "The order board: numbers preparing and ready (ready ones for the dwell minutes or until collected), of the order types it shows.",
       "destructive": false,
       "readOnly": true,
-      "module": "board",
+      "module": "kitchen",
       "params": {
         "outlet": {
           "type": "string",
@@ -253,7 +253,7 @@
       "description": "Booking policies (late and no-show minutes, reminder hours, channels, cancel window, deposit, slow-shift threshold) and the public pages…",
       "destructive": false,
       "readOnly": true,
-      "module": "booking-settings",
+      "module": "bookings",
       "params": {
         "outlet": {
           "type": "string",
@@ -266,7 +266,7 @@
       "description": "Blocks from a day (default today, 60 days): closed hours or tables held.",
       "destructive": false,
       "readOnly": true,
-      "module": "booking-shifts",
+      "module": "bookings",
       "params": {
         "outlet": {
           "type": "string",
@@ -287,7 +287,7 @@
       "description": "The booking shifts of an outlet with their pacing and turn times, and the turn times measured over 60 days.",
       "destructive": false,
       "readOnly": true,
-      "module": "booking-shifts",
+      "module": "bookings",
       "params": {
         "outlet": {
           "type": "string",
@@ -846,7 +846,7 @@
       "name": "categories.add",
       "description": "Add a category at the end of the list.",
       "destructive": false,
-      "module": "categories",
+      "module": "menu-setup",
       "params": {
         "name": {
           "type": "string",
@@ -880,7 +880,7 @@
       "description": "Categories in order with icon, default station at the outlet, default course and item counts by status.",
       "destructive": false,
       "readOnly": true,
-      "module": "categories",
+      "module": "menu-setup",
       "params": {
         "outlet": {
           "type": "string",
@@ -892,7 +892,7 @@
       "name": "categories.reorder",
       "description": "Set the order of the categories.",
       "destructive": false,
-      "module": "categories",
+      "module": "menu-setup",
       "params": {
         "categories": {
           "type": "string",
@@ -909,7 +909,7 @@
       "name": "categories.update",
       "description": "Change a category: name, icon, default station or course; active false takes its items off sale (people only).",
       "destructive": false,
-      "module": "categories",
+      "module": "menu-setup",
       "params": {
         "category": {
           "type": "string",
@@ -1088,7 +1088,7 @@
       "description": "The scan of a certificate (your AI agent gets its path).",
       "destructive": false,
       "readOnly": true,
-      "module": "certificates",
+      "module": "safety",
       "params": {
         "certificate": {
           "type": "string",
@@ -1106,7 +1106,7 @@
       "description": "The certificate register of an outlet with state (valid, soon, expired, none) and days left, the kinds of the outlet's country, and staff…",
       "destructive": false,
       "readOnly": true,
-      "module": "certificates",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -1136,7 +1136,7 @@
       "name": "certificates.save",
       "description": "Add a certificate or change one (a new expiry restarts its reminders).",
       "destructive": false,
-      "module": "certificates",
+      "module": "safety",
       "params": {
         "certificate": {
           "type": "string",
@@ -1192,7 +1192,7 @@
       "name": "channel-orders.add",
       "description": "Key in an order from a platform tablet or the phone.",
       "destructive": false,
-      "module": "channel-orders",
+      "module": "channels",
       "params": {
         "channel": {
           "type": "string",
@@ -1251,7 +1251,7 @@
       "description": "One order: what the platform sent, its check, status history, problems.",
       "destructive": false,
       "readOnly": true,
-      "module": "channel-orders",
+      "module": "channels",
       "params": {
         "order": {
           "type": "string",
@@ -1265,7 +1265,7 @@
       "description": "What needs a person now: new orders, table calls, cancelled orders with an open check.",
       "destructive": false,
       "readOnly": true,
-      "module": "channel-orders",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -1278,7 +1278,7 @@
       "description": "Orders of every channel: live (new to ready), done today, or all of a day.",
       "destructive": false,
       "readOnly": true,
-      "module": "channel-orders",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -1640,7 +1640,7 @@
       "name": "checks.add-lines",
       "description": "Add priced lines to an open check.",
       "destructive": false,
-      "module": "checks",
+      "module": "register",
       "params": {
         "check": {
           "type": "string",
@@ -1678,7 +1678,7 @@
       "name": "checks.allergy",
       "description": "Mark a guest allergy on a line, a seat (its lines now and later) or the whole check (neither).",
       "destructive": false,
-      "module": "checks",
+      "module": "register",
       "params": {
         "check": {
           "type": "string",
@@ -1720,7 +1720,7 @@
       "description": "One check with its lines (state held, fired, ready, served or void; seat; course), totals, payments and what is left to pay.",
       "destructive": false,
       "readOnly": true,
-      "module": "checks",
+      "module": "register",
       "params": {
         "check": {
           "type": "string",
@@ -1749,7 +1749,7 @@
       "description": "Checks of an outlet: open ones by default (oldest first), or paid, void, merged or all; by day, staff, table, mode, or q (a number, name…",
       "destructive": false,
       "readOnly": true,
-      "module": "checks",
+      "module": "register",
       "params": {
         "outlet": {
           "type": "string",
@@ -1800,7 +1800,7 @@
       "name": "checks.open",
       "description": "Open a check: counter (eat in), takeaway, delivery, a tab (with a name) or a table (dine_in).",
       "destructive": false,
-      "module": "checks",
+      "module": "register",
       "params": {
         "outlet": {
           "type": "string",
@@ -1881,7 +1881,7 @@
       "name": "checks.remove-line",
       "description": "Take an unsent line off a check (a sent line is voided instead).",
       "destructive": false,
-      "module": "checks",
+      "module": "register",
       "params": {
         "check": {
           "type": "string",
@@ -1908,7 +1908,7 @@
       "description": "Who is on the clock now (since, also local), the managers on duty, who is late for a shift, who starts in the next two hours (soon) and…",
       "destructive": false,
       "readOnly": true,
-      "module": "clock",
+      "module": "schedule",
       "params": {
         "outlet": {
           "type": "string",
@@ -1921,7 +1921,7 @@
       "description": "Punches and worked minutes of a person by day (yours, or anyone with Team view).",
       "destructive": false,
       "readOnly": true,
-      "module": "clock",
+      "module": "schedule",
       "params": {
         "outlet": {
           "type": "string",
@@ -1946,7 +1946,7 @@
       "description": "Where you stand on the clock: in, on a break or out, the one action that fits, the shift of today, your next shifts, the hours of this…",
       "destructive": false,
       "readOnly": true,
-      "module": "clock",
+      "module": "schedule",
       "params": {
         "outlet": {
           "type": "string",
@@ -1958,7 +1958,7 @@
       "name": "consent.reply",
       "description": "A guest's reply to a message: when the whole reply is an opt-out word of the country (STOP, UNSUBSCRIBE and local words), that channel is…",
       "destructive": false,
-      "module": "consent",
+      "module": "guests",
       "params": {
         "text": {
           "type": "string",
@@ -1987,7 +1987,7 @@
       "name": "consent.revoke",
       "description": "Record that a guest wants no more messages on a channel (or all) for a purpose (or all).",
       "destructive": false,
-      "module": "consent",
+      "module": "guests",
       "params": {
         "guest": {
           "type": "string",
@@ -2023,7 +2023,7 @@
       "description": "One country in full: currency, time zones, locales, regions, holiday years and the restaurant block (tax mode and rates, rounding, service…",
       "destructive": false,
       "readOnly": true,
-      "module": "countries",
+      "module": "app",
       "params": {
         "code": {
           "type": "string",
@@ -2037,7 +2037,7 @@
       "description": "Countries the app knows: code, name, currency and whether their restaurant data is verified.",
       "destructive": false,
       "readOnly": true,
-      "module": "countries",
+      "module": "app",
       "params": {}
     },
     {
@@ -2107,7 +2107,7 @@
       "name": "courses.add",
       "description": "Add a course.",
       "destructive": false,
-      "module": "courses",
+      "module": "menu-setup",
       "params": {
         "name": {
           "type": "string",
@@ -2137,14 +2137,14 @@
       "description": "Courses in serving order (code, name) and how many categories and items use each.",
       "destructive": false,
       "readOnly": true,
-      "module": "courses",
+      "module": "menu-setup",
       "params": {}
     },
     {
       "name": "courses.update",
       "description": "Rename a course or change its serving order.",
       "destructive": false,
-      "module": "courses",
+      "module": "menu-setup",
       "params": {
         "course": {
           "type": "string",
@@ -2173,7 +2173,7 @@
       "name": "days.briefing-save",
       "description": "Your AI agent: save the briefing of a trading day (three to five plain sentences; job briefing_requested).",
       "destructive": false,
-      "module": "days",
+      "module": "sales",
       "params": {
         "day": {
           "type": "string",
@@ -2200,7 +2200,7 @@
       "description": "The current trading day of an outlet: its figures so far and what blocks closing it (open checks, open registers).",
       "destructive": false,
       "readOnly": true,
-      "module": "days",
+      "module": "sales",
       "params": {
         "outlet": {
           "type": "string",
@@ -2213,7 +2213,7 @@
       "description": "One trading day (its id, or outlet and day): figures (sales, net, tax, covers, average check, modes, tenders, voids, comps, discounts…",
       "destructive": false,
       "readOnly": true,
-      "module": "days",
+      "module": "sales",
       "params": {
         "day": {
           "type": "string",
@@ -2230,7 +2230,7 @@
       "description": "Trading days of an outlet, newest first, with their closing figures.",
       "destructive": false,
       "readOnly": true,
-      "module": "days",
+      "module": "sales",
       "params": {
         "outlet": {
           "type": "string",
@@ -2251,7 +2251,7 @@
       "description": "Devices with their outlet, kind, station, whether they are paired and online (seen in the last 2 minutes), and who is switched in.",
       "destructive": false,
       "readOnly": true,
-      "module": "devices",
+      "module": "register",
       "params": {
         "outlet": {
           "type": "string",
@@ -2264,7 +2264,7 @@
       "description": "Discount presets used at an outlet (all true: every preset, archived too).",
       "destructive": false,
       "readOnly": true,
-      "module": "discounts",
+      "module": "register",
       "params": {
         "outlet": {
           "type": "string",
@@ -2280,7 +2280,7 @@
       "name": "eighty-six.clear",
       "description": "Put an 86 item or option back on sale at the outlet now.",
       "destructive": false,
-      "module": "eighty-six",
+      "module": "menu",
       "params": {
         "item": {
           "type": "string",
@@ -2309,7 +2309,7 @@
       "description": "What is 86 at the outlet now (item or option, until when, why, who) and what came back this trading day; with_items lists what can be 86.",
       "destructive": false,
       "readOnly": true,
-      "module": "eighty-six",
+      "module": "menu",
       "params": {
         "outlet": {
           "type": "string",
@@ -2325,7 +2325,7 @@
       "name": "eighty-six.set",
       "description": "86 an item or a modifier option at the outlet until the end of the trading day (default), for 1 or 4 hours, until a time, or until put back.",
       "destructive": false,
-      "module": "eighty-six",
+      "module": "menu",
       "params": {
         "item": {
           "type": "string",
@@ -2373,7 +2373,7 @@
       "description": "One e-invoice: status, totals, buyer, validation link, errors.",
       "destructive": false,
       "readOnly": true,
-      "module": "einvoices",
+      "module": "fiscal",
       "params": {
         "einvoice": {
           "type": "string",
@@ -2387,7 +2387,7 @@
       "description": "E-invoices of a month, the consolidated draft as it stands (receipts, totals, left out), drafts and invalid ones.",
       "destructive": false,
       "readOnly": true,
-      "module": "einvoices",
+      "module": "fiscal",
       "params": {
         "outlet": {
           "type": "string",
@@ -2403,7 +2403,7 @@
       "name": "einvoices.prepare",
       "description": "Build or rebuild a month's consolidated draft; nothing is submitted.",
       "destructive": false,
-      "module": "einvoices",
+      "module": "fiscal",
       "params": {
         "outlet": {
           "type": "string",
@@ -2423,7 +2423,7 @@
       "name": "einvoices.refresh",
       "description": "Ask the tax office for the status of submitted e-invoices now.",
       "destructive": false,
-      "module": "einvoices",
+      "module": "fiscal",
       "params": {
         "outlet": {
           "type": "string",
@@ -2440,7 +2440,7 @@
       "description": "Public: a receipt's e-invoice request page.",
       "destructive": false,
       "readOnly": true,
-      "module": "einvoices",
+      "module": "fiscal",
       "params": {
         "token": {
           "type": "string",
@@ -2453,7 +2453,7 @@
       "name": "engineering.note",
       "description": "Your AI agent leaves its review of a dish (shown on the matrix).",
       "destructive": false,
-      "module": "engineering",
+      "module": "recipes",
       "params": {
         "item": {
           "type": "string",
@@ -2480,7 +2480,7 @@
       "description": "Menu engineering per category over a period (default 30 days): units sold, mix, net price, plate cost, contribution margin, popularity…",
       "destructive": false,
       "readOnly": true,
-      "module": "engineering",
+      "module": "recipes",
       "params": {
         "outlet": {
           "type": "string",
@@ -2505,7 +2505,7 @@
       "description": "One exception with the check or sale it names.",
       "destructive": false,
       "readOnly": true,
-      "module": "exceptions",
+      "module": "sales",
       "params": {
         "exception": {
           "type": "string",
@@ -2519,7 +2519,7 @@
       "description": "Exceptions of an outlet, newest first: voids, comps, discounts, refunds, no sales, cash differences, reopens, missed clock-outs and…",
       "destructive": false,
       "readOnly": true,
-      "module": "exceptions",
+      "module": "sales",
       "params": {
         "outlet": {
           "type": "string",
@@ -2574,7 +2574,7 @@
       "name": "exceptions.note",
       "description": "An explanation on an exception (your AI agent after exception_review, or a manager).",
       "destructive": false,
-      "module": "exceptions",
+      "module": "sales",
       "params": {
         "exception": {
           "type": "string",
@@ -2601,7 +2601,7 @@
       "description": "One feedback: score, comment, the guest and the visit, the recovery (message, offer, status) and the recovery offer cap.",
       "destructive": false,
       "readOnly": true,
-      "module": "feedback",
+      "module": "reviews",
       "params": {
         "feedback": {
           "type": "string",
@@ -2615,7 +2615,7 @@
       "description": "Answered feedback: the average score, low scores and response rate for a period, the weekly score for 12 weeks, and the rows (filter all…",
       "destructive": false,
       "readOnly": true,
-      "module": "feedback",
+      "module": "reviews",
       "params": {
         "outlet": {
           "type": "string",
@@ -2647,7 +2647,7 @@
       "name": "feedback.recovery-draft",
       "description": "Draft the recovery: a short apology to the guest and, when fitting, an offer for the next visit within the recovery offer cap.",
       "destructive": false,
-      "module": "feedback",
+      "module": "reviews",
       "params": {
         "feedback": {
           "type": "string",
@@ -2685,7 +2685,7 @@
       "name": "feedback.recovery-send",
       "description": "Send the drafted recovery message to the guest and give the offer (a one-time offer redeemed at the register).",
       "destructive": false,
-      "module": "feedback",
+      "module": "reviews",
       "params": {
         "feedback": {
           "type": "string",
@@ -2706,7 +2706,7 @@
       "name": "feedback.resolve",
       "description": "Mark a low score as dealt with (called, settled in person), with a note.",
       "destructive": false,
-      "module": "feedback",
+      "module": "reviews",
       "params": {
         "feedback": {
           "type": "string",
@@ -3182,7 +3182,7 @@
       "description": "What a plan is drafted from: the country's rules and sources, storage areas, temperature points, checklists, menu categories, recipes, the…",
       "destructive": false,
       "readOnly": true,
-      "module": "haccp",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -3195,7 +3195,7 @@
       "description": "The outlet's active HACCP plan and its draft (steps with hazards, CCPs, limits, monitoring, corrective actions, verification, records…",
       "destructive": false,
       "readOnly": true,
-      "module": "haccp",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -3212,7 +3212,7 @@
       "description": "Every version of the HACCP plan of an outlet: status, who made and activated it, when.",
       "destructive": false,
       "readOnly": true,
-      "module": "haccp",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -3224,7 +3224,7 @@
       "name": "haccp.save",
       "description": "Save the draft plan of an outlet (replacing the draft, never the active plan): points as a JSON list of steps, or standard true for the…",
       "destructive": false,
-      "module": "haccp",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -3257,7 +3257,7 @@
       "description": "Public holidays of an outlet's country and region between two days (default the next 90 days).",
       "destructive": false,
       "readOnly": true,
-      "module": "holidays",
+      "module": "app",
       "params": {
         "outlet": {
           "type": "string",
@@ -3278,7 +3278,7 @@
       "description": "Home in one read: today so far against the same weekday last week up to now (net sales, covers, open checks, average ticket time), sales…",
       "destructive": false,
       "readOnly": true,
-      "module": "home",
+      "module": "reports",
       "params": {
         "outlet": {
           "type": "string",
@@ -3291,7 +3291,7 @@
       "description": "CSV imports (checks and commits) with their reports.",
       "destructive": false,
       "readOnly": true,
-      "module": "imports",
+      "module": "app",
       "params": {
         "kind": {
           "type": "string",
@@ -4094,7 +4094,7 @@
       "description": "The journeys (post_visit, first_visit, fourth_visit, birthday, lapsed, rebook, slow_shift): on or off, channel, message, timing, what they…",
       "destructive": false,
       "readOnly": true,
-      "module": "journeys",
+      "module": "campaigns",
       "params": {}
     },
     {
@@ -4248,7 +4248,7 @@
       "description": "Labels for the print view: a batch or a JSON list of ids, with the outlet name and the label size.",
       "destructive": false,
       "readOnly": true,
-      "module": "labels",
+      "module": "checklists",
       "params": {
         "batch": {
           "type": "string",
@@ -4265,7 +4265,7 @@
       "description": "Labels printed at an outlet, newest first, with their use-by in local time and whether it has passed.",
       "destructive": false,
       "readOnly": true,
-      "module": "labels",
+      "module": "checklists",
       "params": {
         "outlet": {
           "type": "string",
@@ -4282,7 +4282,7 @@
       "description": "The label a print would make, without saving: made and use-by in local time, storage and allergens.",
       "destructive": false,
       "readOnly": true,
-      "module": "labels",
+      "module": "checklists",
       "params": {
         "outlet": {
           "type": "string",
@@ -4326,7 +4326,7 @@
       "name": "labels.shelf-life-save",
       "description": "Set how long a stock item or recipe keeps in a storage: hours (exact) or days (calendar days, the day made counts as day 1).",
       "destructive": false,
-      "module": "labels",
+      "module": "checklists",
       "params": {
         "shelf_life": {
           "type": "string",
@@ -4375,7 +4375,7 @@
       "description": "What can be labelled (stock items, and recipes that are not stocked) with their shelf lives per storage and allergens, and the country's…",
       "destructive": false,
       "readOnly": true,
-      "module": "labels",
+      "module": "checklists",
       "params": {
         "outlet": {
           "type": "string",
@@ -4396,7 +4396,7 @@
       "description": "Scheduled and worked labour cost and hours of a range.",
       "destructive": false,
       "readOnly": true,
-      "module": "labour",
+      "module": "tips",
       "params": {
         "outlet": {
           "type": "string",
@@ -4417,7 +4417,7 @@
       "description": "By day: sales, scheduled and worked hours, labour cost and percent, SPLH, overtime; totals and hours by role.",
       "destructive": false,
       "readOnly": true,
-      "module": "labour",
+      "module": "tips",
       "params": {
         "outlet": {
           "type": "string",
@@ -4457,7 +4457,7 @@
       "description": "Labour settings: the country pack (verified or not, sources), jurisdictions, owner overrides, the rules in force, week start, target, time…",
       "destructive": false,
       "readOnly": true,
-      "module": "labour",
+      "module": "tips",
       "params": {
         "outlet": {
           "type": "string",
@@ -4470,7 +4470,7 @@
       "description": "Today: scheduled and worked hours, who is on and late, sales, labour cost and percent or SPLH against the target band.",
       "destructive": false,
       "readOnly": true,
-      "module": "labour",
+      "module": "tips",
       "params": {
         "outlet": {
           "type": "string",
@@ -4483,7 +4483,7 @@
       "description": "A guest's points, tier, the next tier, the rewards they can take now and their open offers.",
       "destructive": false,
       "readOnly": true,
-      "module": "loyalty",
+      "module": "guests",
       "params": {
         "guest": {
           "type": "string",
@@ -4497,7 +4497,7 @@
       "description": "A guest's points ledger, newest first: earn, redeem, adjust, with the check and the reason.",
       "destructive": false,
       "readOnly": true,
-      "module": "loyalty",
+      "module": "guests",
       "params": {
         "guest": {
           "type": "string",
@@ -4519,14 +4519,14 @@
       "description": "The loyalty program (earning per visit or per unit spent, tiers, rewards, birthday reward, outlets), members and points out.",
       "destructive": false,
       "readOnly": true,
-      "module": "loyalty",
+      "module": "guests",
       "params": {}
     },
     {
       "name": "loyalty.program-save",
       "description": "Make or change the loyalty program: name, active, earn (visit or spend), earn_rate, tiers [{name,min_points}], rewards [{name,points,kind…",
       "destructive": false,
-      "module": "loyalty",
+      "module": "guests",
       "params": {
         "name": {
           "type": "string",
@@ -4575,7 +4575,7 @@
       "description": "One member.",
       "destructive": false,
       "readOnly": true,
-      "module": "members",
+      "module": "app",
       "params": {
         "member": {
           "type": "string",
@@ -4589,7 +4589,7 @@
       "description": "Back-office accounts with role, outlets, linked staff record, PIN set, how they joined, last seen; waiting sign-ups first.",
       "destructive": false,
       "readOnly": true,
-      "module": "members",
+      "module": "app",
       "params": {
         "q": {
           "type": "string",
@@ -4623,7 +4623,7 @@
       "name": "menu-imports.add",
       "description": "Upload a menu (photo, PDF or spreadsheet, up to 25 MB).",
       "destructive": false,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "note": {
           "type": "string",
@@ -4647,7 +4647,7 @@
       "name": "menu-imports.fail",
       "description": "Say why a menu file could not be read, in words the person can act on.",
       "destructive": false,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "import": {
           "type": "string",
@@ -4674,7 +4674,7 @@
       "description": "The menu file itself: your AI agent gets { path, name, mime, size } and, for a text file (CSV, TXT) of 64 KB or less, its content inline…",
       "destructive": false,
       "readOnly": true,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "import": {
           "type": "string",
@@ -4687,7 +4687,7 @@
       "name": "menu-imports.finish",
       "description": "Finish reading a menu file with a summary: what was added and what was skipped.",
       "destructive": false,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "import": {
           "type": "string",
@@ -4714,7 +4714,7 @@
       "description": "One menu file: outlet, kind, note, status, result and the draft items it made.",
       "destructive": false,
       "readOnly": true,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "import": {
           "type": "string",
@@ -4728,7 +4728,7 @@
       "description": "Menu files: name, kind, status (waiting, working, done, failed), drafts left to review and your AI agent's ask.",
       "destructive": false,
       "readOnly": true,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "status": {
           "type": "enum",
@@ -4751,7 +4751,7 @@
       "name": "menu-imports.start",
       "description": "Mark a menu file as being read.",
       "destructive": false,
-      "module": "menu-imports",
+      "module": "menu",
       "params": {
         "import": {
           "type": "string",
@@ -4922,7 +4922,7 @@
       "name": "menus.add",
       "description": "Add a menu: which categories, on which channels, at which hours.",
       "destructive": false,
-      "module": "menus",
+      "module": "menu-setup",
       "params": {
         "name": {
           "type": "string",
@@ -4968,7 +4968,7 @@
       "description": "Menus of an outlet: channels, day and time windows, the categories on each and whether it is open now.",
       "destructive": false,
       "readOnly": true,
-      "module": "menus",
+      "module": "menu-setup",
       "params": {
         "outlet": {
           "type": "string",
@@ -4980,7 +4980,7 @@
       "name": "menus.update",
       "description": "Change a menu.",
       "destructive": false,
-      "module": "menus",
+      "module": "menu-setup",
       "params": {
         "menu": {
           "type": "string",
@@ -5026,7 +5026,7 @@
       "description": "Messages newest first with status (sent, queued, failed, blocked and why), channel, purpose, cost; filters guest, campaign, status…",
       "destructive": false,
       "readOnly": true,
-      "module": "messages",
+      "module": "campaigns",
       "params": {
         "guest": {
           "type": "string",
@@ -5063,7 +5063,7 @@
       "description": "What a guest would get for a text: the country prefix, the sender, the opt-out line, SMS parts and price, the send window, and any rule it…",
       "destructive": false,
       "readOnly": true,
-      "module": "messages",
+      "module": "campaigns",
       "params": {
         "text": {
           "type": "string",
@@ -5097,14 +5097,14 @@
       "description": "Messaging setup: providers per channel (never their keys), send windows and prices per outlet, each outlet country's rules, the low score…",
       "destructive": false,
       "readOnly": true,
-      "module": "messages",
+      "module": "campaigns",
       "params": {}
     },
     {
       "name": "modifiers.add-group",
       "description": "Add a modifier group with its options.",
       "destructive": false,
-      "module": "modifiers",
+      "module": "menu-setup",
       "params": {
         "name": {
           "type": "string",
@@ -5145,7 +5145,7 @@
       "name": "modifiers.change",
       "description": "Change a modifier group that live items use (as modifiers.update-group).",
       "destructive": false,
-      "module": "modifiers",
+      "module": "menu-setup",
       "params": {
         "group": {
           "type": "string",
@@ -5195,14 +5195,14 @@
       "description": "Modifier groups in order with their options (price change, kitchen label, set-meal item, allergens), and how many items and live items use…",
       "destructive": false,
       "readOnly": true,
-      "module": "modifiers",
+      "module": "menu-setup",
       "params": {}
     },
     {
       "name": "modifiers.reorder",
       "description": "Set the order of the modifier groups in the library.",
       "destructive": false,
-      "module": "modifiers",
+      "module": "menu-setup",
       "params": {
         "groups": {
           "type": "string",
@@ -5219,7 +5219,7 @@
       "name": "modifiers.update-group",
       "description": "Change a modifier group; options replaces the whole list (keep ids).",
       "destructive": false,
-      "module": "modifiers",
+      "module": "menu-setup",
       "params": {
         "group": {
           "type": "string",
@@ -5265,7 +5265,7 @@
       "description": "Your notifications, newest first, with the unread count.",
       "destructive": false,
       "readOnly": true,
-      "module": "notifications",
+      "module": "inbox",
       "params": {
         "unread": {
           "type": "boolean",
@@ -5285,7 +5285,7 @@
       "name": "online.save",
       "description": "Change the ordering page.",
       "destructive": false,
-      "module": "online",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -5314,7 +5314,7 @@
       "description": "The own ordering page: link, pickup, delivery zones and fees, slots, payment, note.",
       "destructive": false,
       "readOnly": true,
-      "module": "online",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -5326,7 +5326,7 @@
       "name": "orders.approve",
       "description": "Approve a draft order.",
       "destructive": false,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "order": {
           "type": "string",
@@ -5347,7 +5347,7 @@
       "name": "orders.draft",
       "description": "A draft order for a supplier: the lines given, or what is under its reorder point (each line with its reason).",
       "destructive": false,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "supplier": {
           "type": "string",
@@ -5385,7 +5385,7 @@
       "description": "One purchase order with its lines (packs, prices, reasons, received), receipts and the send ask.",
       "destructive": false,
       "readOnly": true,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "order": {
           "type": "string",
@@ -5399,7 +5399,7 @@
       "description": "Purchase orders of an outlet, newest first (status open: draft to partial).",
       "destructive": false,
       "readOnly": true,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "outlet": {
           "type": "string",
@@ -5427,7 +5427,7 @@
       "name": "orders.mark-sent",
       "description": "The order went out (by email, WhatsApp, portal or phone): it is sent.",
       "destructive": false,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "order": {
           "type": "string",
@@ -5462,7 +5462,7 @@
       "name": "orders.send",
       "description": "Send an approved order: your AI agent sends it by the supplier's channel and marks it sent.",
       "destructive": false,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "order": {
           "type": "string",
@@ -5487,7 +5487,7 @@
       "name": "orders.update",
       "description": "Change a draft order: lines replace the list (qty_packs 0 drops one), note, expected day.",
       "destructive": false,
-      "module": "orders",
+      "module": "purchasing",
       "params": {
         "order": {
           "type": "string",
@@ -5517,7 +5517,7 @@
       "description": "Is an option forbidden at the outlet on a day?",
       "destructive": false,
       "readOnly": true,
-      "module": "outlet-packs",
+      "module": "packs",
       "params": {
         "outlet": {
           "type": "string",
@@ -5550,7 +5550,7 @@
       "description": "An outlet's rules: the stack (country, state, city), values in force with their pack, bans and confirmations, dated changes to come, what…",
       "destructive": false,
       "readOnly": true,
-      "module": "outlet-packs",
+      "module": "packs",
       "params": {
         "outlet": {
           "type": "string",
@@ -5563,7 +5563,7 @@
       "description": "What applying a pack (default the deepest of the stack) from a day would change: tax rows added, ended or removed, settings, tenders…",
       "destructive": false,
       "readOnly": true,
-      "module": "outlet-packs",
+      "module": "packs",
       "params": {
         "outlet": {
           "type": "string",
@@ -5584,7 +5584,7 @@
       "description": "One domain merged over the outlet's stack on a day, each value with the pack it came from.",
       "destructive": false,
       "readOnly": true,
-      "module": "outlet-packs",
+      "module": "packs",
       "params": {
         "outlet": {
           "type": "string",
@@ -5616,7 +5616,7 @@
       "description": "One outlet in full: address, currency, time zone, tax mode and the tax rates in force today, tenders, rounding, tips, service charge…",
       "destructive": false,
       "readOnly": true,
-      "module": "outlets",
+      "module": "app",
       "params": {
         "outlet": {
           "type": "string",
@@ -5629,7 +5629,7 @@
       "description": "The outlets the caller works: name, code, country, city, currency, locale, time zone, tax mode.",
       "destructive": false,
       "readOnly": true,
-      "module": "outlets",
+      "module": "app",
       "params": {}
     },
     {
@@ -6024,7 +6024,7 @@
       "name": "prep.make",
       "description": "Save the prep list of a day from par (an existing list keeps what is done).",
       "destructive": false,
-      "module": "prep",
+      "module": "counts",
       "params": {
         "outlet": {
           "type": "string",
@@ -6045,7 +6045,7 @@
       "description": "The day's prep list (saved, or worked out from par): each prep item with par, on hand, what to make and what is done.",
       "destructive": false,
       "readOnly": true,
-      "module": "prep",
+      "module": "counts",
       "params": {
         "outlet": {
           "type": "string",
@@ -6061,7 +6061,7 @@
       "name": "price-windows.add",
       "description": "Add a price window: a percent or an amount off at set days and times.",
       "destructive": false,
-      "module": "price-windows",
+      "module": "menu-setup",
       "params": {
         "name": {
           "type": "string",
@@ -6123,7 +6123,7 @@
       "description": "Price windows of an outlet (happy hour): days, times, discount, what they apply to and whether open now.",
       "destructive": false,
       "readOnly": true,
-      "module": "price-windows",
+      "module": "menu-setup",
       "params": {
         "outlet": {
           "type": "string",
@@ -6135,7 +6135,7 @@
       "name": "price-windows.update",
       "description": "Change a price window.",
       "destructive": false,
-      "module": "price-windows",
+      "module": "menu-setup",
       "params": {
         "window": {
           "type": "string",
@@ -6196,7 +6196,7 @@
       "name": "proposals.create",
       "description": "Your AI agent: propose several related changes as one set a person accepts together: items [{op, params}] (each op one you may call, with…",
       "destructive": false,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "title": {
           "type": "string",
@@ -6226,7 +6226,7 @@
       "description": "One proposal with its changes and their states (pending, applied, stale, failed, dismissed, superseded, undone).",
       "destructive": false,
       "readOnly": true,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "proposal": {
           "type": "string",
@@ -6240,7 +6240,7 @@
       "description": "Your AI agent's proposals the caller can act on: pending (default, oldest first) or decided, each with its changes (before and after)…",
       "destructive": false,
       "readOnly": true,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "status": {
           "type": "enum",
@@ -6269,7 +6269,7 @@
       "name": "proposals.withdraw",
       "description": "Withdraw a pending proposal that no longer applies.",
       "destructive": false,
-      "module": "proposals",
+      "module": "inbox",
       "params": {
         "proposal": {
           "type": "string",
@@ -6287,7 +6287,7 @@
       "description": "Guests waiting for their server or their bill.",
       "destructive": false,
       "readOnly": true,
-      "module": "qr",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -6300,7 +6300,7 @@
       "description": "One table's QR link.",
       "destructive": false,
       "readOnly": true,
-      "module": "qr",
+      "module": "channels",
       "params": {
         "table": {
           "type": "string",
@@ -6314,7 +6314,7 @@
       "description": "Every table and bar seat with its QR link and on or off.",
       "destructive": false,
       "readOnly": true,
-      "module": "qr",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -6326,7 +6326,7 @@
       "name": "qr.make",
       "description": "QR codes for every table without one (or one table).",
       "destructive": false,
-      "module": "qr",
+      "module": "channels",
       "params": {
         "outlet": {
           "type": "string",
@@ -6346,7 +6346,7 @@
       "name": "questions.answer",
       "description": "Your AI agent: answer the question named by the question_asked job.",
       "destructive": false,
-      "module": "questions",
+      "module": "inbox",
       "params": {
         "question": {
           "type": "string",
@@ -6373,7 +6373,7 @@
       "description": "One question with who asked it, from where, and the answer.",
       "destructive": false,
       "readOnly": true,
-      "module": "questions",
+      "module": "inbox",
       "params": {
         "question": {
           "type": "string",
@@ -6387,7 +6387,7 @@
       "description": "Questions to your AI agent: the ones the caller asked (administrators add --everyone true; your AI agent sees all), newest first, with the…",
       "destructive": false,
       "readOnly": true,
-      "module": "questions",
+      "module": "inbox",
       "params": {
         "status": {
           "type": "enum",
@@ -6418,7 +6418,7 @@
       "description": "Feedback and reviews in short: the weekly score for 8 weeks, low scores open, reviews per platform in 30 days with the average and the…",
       "destructive": false,
       "readOnly": true,
-      "module": "reach",
+      "module": "campaigns",
       "params": {
         "outlet": {
           "type": "string",
@@ -6431,7 +6431,7 @@
       "description": "One delivery: lines received, issues and the credit request.",
       "destructive": false,
       "readOnly": true,
-      "module": "receiving",
+      "module": "purchasing",
       "params": {
         "receipt": {
           "type": "string",
@@ -6445,7 +6445,7 @@
       "description": "Deliveries received at an outlet with their credit requests.",
       "destructive": false,
       "readOnly": true,
-      "module": "receiving",
+      "module": "purchasing",
       "params": {
         "outlet": {
           "type": "string",
@@ -7314,14 +7314,14 @@
       "description": "Roles with their level per module, the device kinds they may use, their approval limits, the screen they open on, and how many members and…",
       "destructive": false,
       "readOnly": true,
-      "module": "roles",
+      "module": "team",
       "params": {}
     },
     {
       "name": "roster.add",
       "description": "Add a draft shift; no staff makes it an open shift.",
       "destructive": false,
-      "module": "roster",
+      "module": "schedule",
       "params": {
         "outlet": {
           "type": "string",
@@ -7373,7 +7373,7 @@
       "description": "One shift with its rule warnings, what was published and open swap requests.",
       "destructive": false,
       "readOnly": true,
-      "module": "roster",
+      "module": "schedule",
       "params": {
         "shift": {
           "type": "string",
@@ -7386,7 +7386,7 @@
       "name": "roster.remove",
       "description": "Remove a shift: a draft goes at once, a published one is cancelled until the week is published again.",
       "destructive": false,
-      "module": "roster",
+      "module": "schedule",
       "params": {
         "shift": {
           "type": "string",
@@ -7403,7 +7403,7 @@
       "name": "roster.update",
       "description": "Move, resize or reassign a shift.",
       "destructive": false,
-      "module": "roster",
+      "module": "schedule",
       "params": {
         "shift": {
           "type": "string",
@@ -7452,7 +7452,7 @@
       "name": "roster.update-many",
       "description": "Change several draft shifts in one call, all or none: each entry as roster.update takes it.",
       "destructive": false,
-      "module": "roster",
+      "module": "schedule",
       "params": {
         "shifts": {
           "type": "string",
@@ -7470,7 +7470,7 @@
       "description": "One run in full: items as they were that day, every answer with who and when, corrective actions, annotations and whether it can still be…",
       "destructive": false,
       "readOnly": true,
-      "module": "runs",
+      "module": "checklists",
       "params": {
         "run": {
           "type": "string",
@@ -7484,7 +7484,7 @@
       "description": "Checklist runs of a period (default the last 14 days), newest first, with state, answers counted, problems and who signed.",
       "destructive": false,
       "readOnly": true,
-      "module": "runs",
+      "module": "checklists",
       "params": {
         "outlet": {
           "type": "string",
@@ -7522,7 +7522,7 @@
       "description": "A photo of a run (your AI agent gets its path to read it).",
       "destructive": false,
       "readOnly": true,
-      "module": "runs",
+      "module": "checklists",
       "params": {
         "run": {
           "type": "string",
@@ -7810,7 +7810,7 @@
       "description": "Search what the caller may see (staff, outlets, members, devices and what modules add): [{kind, id, label, sub, to}].",
       "destructive": false,
       "readOnly": true,
-      "module": "search",
+      "module": "app",
       "params": {
         "q": {
           "type": "string",
@@ -7828,7 +7828,7 @@
       "description": "Server sections of an outlet: name, tables and the server who owns them.",
       "destructive": false,
       "readOnly": true,
-      "module": "sections",
+      "module": "floor",
       "params": {
         "outlet": {
           "type": "string",
@@ -7841,7 +7841,7 @@
       "description": "Business settings: name, reporting currency, locale, service style, your AI agent's autonomy per kind, the automatic switches, the guards…",
       "destructive": false,
       "readOnly": true,
-      "module": "settings",
+      "module": "app",
       "params": {}
     },
     {
@@ -7849,7 +7849,7 @@
       "description": "The open shift of this drawer (or none), the notes and coins of the currency, whether the close is blind, and the last closed shift.",
       "destructive": false,
       "readOnly": true,
-      "module": "shifts",
+      "module": "sales",
       "params": {
         "outlet": {
           "type": "string",
@@ -7862,7 +7862,7 @@
       "description": "One shift with its float, moves and report (the Z once closed).",
       "destructive": false,
       "readOnly": true,
-      "module": "shifts",
+      "module": "sales",
       "params": {
         "shift": {
           "type": "string",
@@ -7876,7 +7876,7 @@
       "description": "Shifts of an outlet, newest first: a day, open or closed; with Z numbers, expected, counted and differences.",
       "destructive": false,
       "readOnly": true,
-      "module": "shifts",
+      "module": "sales",
       "params": {
         "outlet": {
           "type": "string",
@@ -7910,7 +7910,7 @@
       "description": "The X report of a shift so far: float, tenders taken, tips, refunds, cash moves and the cash expected.",
       "destructive": false,
       "readOnly": true,
-      "module": "shifts",
+      "module": "sales",
       "params": {
         "shift": {
           "type": "string",
@@ -7923,7 +7923,7 @@
       "description": "One staff member.",
       "destructive": false,
       "readOnly": true,
-      "module": "staff",
+      "module": "team",
       "params": {
         "staff": {
           "type": "string",
@@ -7937,7 +7937,7 @@
       "description": "Staff with role, outlets, whether their PIN is set or locked, badge colour and linked account; pay only for team full access (and your AI…",
       "destructive": false,
       "readOnly": true,
-      "module": "staff",
+      "module": "team",
       "params": {
         "outlet": {
           "type": "string",
@@ -7963,7 +7963,7 @@
       "description": "A staff member's photo (your AI agent gets its file path).",
       "destructive": false,
       "readOnly": true,
-      "module": "staff",
+      "module": "team",
       "params": {
         "staff": {
           "type": "string",
@@ -7976,7 +7976,7 @@
       "name": "stations.add",
       "description": "Add a kitchen station.",
       "destructive": false,
-      "module": "stations",
+      "module": "kitchen",
       "params": {
         "name": {
           "type": "string",
@@ -8019,7 +8019,7 @@
       "description": "Kitchen stations of an outlet (prep, bar, expo), whether each prints chits, and how many categories route there.",
       "destructive": false,
       "readOnly": true,
-      "module": "stations",
+      "module": "kitchen",
       "params": {
         "outlet": {
           "type": "string",
@@ -8035,7 +8035,7 @@
       "name": "stations.update",
       "description": "Rename a station, change its kind, printing or order.",
       "destructive": false,
-      "module": "stations",
+      "module": "kitchen",
       "params": {
         "station": {
           "type": "string",
@@ -8077,7 +8077,7 @@
       "name": "stock-edit.add",
       "description": "Add a stock item with its count unit, optional cost (per unit or a pack price), par and supplier.",
       "destructive": false,
-      "module": "stock-edit",
+      "module": "stock",
       "params": {
         "name": {
           "type": "string",
@@ -8198,7 +8198,7 @@
       "name": "stock-edit.adjust",
       "description": "Change the stock of an item at an outlet by a quantity with a reason (a correction, a found case).",
       "destructive": false,
-      "module": "stock-edit",
+      "module": "stock",
       "params": {
         "item": {
           "type": "string",
@@ -8237,7 +8237,7 @@
       "name": "stock-edit.shelf-order",
       "description": "Set the order items are counted in (shelf to sheet), optionally moving them to a storage area.",
       "destructive": false,
-      "module": "stock-edit",
+      "module": "stock",
       "params": {
         "items": {
           "type": "string",
@@ -8258,7 +8258,7 @@
       "name": "stock-edit.update",
       "description": "Change a stock item (only the fields given); par and reorder point apply at the outlet given.",
       "destructive": false,
-      "module": "stock-edit",
+      "module": "stock",
       "params": {
         "item": {
           "type": "string",
@@ -8523,7 +8523,7 @@
       "name": "suppliers.add",
       "description": "Add a supplier with its contact and order channel.",
       "destructive": false,
-      "module": "suppliers",
+      "module": "purchasing",
       "params": {
         "name": {
           "type": "string",
@@ -8587,7 +8587,7 @@
       "description": "A supplier with its order guide at an outlet (items, packs, prices, on hand, par, what to order and why) and its recent orders.",
       "destructive": false,
       "readOnly": true,
-      "module": "suppliers",
+      "module": "purchasing",
       "params": {
         "supplier": {
           "type": "string",
@@ -8604,7 +8604,7 @@
       "name": "suppliers.item-save",
       "description": "Put a stock item on a supplier's list or change it: sku, pack, count units per pack, price per pack, preferred.",
       "destructive": false,
-      "module": "suppliers",
+      "module": "purchasing",
       "params": {
         "supplier": {
           "type": "string",
@@ -8659,7 +8659,7 @@
       "description": "Suppliers with how they take orders, lead days, items on their list, open orders and items to order now.",
       "destructive": false,
       "readOnly": true,
-      "module": "suppliers",
+      "module": "purchasing",
       "params": {
         "outlet": {
           "type": "string",
@@ -8675,7 +8675,7 @@
       "name": "suppliers.update",
       "description": "Change a supplier (only the fields given).",
       "destructive": false,
-      "module": "suppliers",
+      "module": "purchasing",
       "params": {
         "supplier": {
           "type": "string",
@@ -8743,7 +8743,7 @@
       "description": "Swap, give-away and pick-up requests; those waiting for a manager carry the rule warnings the new person would have.",
       "destructive": false,
       "readOnly": true,
-      "module": "swaps",
+      "module": "team",
       "params": {
         "outlet": {
           "type": "string",
@@ -8760,7 +8760,7 @@
       "description": "One table: seats, state, open check (covers, server, opened at, total, courses fired of total), section and owner.",
       "destructive": false,
       "readOnly": true,
-      "module": "tables",
+      "module": "floor",
       "params": {
         "table": {
           "type": "string",
@@ -8778,7 +8778,7 @@
       "description": "Tables and bar seats with their live state and open check, by label.",
       "destructive": false,
       "readOnly": true,
-      "module": "tables",
+      "module": "floor",
       "params": {
         "outlet": {
           "type": "string",
@@ -8809,7 +8809,7 @@
       "description": "The best free tables for a party: fewest empty seats, walk-in tables first, then the least busy section.",
       "destructive": false,
       "readOnly": true,
-      "module": "tables",
+      "module": "floor",
       "params": {
         "covers": {
           "type": "number",
@@ -8831,7 +8831,7 @@
       "description": "Tax classes menu items carry: food, drink, alcohol, service, exempt and the ones country data adds (e.g.",
       "destructive": false,
       "readOnly": true,
-      "module": "tax",
+      "module": "app",
       "params": {}
     },
     {
@@ -8839,7 +8839,7 @@
       "description": "An outlet's tax rates in force on a day (default the trading day) and the upcoming ones, each with class, rate_bp, consumption mode, stack…",
       "destructive": false,
       "readOnly": true,
-      "module": "tax",
+      "module": "app",
       "params": {
         "outlet": {
           "type": "string",
@@ -8869,7 +8869,7 @@
       "description": "Temperature logs of a period (default the last 7 days), oldest first, for one point or all, with the points and their limits.",
       "destructive": false,
       "readOnly": true,
-      "module": "temps",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -8897,7 +8897,7 @@
       "name": "temps.point-save",
       "description": "Add a temperature point or change one.",
       "destructive": false,
-      "module": "temps",
+      "module": "safety",
       "params": {
         "point": {
           "type": "string",
@@ -8962,7 +8962,7 @@
       "description": "Temperature points of an outlet with limits, the last reading today and state (ok, idle, due, late, recheck), the preset corrective…",
       "destructive": false,
       "readOnly": true,
-      "module": "temps",
+      "module": "safety",
       "params": {
         "outlet": {
           "type": "string",
@@ -8979,7 +8979,7 @@
       "description": "Time off requests of the people of the outlet, waiting ones first.",
       "destructive": false,
       "readOnly": true,
-      "module": "time-off",
+      "module": "team",
       "params": {
         "outlet": {
           "type": "string",
@@ -9007,7 +9007,7 @@
       "description": "The timesheet of one person with every punch (yours, or anyone with Team view).",
       "destructive": false,
       "readOnly": true,
-      "module": "timesheets",
+      "module": "schedule",
       "params": {
         "outlet": {
           "type": "string",
@@ -9032,7 +9032,7 @@
       "description": "Timesheets of everyone for a period, exceptions first: worked against scheduled, regular, overtime by rule and holiday time, breaks, tips…",
       "destructive": false,
       "readOnly": true,
-      "module": "timesheets",
+      "module": "schedule",
       "params": {
         "outlet": {
           "type": "string",
@@ -9230,7 +9230,7 @@
       "description": "Transfers in and out of an outlet, newest first.",
       "destructive": false,
       "readOnly": true,
-      "module": "transfers",
+      "module": "counts",
       "params": {
         "outlet": {
           "type": "string",
@@ -9246,7 +9246,7 @@
       "name": "transfers.send",
       "description": "Send stock from this outlet to another (the other outlet confirms it).",
       "destructive": false,
-      "module": "transfers",
+      "module": "counts",
       "params": {
         "outlet": {
           "type": "string",
@@ -9281,7 +9281,7 @@
       "description": "Actual against theoretical between two posted counts (default the last two): per item and category, theoretical, waste, variance, the cap…",
       "destructive": false,
       "readOnly": true,
-      "module": "variance",
+      "module": "recipes",
       "params": {
         "outlet": {
           "type": "string",
@@ -9318,7 +9318,7 @@
       "name": "waitlist.add",
       "description": "Add a party to the waitlist with a quote (default the suggested one); with a phone they get a text with their place in line.",
       "destructive": false,
-      "module": "waitlist",
+      "module": "bookings",
       "params": {
         "outlet": {
           "type": "string",
@@ -9357,7 +9357,7 @@
       "description": "Parties waiting today in order, with quote, quoted at, status (waiting, notified) and table; all true adds seated and gone.",
       "destructive": false,
       "readOnly": true,
-      "module": "waitlist",
+      "module": "bookings",
       "params": {
         "outlet": {
           "type": "string",
@@ -9378,7 +9378,7 @@
       "description": "The suggested wait for a party now: minutes, ready (a table free now), the table, parties ahead.",
       "destructive": false,
       "readOnly": true,
-      "module": "waitlist",
+      "module": "bookings",
       "params": {
         "outlet": {
           "type": "string",
@@ -9400,7 +9400,7 @@
       "description": "Waste of a period (default the last 14 days) with its cost, totals by reason and by day.",
       "destructive": false,
       "readOnly": true,
-      "module": "waste",
+      "module": "counts",
       "params": {
         "outlet": {
           "type": "string",
@@ -9420,7 +9420,7 @@
       "name": "waste.log",
       "description": "Log waste: a stock item (qty in a unit) or a dish (portions, through its recipe), with a reason.",
       "destructive": false,
-      "module": "waste",
+      "module": "counts",
       "params": {
         "item": {
           "type": "string",

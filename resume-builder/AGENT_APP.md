@@ -16,44 +16,28 @@ An AI agent works on the same resumes through the `a2app` CLI. Every action a pe
 
 **Start every agent session with `a2app <app> app app.guide`.** It returns the addressing rules, the note on leftover save copies, every section's fields, defaults and insert position, and the limits.
 
-### The resume document
+## Modules
 
-A resume has these parts. "Module" is the operation module that edits it. "Data key" is the key in `resumes.get` output and in the JSON backup.
+Every operation and every collection an agent can reach belongs to one module. `a2app <app>` lists them; `a2app <app> <module>` lists a module's operations.
 
-| Part | Data key | Module | Fields an agent sets | A new item | New items go |
-| --- | --- | --- | --- | --- | --- |
-| Personal details | `personal` | `personal` | `fullName`, `jobTitle`, `email`, `phone`, `location`, `linkedin`, `github`, `website`, `photoUrl`, `summary` (multi-line) | — | — |
-| Work experience | `experiences` | `experience` | `position`, `company`, `startDate`, `endDate`, `isCurrent`, `description` (multi-line) | company "New Company", position "Role / Title", start "2023", end "Present", current, one sample bullet | first |
-| Education | `educations` | `education` | `degree`, `institution`, `startDate`, `endDate`, `gpa` | "University Name", "B.S. Degree", 2018 to 2022 | first |
-| Skills | `skills` | `skills` | `name` (required on add), `category`, `proficiency` | category "Programming Languages", level Advanced | last |
-| My Time | `myTime` | `mytime` | `label`, `percentage` (0–100), `color` (#rrggbb) | "New Activity Focus", 15, the next colour of `#f97316 #ec4899 #10b981 #f59e0b #8b5cf6 #06b6d4` by row count | last |
-| Achievements | `mostProudOf` | `achievements` | `title`, `description`, `icon` | "Key Achievement", a placeholder description, icon trophy | last |
-| Philosophy | `philosophy` | `philosophy` | `quote` (multi-line), `author` | — (one quote) | — |
-| Projects | `projects` | `projects` | `title`, `technologies`, `link`, `description` (multi-line) | "Project Title", "React, TypeScript", a placeholder description | last |
-| Certifications | `certifications` | `certifications` | `name`, `issuer`, `issueDate`, `url` | "Certification Name", "Issuing Organization", 2023 | last |
-| Publications | `publications` | `publications` | `title`, `publisher`, `date`, `url`, `description` (multi-line) | "Publication Title", "Publisher / Journal", 2024, a placeholder description | last |
-| Style | `style` | `style` | `templateId` (by `style.set-template`), `fontFamily`, `accentColor`, `fontSize`, `lineSpacing`, `photoShape` | — | — |
-| Layout | `sectionVisibility`, `sectionOrder` | `layout` | show or hide a section; move it one step | — | — |
+| Module | Operations | Collections |
+| --- | --- | --- |
+| `app` | 1 | — |
+| `resumes` | 9 | `resume_state` |
+| `style` | 3 | — |
+| `layout` | 2 | — |
+| `personal` | 2 | — |
+| `philosophy` | 1 | — |
+| `experience` | 3 | — |
+| `education` | 3 | — |
+| `skills` | 3 | — |
+| `mytime` | 3 | — |
+| `achievements` | 3 | — |
+| `projects` | 3 | — |
+| `certifications` | 3 | — |
+| `publications` | 3 | — |
 
-The document also holds `title` (the name in the selector) and `updatedAt`, which every write stamps.
-
-**Items.**
-- Every item has an `id`: `exp-<ms>`, `edu-<ms>`, `sk-<ms>`, `mt-<ms>`, `mp-<ms>`, `proj-<ms>`, `cert-<ms>`, `pub-<ms>`.
-  - Resumes made by New (`resumes.create`) use `<prefix>-<ms>-<n>`.
-  - The seeded resume uses `exp-1` and the like.
-  - An imported resume keeps the document's ids.
-- Item operations take `--item <id>`. Read the ids from `resumes.get --section <module>`, or from an `add` result.
-- An add takes the item's fields directly. Any field not given keeps the placeholder above, exactly as the add button leaves it. So give every field you want to differ from the placeholder.
-
-**Text formats.**
-- Dates are free text, written as they should read ("Jan 2021", "2019", "Present").
-- Bullets are lines starting with "• ", joined by line breaks. That is what the app's Enter key and its action-verb buttons produce (Spearheaded, Engineered, Architected, Orchestrated, Optimized, Accelerated, Redesigned, Pioneered, Scaled, Transformed).
-- Links may omit `https://`; the preview adds it.
-
-**Layout.**
-- The Layout tab lists ten sections: `summary`, `experience`, `education`, `skills`, `myTime`, `mostProudOf`, `philosophy`, `projects`, `certifications`, `publications`.
-- The layout operations take these names. They are not the module names: `myTime` and `mostProudOf` are the My Time and Achievements sections.
-- Fourteen templates omit My Time and Philosophy; `style.options` lists each template's `omits`. An omitted section stays hidden whatever its visibility says.
+## Conventions
 
 ### Common jobs
 
@@ -148,7 +132,50 @@ The app reads the database once, when it opens. It does not see changes made sin
 - **One editor at a time:** do not let the person and the agent edit the same resume at the same time.
 - **Newly made resumes:** after a reload the app opens the resume that was open before. A resume the agent created or imported appears in the selector, where the person picks it.
 
-### Stricter than the screens
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: The resume document: every section, its fields and defaults; Stricter than the screens: what is refused; Entities; Operations; Changing this app (its code).
+
+## The resume document
+
+A resume has these parts. "Module" is the operation module that edits it. "Data key" is the key in `resumes.get` output and in the JSON backup.
+
+| Part | Data key | Module | Fields an agent sets | A new item | New items go |
+| --- | --- | --- | --- | --- | --- |
+| Personal details | `personal` | `personal` | `fullName`, `jobTitle`, `email`, `phone`, `location`, `linkedin`, `github`, `website`, `photoUrl`, `summary` (multi-line) | — | — |
+| Work experience | `experiences` | `experience` | `position`, `company`, `startDate`, `endDate`, `isCurrent`, `description` (multi-line) | company "New Company", position "Role / Title", start "2023", end "Present", current, one sample bullet | first |
+| Education | `educations` | `education` | `degree`, `institution`, `startDate`, `endDate`, `gpa` | "University Name", "B.S. Degree", 2018 to 2022 | first |
+| Skills | `skills` | `skills` | `name` (required on add), `category`, `proficiency` | category "Programming Languages", level Advanced | last |
+| My Time | `myTime` | `mytime` | `label`, `percentage` (0–100), `color` (#rrggbb) | "New Activity Focus", 15, the next colour of `#f97316 #ec4899 #10b981 #f59e0b #8b5cf6 #06b6d4` by row count | last |
+| Achievements | `mostProudOf` | `achievements` | `title`, `description`, `icon` | "Key Achievement", a placeholder description, icon trophy | last |
+| Philosophy | `philosophy` | `philosophy` | `quote` (multi-line), `author` | — (one quote) | — |
+| Projects | `projects` | `projects` | `title`, `technologies`, `link`, `description` (multi-line) | "Project Title", "React, TypeScript", a placeholder description | last |
+| Certifications | `certifications` | `certifications` | `name`, `issuer`, `issueDate`, `url` | "Certification Name", "Issuing Organization", 2023 | last |
+| Publications | `publications` | `publications` | `title`, `publisher`, `date`, `url`, `description` (multi-line) | "Publication Title", "Publisher / Journal", 2024, a placeholder description | last |
+| Style | `style` | `style` | `templateId` (by `style.set-template`), `fontFamily`, `accentColor`, `fontSize`, `lineSpacing`, `photoShape` | — | — |
+| Layout | `sectionVisibility`, `sectionOrder` | `layout` | show or hide a section; move it one step | — | — |
+
+The document also holds `title` (the name in the selector) and `updatedAt`, which every write stamps.
+
+**Items.**
+- Every item has an `id`: `exp-<ms>`, `edu-<ms>`, `sk-<ms>`, `mt-<ms>`, `mp-<ms>`, `proj-<ms>`, `cert-<ms>`, `pub-<ms>`.
+  - Resumes made by New (`resumes.create`) use `<prefix>-<ms>-<n>`.
+  - The seeded resume uses `exp-1` and the like.
+  - An imported resume keeps the document's ids.
+- Item operations take `--item <id>`. Read the ids from `resumes.get --section <module>`, or from an `add` result.
+- An add takes the item's fields directly. Any field not given keeps the placeholder above, exactly as the add button leaves it. So give every field you want to differ from the placeholder.
+
+**Text formats.**
+- Dates are free text, written as they should read ("Jan 2021", "2019", "Present").
+- Bullets are lines starting with "• ", joined by line breaks. That is what the app's Enter key and its action-verb buttons produce (Spearheaded, Engineered, Architected, Orchestrated, Optimized, Accelerated, Redesigned, Pioneered, Scaled, Transformed).
+- Links may omit `https://`; the preview adds it.
+
+**Layout.**
+- The Layout tab lists ten sections: `summary`, `experience`, `education`, `skills`, `myTime`, `mostProudOf`, `philosophy`, `projects`, `certifications`, `publications`.
+- The layout operations take these names. They are not the module names: `myTime` and `mostProudOf` are the My Time and Achievements sections.
+- Fourteen templates omit My Time and Philosophy; `style.options` lists each template's `omits`. An omitted section stays hidden whatever its visibility says.
+
+## Stricter than the screens
 
 The operations accept what the screens' controls can produce, and refuse what those controls make impossible. Each refusal has a code and a message that names the parameter.
 
@@ -171,27 +198,6 @@ The operations accept what the screens' controls can produce, and refuse what th
 - `not_a_resume_export` and `invalid_shape`: an import that fails the app's test or the shape check.
 - `too_large`: a photo over 700 KB, or a resume that would exceed PocketBase's 1 MB limit for the `data` field. The app itself fails silently there.
 - `browser_only`: `resumes.export --format pdf`.
-
-## Modules
-
-Every operation and every collection an agent can reach belongs to one module. `a2app <app>` lists them; `a2app <app> <module>` lists a module's operations.
-
-| Module | Operations | Collections |
-| --- | --- | --- |
-| `app` | 1 | — |
-| `resumes` | 9 | `resume_state` |
-| `style` | 3 | — |
-| `layout` | 2 | — |
-| `personal` | 2 | — |
-| `philosophy` | 1 | — |
-| `experience` | 3 | — |
-| `education` | 3 | — |
-| `skills` | 3 | — |
-| `mytime` | 3 | — |
-| `achievements` | 3 | — |
-| `projects` | 3 | — |
-| `certifications` | 3 | — |
-| `publications` | 3 | — |
 
 ## Entities
 
@@ -300,7 +306,9 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 - `count` is the section's size after the change.
 - Results never print an uploaded photo.
 
-## Conventions
+## Changing this app
+
+For whoever changes the app's code. Working the app does not need it.
 
 ### Code
 

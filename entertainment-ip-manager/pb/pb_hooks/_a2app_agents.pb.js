@@ -16,4 +16,5 @@ routerAdd("POST", "/api/_a2app/auth/token", (e) => require(`${__hooks}/_a2app_ag
 routerAdd("GET", "/api/_a2app/credentials", (e) => require(`${__hooks}/_a2app_agents.js`).listCredentials(e));
 routerAdd("DELETE", "/api/_a2app/credentials/{id}", (e) => require(`${__hooks}/_a2app_agents.js`).revokeCredential(e));
 
+routerAdd("GET", "/api/_a2app/session", (e) => require(`${__hooks}/_a2app_agents.js`).session(e));
 routerAdd("GET", "/_a2app/account", (e) => require(`${__hooks}/_a2app_agents.js`).accountPage(e));

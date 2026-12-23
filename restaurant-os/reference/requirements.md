@@ -479,24 +479,24 @@ stateDiagram-v2
 ## Operations Design
 | Operation | Module | Entity | appliesWhen | Params | Flags |
 | --- | --- | --- | --- | --- | --- |
-| agent.ask-end | agent | none | none | job: string!, record: string!, reason: string!, full: boolean | none |
-| agent.triggers | agent | none | none | none | readOnly |
-| allergens.list | allergens | none | none | outlet: string, list: string | readOnly |
-| allergens.matrix | allergens | none | none | outlet: string, drafts: boolean | readOnly |
+| agent.ask-end | inbox | none | none | job: string!, record: string!, reason: string!, full: boolean | none |
+| agent.triggers | inbox | none | none | none | readOnly |
+| allergens.list | safety | none | none | outlet: string, list: string | readOnly |
+| allergens.matrix | safety | none | none | outlet: string, drafts: boolean | readOnly |
 | app.guide | app | none | none | topic: string | readOnly |
 | app.shell | app | none | none | outlet: string | readOnly |
 | app.status | app | none | none | none | readOnly |
-| approve.reasons | approve | none | none | rule: string | readOnly |
-| approve.rules | approve | none | none | none | readOnly |
-| areas.list | areas | none | none | outlet: string, all: boolean | readOnly |
-| audit.list | audit | none | none | outlet: string, actor: enum, who: string, op: string, collection: string, record: string, q: string, from: string, to: string, limit: number, offset: number | readOnly |
-| auth.me | auth | none | none | none | readOnly |
-| availability.get | availability | none | none | staff: string | readOnly |
-| availability.list | availability | none | none | outlet: string | readOnly |
-| board.orders | board | none | none | outlet: string | readOnly |
-| booking-settings.get | booking-settings | none | none | outlet: string | readOnly |
-| booking-shifts.blocks | booking-shifts | none | none | outlet: string, from: string, to: string | readOnly |
-| booking-shifts.list | booking-shifts | none | none | outlet: string | readOnly |
+| approve.reasons | register | none | none | rule: string | readOnly |
+| approve.rules | register | none | none | none | readOnly |
+| areas.list | floor | none | none | outlet: string, all: boolean | readOnly |
+| audit.list | app | none | none | outlet: string, actor: enum, who: string, op: string, collection: string, record: string, q: string, from: string, to: string, limit: number, offset: number | readOnly |
+| auth.me | app | none | none | none | readOnly |
+| availability.get | team | none | none | staff: string | readOnly |
+| availability.list | team | none | none | outlet: string | readOnly |
+| board.orders | kitchen | none | none | outlet: string | readOnly |
+| booking-settings.get | bookings | none | none | outlet: string | readOnly |
+| booking-shifts.blocks | bookings | none | none | outlet: string, from: string, to: string | readOnly |
+| booking-shifts.list | bookings | none | none | outlet: string | readOnly |
 | bookings.availability | bookings | none | none | outlet: string, day: string!, party: number!, time: string, from: string, to: string, mode: enum, exclude: string, slug: string | readOnly |
 | bookings.confirm | bookings | none | none | booking: string!, full: boolean | none |
 | bookings.create | bookings | none | none | outlet: string, day: string!, time: string!, party: number!, name: string!, phone: string, email: string, guest: string, tables: string, source: enum, note: string, occasion: enum, allergies: string, keep_allergies: boolean, force: boolean, full: boolean | none |
@@ -515,21 +515,21 @@ stateDiagram-v2
 | campaigns.save | campaigns | none | none | campaign: string, outlet: string, name: string, channel: string, audience: string, subject: string, body: string, offer: string, full: boolean | none |
 | campaigns.send | campaigns | none | none | campaign: string!, at: string, why: string, full: boolean, result: string | none |
 | campaigns.slow-shifts | campaigns | none | none | none | readOnly |
-| categories.add | categories | none | none | name: string!, icon: string, station: string, course: string, outlet: string, full: boolean | none |
-| categories.list | categories | none | none | outlet: string | readOnly |
-| categories.reorder | categories | none | none | categories: string!, full: boolean | none |
-| categories.update | categories | none | none | category: string!, active: boolean, name: string, icon: string, station: string, course: string, outlet: string, full: boolean | none |
+| categories.add | menu-setup | none | none | name: string!, icon: string, station: string, course: string, outlet: string, full: boolean | none |
+| categories.list | menu-setup | none | none | outlet: string | readOnly |
+| categories.reorder | menu-setup | none | none | categories: string!, full: boolean | none |
+| categories.update | menu-setup | none | none | category: string!, active: boolean, name: string, icon: string, station: string, course: string, outlet: string, full: boolean | none |
 | catering.add | catering | none | none | outlet: string, name: string!, phone: string, email: string, day: string, guests: number, budget: number, note: string, full: boolean | none |
 | catering.get | catering | none | none | lead: string! | readOnly |
 | catering.list | catering | none | none | status: string, limit: number, offset: number | readOnly |
 | catering.update | catering | none | none | lead: string!, name: string, phone: string, email: string, day: string, guests: number, budget: number, note: string, status: string, quote: string, full: boolean, result: string | none |
-| certificates.file | certificates | none | none | certificate: string!, download: boolean | readOnly |
-| certificates.list | certificates | none | none | outlet: string, staff: string, state: enum, archived: boolean | readOnly |
-| certificates.save | certificates | none | none | certificate: string, outlet: string, staff: string, kind: string, name: string, number: string, issuer: string, issued: string, expires: string, note: string, path: string, full: boolean | none |
-| channel-orders.add | channel-orders | none | none | channel: string!, lines: string!, external_id: string, display_id: string, mode: enum, name: string, phone: string, note: string, due_at: string, paid: boolean, full: boolean | none |
-| channel-orders.get | channel-orders | none | none | order: string! | readOnly |
-| channel-orders.incoming | channel-orders | none | none | outlet: string | readOnly |
-| channel-orders.list | channel-orders | none | none | outlet: string, show: enum, day: string, channel: string, limit: number | readOnly |
+| certificates.file | safety | none | none | certificate: string!, download: boolean | readOnly |
+| certificates.list | safety | none | none | outlet: string, staff: string, state: enum, archived: boolean | readOnly |
+| certificates.save | safety | none | none | certificate: string, outlet: string, staff: string, kind: string, name: string, number: string, issuer: string, issued: string, expires: string, note: string, path: string, full: boolean | none |
+| channel-orders.add | channels | none | none | channel: string!, lines: string!, external_id: string, display_id: string, mode: enum, name: string, phone: string, note: string, due_at: string, paid: boolean, full: boolean | none |
+| channel-orders.get | channels | none | none | order: string! | readOnly |
+| channel-orders.incoming | channels | none | none | outlet: string | readOnly |
+| channel-orders.list | channels | none | none | outlet: string, show: enum, day: string, channel: string, limit: number | readOnly |
 | channels.get | channels | none | none | channel: string! | readOnly |
 | channels.list | channels | none | none | outlet: string | readOnly |
 | channels.menu | channels | none | none | channel: string! | readOnly |
@@ -543,49 +543,49 @@ stateDiagram-v2
 | checklists.list | checklists | none | none | outlet: string, status: enum | readOnly |
 | checklists.save | checklists | none | none | checklist: string, outlet: string, name: string, kind: enum, due: string, days: string, items: string, note: string, status: enum, full: boolean | none |
 | checklists.starters | checklists | none | none | outlet: string | readOnly |
-| checks.add-lines | checks | none | none | check: string!, lines: string!, seat: number, course: string, hold: boolean, expected_version: number, full: boolean | none |
-| checks.allergy | checks | none | none | check: string!, line: string, seat: number, codes: string, note: string, save_to_guest: boolean, expected_version: number, full: boolean | none |
-| checks.get | checks | none | none | check: string, number: number, day: string, outlet: string, full: boolean | readOnly |
-| checks.list | checks | none | none | outlet: string, status: enum, day: string, staff: string, table: string, mode: string, q: string, limit: number, offset: number | readOnly |
-| checks.open | checks | none | none | outlet: string, mode: enum, table: string, covers: number, name: string, channel: string, source: enum, external_ref: string, guest: string, booking: string, note: string, lines: string, another: boolean, full: boolean | none |
-| checks.remove-line | checks | none | none | check: string!, line: string!, expected_version: number, full: boolean | none |
-| clock.board | clock | none | none | outlet: string | readOnly |
-| clock.punches | clock | none | none | outlet: string, staff: string, from: string, to: string | readOnly |
-| clock.state | clock | none | none | outlet: string | readOnly |
-| consent.reply | consent | none | none | text: string!, channel: string, guest: string, phone: string, full: boolean | none |
-| consent.revoke | consent | none | none | guest: string!, channel: string!, purpose: string!, source: string, outlet: string, full: boolean | none |
-| countries.get | countries | none | none | code: string! | readOnly |
-| countries.list | countries | none | none | none | readOnly |
+| checks.add-lines | register | none | none | check: string!, lines: string!, seat: number, course: string, hold: boolean, expected_version: number, full: boolean | none |
+| checks.allergy | register | none | none | check: string!, line: string, seat: number, codes: string, note: string, save_to_guest: boolean, expected_version: number, full: boolean | none |
+| checks.get | register | none | none | check: string, number: number, day: string, outlet: string, full: boolean | readOnly |
+| checks.list | register | none | none | outlet: string, status: enum, day: string, staff: string, table: string, mode: string, q: string, limit: number, offset: number | readOnly |
+| checks.open | register | none | none | outlet: string, mode: enum, table: string, covers: number, name: string, channel: string, source: enum, external_ref: string, guest: string, booking: string, note: string, lines: string, another: boolean, full: boolean | none |
+| checks.remove-line | register | none | none | check: string!, line: string!, expected_version: number, full: boolean | none |
+| clock.board | schedule | none | none | outlet: string | readOnly |
+| clock.punches | schedule | none | none | outlet: string, staff: string, from: string, to: string | readOnly |
+| clock.state | schedule | none | none | outlet: string | readOnly |
+| consent.reply | guests | none | none | text: string!, channel: string, guest: string, phone: string, full: boolean | none |
+| consent.revoke | guests | none | none | guest: string!, channel: string!, purpose: string!, source: string, outlet: string, full: boolean | none |
+| countries.get | app | none | none | code: string! | readOnly |
+| countries.list | app | none | none | none | readOnly |
 | counts.get | counts | none | none | count: string! | readOnly |
 | counts.list | counts | none | none | outlet: string, status: string, limit: number | readOnly |
 | counts.start | counts | none | none | outlet: string, name: string, areas: string, blind: boolean, full: boolean | none |
-| courses.add | courses | none | none | name: string!, code: string, sort: number, why: string, full: boolean | none |
-| courses.list | courses | none | none | none | readOnly |
-| courses.update | courses | none | none | course: string!, name: string, sort: number, why: string, full: boolean | none |
-| days.briefing-save | days | none | none | day: string!, text: string!, full: boolean, result: string | none |
-| days.current | days | none | none | outlet: string | readOnly |
-| days.get | days | none | none | day: string, outlet: string | readOnly |
-| days.list | days | none | none | outlet: string, limit: number, offset: number | readOnly |
-| devices.list | devices | none | none | outlet: string | readOnly |
-| discounts.list | discounts | none | none | outlet: string, all: boolean | readOnly |
-| eighty-six.clear | eighty-six | none | none | item: string, option: string, outlet: string, why: string, full: boolean | none |
-| eighty-six.list | eighty-six | none | none | outlet: string, with_items: boolean | readOnly |
-| eighty-six.set | eighty-six | none | none | item: string, option: string, back: enum, at: string, reason: string, outlet: string, why: string, full: boolean | none |
-| einvoices.get | einvoices | none | none | einvoice: string! | readOnly |
-| einvoices.list | einvoices | none | none | outlet: string, month: string | readOnly |
-| einvoices.prepare | einvoices | none | none | outlet: string, month: string, full: boolean | none |
-| einvoices.refresh | einvoices | none | none | outlet: string, full: boolean | none |
-| einvoices.request-get | einvoices | none | none | token: string! | readOnly |
-| engineering.note | engineering | none | none | item: string!, note: string!, full: boolean, result: string | none |
-| engineering.report | engineering | none | none | outlet: string, from: string, to: string, category: string | readOnly |
-| exceptions.get | exceptions | none | none | exception: string! | readOnly |
-| exceptions.list | exceptions | none | none | outlet: string, day: string, from: string, to: string, staff: string, kind: enum, over: boolean, limit: number, offset: number | readOnly |
-| exceptions.note | exceptions | none | none | exception: string!, note: string!, full: boolean, result: string | none |
-| feedback.get | feedback | none | none | feedback: string! | readOnly |
-| feedback.list | feedback | none | none | outlet: string, from: string, to: string, filter: string, limit: number, offset: number | readOnly |
-| feedback.recovery-draft | feedback | none | none | feedback: string!, message: string!, offer: number, offer_name: string, channel: string, full: boolean, result: string | none |
-| feedback.recovery-send | feedback | none | none | feedback: string!, why: string, full: boolean | none |
-| feedback.resolve | feedback | none | none | feedback: string!, note: string, full: boolean | none |
+| courses.add | menu-setup | none | none | name: string!, code: string, sort: number, why: string, full: boolean | none |
+| courses.list | menu-setup | none | none | none | readOnly |
+| courses.update | menu-setup | none | none | course: string!, name: string, sort: number, why: string, full: boolean | none |
+| days.briefing-save | sales | none | none | day: string!, text: string!, full: boolean, result: string | none |
+| days.current | sales | none | none | outlet: string | readOnly |
+| days.get | sales | none | none | day: string, outlet: string | readOnly |
+| days.list | sales | none | none | outlet: string, limit: number, offset: number | readOnly |
+| devices.list | register | none | none | outlet: string | readOnly |
+| discounts.list | register | none | none | outlet: string, all: boolean | readOnly |
+| eighty-six.clear | menu | none | none | item: string, option: string, outlet: string, why: string, full: boolean | none |
+| eighty-six.list | menu | none | none | outlet: string, with_items: boolean | readOnly |
+| eighty-six.set | menu | none | none | item: string, option: string, back: enum, at: string, reason: string, outlet: string, why: string, full: boolean | none |
+| einvoices.get | fiscal | none | none | einvoice: string! | readOnly |
+| einvoices.list | fiscal | none | none | outlet: string, month: string | readOnly |
+| einvoices.prepare | fiscal | none | none | outlet: string, month: string, full: boolean | none |
+| einvoices.refresh | fiscal | none | none | outlet: string, full: boolean | none |
+| einvoices.request-get | fiscal | none | none | token: string! | readOnly |
+| engineering.note | recipes | none | none | item: string!, note: string!, full: boolean, result: string | none |
+| engineering.report | recipes | none | none | outlet: string, from: string, to: string, category: string | readOnly |
+| exceptions.get | sales | none | none | exception: string! | readOnly |
+| exceptions.list | sales | none | none | outlet: string, day: string, from: string, to: string, staff: string, kind: enum, over: boolean, limit: number, offset: number | readOnly |
+| exceptions.note | sales | none | none | exception: string!, note: string!, full: boolean, result: string | none |
+| feedback.get | reviews | none | none | feedback: string! | readOnly |
+| feedback.list | reviews | none | none | outlet: string, from: string, to: string, filter: string, limit: number, offset: number | readOnly |
+| feedback.recovery-draft | reviews | none | none | feedback: string!, message: string!, offer: number, offer_name: string, channel: string, full: boolean, result: string | none |
+| feedback.recovery-send | reviews | none | none | feedback: string!, why: string, full: boolean | none |
+| feedback.resolve | reviews | none | none | feedback: string!, note: string, full: boolean | none |
 | fiscal.journal | fiscal | none | none | outlet: string, state: enum, limit: number, offset: number | readOnly |
 | fiscal.period | fiscal | none | none | period: string, outlet: string, month: string | readOnly |
 | fiscal.period-save | fiscal | none | none | period: string, outlet: string, month: string, items: string!, summary: string, full: boolean, result: string | none |
@@ -604,13 +604,13 @@ stateDiagram-v2
 | guests.update | guests | none | none | guest: string!, name: string, phone: string, email: string, birthday: string, anniversary: string, language: string, allergies: string, diets: string, vip: boolean, why: string, full: boolean | none |
 | guests.upsert | guests | none | none | name: string, phone: string, email: string, outlet: string, source: string, full: boolean | none |
 | guests.visits | guests | none | none | guest: string!, limit: number, offset: number | readOnly |
-| haccp.context | haccp | none | none | outlet: string | readOnly |
-| haccp.get | haccp | none | none | outlet: string, plan: string | readOnly |
-| haccp.history | haccp | none | none | outlet: string | readOnly |
-| haccp.save | haccp | none | none | outlet: string, points: string, standard: boolean, note: string, full: boolean, result: string | none |
-| holidays.list | holidays | none | none | outlet: string, from: string, to: string | readOnly |
-| home.today | home | none | none | outlet: string | readOnly |
-| imports.list | imports | none | none | kind: string, limit: number | readOnly |
+| haccp.context | safety | none | none | outlet: string | readOnly |
+| haccp.get | safety | none | none | outlet: string, plan: string | readOnly |
+| haccp.history | safety | none | none | outlet: string | readOnly |
+| haccp.save | safety | none | none | outlet: string, points: string, standard: boolean, note: string, full: boolean, result: string | none |
+| holidays.list | app | none | none | outlet: string, from: string, to: string | readOnly |
+| home.today | reports | none | none | outlet: string | readOnly |
+| imports.list | app | none | none | kind: string, limit: number | readOnly |
 | inbox.list | inbox | none | none | view: enum | readOnly |
 | inbox.route | inbox | none | none | request: string!, op: string, role: string, member: string, record: string, asked_by: string, link: string, full: boolean | none |
 | invoices.fail | invoices | none | none | invoice: string!, reason: string!, full: boolean, result: string | none |
@@ -633,7 +633,7 @@ stateDiagram-v2
 | items.set-photo | items | none | none | item: string!, path: string, remove: boolean, full: boolean | none |
 | items.unpublish | items | none | none | items: string, item: string, why: string, full: boolean | none |
 | items.update | items | none | none | item: string!, name: string, category: string, price: number, prices: string, description: string, kitchen_name: string, tax_class: string, station: string, course: string, prep_min: number, allergens: string, diets: string, plu: string, barcode: string, channels: string, modifier_groups: string, outlets: string, outlet_prices: string, favourite: boolean, outlet: string, full: boolean | none |
-| journeys.list | journeys | none | none | none | readOnly |
+| journeys.list | campaigns | none | none | none | readOnly |
 | kitchen.all-day | kitchen | none | none | outlet: string, station: string | readOnly |
 | kitchen.board | kitchen | none | none | outlet: string, station: string, view: enum, rush: boolean | readOnly |
 | kitchen.check | kitchen | none | none | check: string! | readOnly |
@@ -642,60 +642,60 @@ stateDiagram-v2
 | kitchen.settings | kitchen | none | none | outlet: string | readOnly |
 | kitchen.ticket | kitchen | none | none | ticket: string! | readOnly |
 | kitchen.times | kitchen | none | none | outlet: string, from: string, to: string | readOnly |
-| labels.get | labels | none | none | batch: string, ids: string | readOnly |
-| labels.list | labels | none | none | outlet: string, limit: number | readOnly |
-| labels.preview | labels | none | none | outlet: string, stock_item: string, recipe: string, shelf_life: string, hours: number, basis: enum, storage: string, made_at: string | readOnly |
-| labels.shelf-life-save | labels | none | none | shelf_life: string, stock_item: string, recipe: string, hours: number, days: number, basis: enum, storage: string, note: string, full: boolean | none |
-| labels.shelf-lives | labels | none | none | outlet: string, q: string, with_life: boolean | readOnly |
-| labour.cost | labour | none | none | outlet: string, from: string, to: string | readOnly |
-| labour.report | labour | none | none | outlet: string, from: string, to: string, period: enum, week_start: number, compare: boolean | readOnly |
-| labour.settings | labour | none | none | outlet: string | readOnly |
-| labour.today | labour | none | none | outlet: string | readOnly |
-| loyalty.balance | loyalty | none | none | guest: string! | readOnly |
-| loyalty.moves | loyalty | none | none | guest: string!, limit: number, offset: number | readOnly |
-| loyalty.program | loyalty | none | none | none | readOnly |
-| loyalty.program-save | loyalty | none | none | name: string, active: boolean, earn: string, earn_rate: number, tiers: string, rewards: string, birthday_reward: string, outlets: string, why: string, full: boolean | none |
-| members.get | members | none | none | member: string! | readOnly |
-| members.list | members | none | none | q: string, status: enum, role: string, limit: number, offset: number | readOnly |
-| menu-imports.add | menu-imports | none | none | note: string, path: string, outlet: string, full: boolean | none |
-| menu-imports.fail | menu-imports | none | none | import: string!, reason: string!, full: boolean, result: string | none |
-| menu-imports.file | menu-imports | none | none | import: string! | readOnly |
-| menu-imports.finish | menu-imports | none | none | import: string!, summary: string!, full: boolean, result: string | none |
-| menu-imports.get | menu-imports | none | none | import: string! | readOnly |
-| menu-imports.list | menu-imports | none | none | status: enum, limit: number | readOnly |
-| menu-imports.start | menu-imports | none | none | import: string!, full: boolean | none |
+| labels.get | checklists | none | none | batch: string, ids: string | readOnly |
+| labels.list | checklists | none | none | outlet: string, limit: number | readOnly |
+| labels.preview | checklists | none | none | outlet: string, stock_item: string, recipe: string, shelf_life: string, hours: number, basis: enum, storage: string, made_at: string | readOnly |
+| labels.shelf-life-save | checklists | none | none | shelf_life: string, stock_item: string, recipe: string, hours: number, days: number, basis: enum, storage: string, note: string, full: boolean | none |
+| labels.shelf-lives | checklists | none | none | outlet: string, q: string, with_life: boolean | readOnly |
+| labour.cost | tips | none | none | outlet: string, from: string, to: string | readOnly |
+| labour.report | tips | none | none | outlet: string, from: string, to: string, period: enum, week_start: number, compare: boolean | readOnly |
+| labour.settings | tips | none | none | outlet: string | readOnly |
+| labour.today | tips | none | none | outlet: string | readOnly |
+| loyalty.balance | guests | none | none | guest: string! | readOnly |
+| loyalty.moves | guests | none | none | guest: string!, limit: number, offset: number | readOnly |
+| loyalty.program | guests | none | none | none | readOnly |
+| loyalty.program-save | guests | none | none | name: string, active: boolean, earn: string, earn_rate: number, tiers: string, rewards: string, birthday_reward: string, outlets: string, why: string, full: boolean | none |
+| members.get | app | none | none | member: string! | readOnly |
+| members.list | app | none | none | q: string, status: enum, role: string, limit: number, offset: number | readOnly |
+| menu-imports.add | menu | none | none | note: string, path: string, outlet: string, full: boolean | none |
+| menu-imports.fail | menu | none | none | import: string!, reason: string!, full: boolean, result: string | none |
+| menu-imports.file | menu | none | none | import: string! | readOnly |
+| menu-imports.finish | menu | none | none | import: string!, summary: string!, full: boolean, result: string | none |
+| menu-imports.get | menu | none | none | import: string! | readOnly |
+| menu-imports.list | menu | none | none | status: enum, limit: number | readOnly |
+| menu-imports.start | menu | none | none | import: string!, full: boolean | none |
 | menu.grid | menu | none | none | outlet: string, mode: enum, channel: string, at: string, q: string, fields: string | readOnly |
 | menu.import-check | menu | none | none | csv: string, path: string, outlet: string, full: boolean | none |
 | menu.import-csv | menu | none | none | csv: string, path: string, outlet: string, full: boolean | none |
 | menu.line | menu | none | none | item: string!, mods: string, outlet: string, mode: enum, channel: string, at: string | readOnly |
 | menu.state | menu | none | none | outlet: string, fields: string, q: string | readOnly |
-| menus.add | menus | none | none | name: string!, channels: string, windows: string, categories: string, active: boolean, sort: number, outlet: string, why: string, full: boolean | none |
-| menus.list | menus | none | none | outlet: string | readOnly |
-| menus.update | menus | none | none | menu: string!, name: string, channels: string, windows: string, categories: string, active: boolean, sort: number, why: string, full: boolean | none |
-| messages.list | messages | none | none | guest: string, campaign: string, status: string, channel: string, purpose: string, limit: number, offset: number | readOnly |
-| messages.preview | messages | none | none | text: string!, channel: string, purpose: string, subject: string, outlet: string, guest: string | readOnly |
-| messages.settings | messages | none | none | none | readOnly |
-| modifiers.add-group | modifiers | none | none | name: string!, kitchen_name: string, min: number, max: number, free: number, options: string, outlet: string, full: boolean | none |
-| modifiers.change | modifiers | none | none | group: string!, name: string, kitchen_name: string, min: number, max: number, free: number, options: string, outlet: string, why: string, full: boolean | none |
-| modifiers.list | modifiers | none | none | none | readOnly |
-| modifiers.reorder | modifiers | none | none | groups: string!, full: boolean | none |
-| modifiers.update-group | modifiers | none | none | group: string!, name: string, kitchen_name: string, min: number, max: number, free: number, options: string, outlet: string, full: boolean | none |
-| notifications.list | notifications | none | none | unread: boolean, limit: number, offset: number | readOnly |
-| online.save | online | none | none | outlet: string, public: string, payment: string, why: string, full: boolean | none |
-| online.settings | online | none | none | outlet: string | readOnly |
-| orders.approve | orders | none | none | order: string!, why: string, full: boolean | none |
-| orders.draft | orders | none | none | supplier: string!, outlet: string, lines: string, note: string, expected: string, full: boolean, result: string | none |
-| orders.get | orders | none | none | order: string! | readOnly |
-| orders.list | orders | none | none | outlet: string, status: string, supplier: string, limit: number, offset: number | readOnly |
-| orders.mark-sent | orders | none | none | order: string!, via: enum, note: string, full: boolean, result: string | none |
-| orders.send | orders | none | none | order: string!, note: string, why: string, full: boolean | none |
-| orders.update | orders | none | none | order: string!, lines: string, note: string, expected: string, full: boolean | none |
-| outlet-packs.check | outlet-packs | none | none | outlet: string, option: enum!, day: string, scope: string | readOnly |
-| outlet-packs.get | outlet-packs | none | none | outlet: string | readOnly |
-| outlet-packs.preview | outlet-packs | none | none | outlet: string, pack: string, from: string | readOnly |
-| outlet-packs.resolve | outlet-packs | none | none | outlet: string, domain: enum!, day: string | readOnly |
-| outlets.get | outlets | none | none | outlet: string | readOnly |
-| outlets.list | outlets | none | none | none | readOnly |
+| menus.add | menu-setup | none | none | name: string!, channels: string, windows: string, categories: string, active: boolean, sort: number, outlet: string, why: string, full: boolean | none |
+| menus.list | menu-setup | none | none | outlet: string | readOnly |
+| menus.update | menu-setup | none | none | menu: string!, name: string, channels: string, windows: string, categories: string, active: boolean, sort: number, why: string, full: boolean | none |
+| messages.list | campaigns | none | none | guest: string, campaign: string, status: string, channel: string, purpose: string, limit: number, offset: number | readOnly |
+| messages.preview | campaigns | none | none | text: string!, channel: string, purpose: string, subject: string, outlet: string, guest: string | readOnly |
+| messages.settings | campaigns | none | none | none | readOnly |
+| modifiers.add-group | menu-setup | none | none | name: string!, kitchen_name: string, min: number, max: number, free: number, options: string, outlet: string, full: boolean | none |
+| modifiers.change | menu-setup | none | none | group: string!, name: string, kitchen_name: string, min: number, max: number, free: number, options: string, outlet: string, why: string, full: boolean | none |
+| modifiers.list | menu-setup | none | none | none | readOnly |
+| modifiers.reorder | menu-setup | none | none | groups: string!, full: boolean | none |
+| modifiers.update-group | menu-setup | none | none | group: string!, name: string, kitchen_name: string, min: number, max: number, free: number, options: string, outlet: string, full: boolean | none |
+| notifications.list | inbox | none | none | unread: boolean, limit: number, offset: number | readOnly |
+| online.save | channels | none | none | outlet: string, public: string, payment: string, why: string, full: boolean | none |
+| online.settings | channels | none | none | outlet: string | readOnly |
+| orders.approve | purchasing | none | none | order: string!, why: string, full: boolean | none |
+| orders.draft | purchasing | none | none | supplier: string!, outlet: string, lines: string, note: string, expected: string, full: boolean, result: string | none |
+| orders.get | purchasing | none | none | order: string! | readOnly |
+| orders.list | purchasing | none | none | outlet: string, status: string, supplier: string, limit: number, offset: number | readOnly |
+| orders.mark-sent | purchasing | none | none | order: string!, via: enum, note: string, full: boolean, result: string | none |
+| orders.send | purchasing | none | none | order: string!, note: string, why: string, full: boolean | none |
+| orders.update | purchasing | none | none | order: string!, lines: string, note: string, expected: string, full: boolean | none |
+| outlet-packs.check | packs | none | none | outlet: string, option: enum!, day: string, scope: string | readOnly |
+| outlet-packs.get | packs | none | none | outlet: string | readOnly |
+| outlet-packs.preview | packs | none | none | outlet: string, pack: string, from: string | readOnly |
+| outlet-packs.resolve | packs | none | none | outlet: string, domain: enum!, day: string | readOnly |
+| outlets.get | app | none | none | outlet: string | readOnly |
+| outlets.list | app | none | none | none | readOnly |
 | packs.checked | packs | none | none | pack: string!, changed: enum, note: string!, full: boolean, result: string | none |
 | packs.draft | packs | none | none | body: string!, pack: string, note: string, full: boolean, result: string | none |
 | packs.get | packs | none | none | pack: string! | readOnly |
@@ -711,25 +711,25 @@ stateDiagram-v2
 | payouts.match | payouts | none | none | payout: string!, matches: string!, full: boolean | none |
 | payouts.preview | payouts | none | none | channel: string!, csv: string, path: string, full: boolean | none |
 | payouts.summary | payouts | none | none | outlet: string, from: string, to: string | readOnly |
-| prep.make | prep | none | none | outlet: string, day: string, full: boolean | none |
-| prep.today | prep | none | none | outlet: string, day: string | readOnly |
-| price-windows.add | price-windows | none | none | name: string!, days: string, from: string, to: string, pct: number, amount: number, categories: string, items: string, levels: string, active: boolean, outlet: string, why: string, full: boolean | none |
-| price-windows.list | price-windows | none | none | outlet: string | readOnly |
-| price-windows.update | price-windows | none | none | window: string!, name: string, days: string, from: string, to: string, pct: number, amount: number, categories: string, items: string, levels: string, active: boolean, why: string, full: boolean | none |
-| proposals.create | proposals | none | none | title: string, why: string, outlet: string, items: string!, full: boolean | none |
-| proposals.get | proposals | none | none | proposal: string! | readOnly |
-| proposals.list | proposals | none | none | status: enum, kind: string, limit: number, offset: number | readOnly |
-| proposals.withdraw | proposals | none | none | proposal: string!, full: boolean | none |
-| qr.calls | qr | none | none | outlet: string | readOnly |
-| qr.get | qr | none | none | table: string! | readOnly |
-| qr.list | qr | none | none | outlet: string | readOnly |
-| qr.make | qr | none | none | outlet: string, table: string, full: boolean | none |
-| questions.answer | questions | none | none | question: string!, answer: string!, full: boolean, result: string | none |
-| questions.get | questions | none | none | question: string! | readOnly |
-| questions.list | questions | none | none | status: enum, everyone: boolean, limit: number, offset: number | readOnly |
-| reach.summary | reach | none | none | outlet: string | readOnly |
-| receiving.get | receiving | none | none | receipt: string! | readOnly |
-| receiving.list | receiving | none | none | outlet: string, credit: string, limit: number | readOnly |
+| prep.make | counts | none | none | outlet: string, day: string, full: boolean | none |
+| prep.today | counts | none | none | outlet: string, day: string | readOnly |
+| price-windows.add | menu-setup | none | none | name: string!, days: string, from: string, to: string, pct: number, amount: number, categories: string, items: string, levels: string, active: boolean, outlet: string, why: string, full: boolean | none |
+| price-windows.list | menu-setup | none | none | outlet: string | readOnly |
+| price-windows.update | menu-setup | none | none | window: string!, name: string, days: string, from: string, to: string, pct: number, amount: number, categories: string, items: string, levels: string, active: boolean, why: string, full: boolean | none |
+| proposals.create | inbox | none | none | title: string, why: string, outlet: string, items: string!, full: boolean | none |
+| proposals.get | inbox | none | none | proposal: string! | readOnly |
+| proposals.list | inbox | none | none | status: enum, kind: string, limit: number, offset: number | readOnly |
+| proposals.withdraw | inbox | none | none | proposal: string!, full: boolean | none |
+| qr.calls | channels | none | none | outlet: string | readOnly |
+| qr.get | channels | none | none | table: string! | readOnly |
+| qr.list | channels | none | none | outlet: string | readOnly |
+| qr.make | channels | none | none | outlet: string, table: string, full: boolean | none |
+| questions.answer | inbox | none | none | question: string!, answer: string!, full: boolean, result: string | none |
+| questions.get | inbox | none | none | question: string! | readOnly |
+| questions.list | inbox | none | none | status: enum, everyone: boolean, limit: number, offset: number | readOnly |
+| reach.summary | campaigns | none | none | outlet: string | readOnly |
+| receiving.get | purchasing | none | none | receipt: string! | readOnly |
+| receiving.list | purchasing | none | none | outlet: string, credit: string, limit: number | readOnly |
 | recipes.change | recipes | none | none | recipe: string!, lines: string, yield_qty: number, yield_unit: string, cooking_yield_pct: number, note: string, outlet: string, why: string, full: boolean, result: string | none |
 | recipes.get | recipes | none | none | item: string, stock_item: string, recipe: string, name: string, outlet: string | readOnly |
 | recipes.list | recipes | none | none | outlet: string, q: string | readOnly |
@@ -754,15 +754,15 @@ stateDiagram-v2
 | reviews.reply-posted | reviews | none | none | review: string!, url: string, failed: string, full: boolean, result: string | none |
 | reviews.source-save | reviews | none | none | source: string, outlet: string, platform: string, name: string, public_url: string, listing_url: string, active: boolean, why: string, full: boolean | none |
 | reviews.sources | reviews | none | none | outlet: string | readOnly |
-| roles.list | roles | none | none | none | readOnly |
-| roster.add | roster | none | none | outlet: string, staff: string, role: string, day: string!, start: string!, end: string!, break_min: number, station: string, note: string, full: boolean | none |
-| roster.get | roster | none | none | shift: string! | readOnly |
-| roster.remove | roster | none | none | shift: string!, full: boolean | none |
-| roster.update | roster | none | none | shift: string!, staff: string, role: string, day: string, start: string, end: string, break_min: number, station: string, note: string, full: boolean | none |
-| roster.update-many | roster | none | none | shifts: string!, full: boolean | none |
-| runs.get | runs | none | none | run: string! | readOnly |
-| runs.list | runs | none | none | outlet: string, from: string, to: string, status: enum, checklist: string, limit: number | readOnly |
-| runs.photo | runs | none | none | run: string!, name: string! | readOnly |
+| roles.list | team | none | none | none | readOnly |
+| roster.add | schedule | none | none | outlet: string, staff: string, role: string, day: string!, start: string!, end: string!, break_min: number, station: string, note: string, full: boolean | none |
+| roster.get | schedule | none | none | shift: string! | readOnly |
+| roster.remove | schedule | none | none | shift: string!, full: boolean | none |
+| roster.update | schedule | none | none | shift: string!, staff: string, role: string, day: string, start: string, end: string, break_min: number, station: string, note: string, full: boolean | none |
+| roster.update-many | schedule | none | none | shifts: string!, full: boolean | none |
+| runs.get | checklists | none | none | run: string! | readOnly |
+| runs.list | checklists | none | none | outlet: string, from: string, to: string, status: enum, checklist: string, limit: number | readOnly |
+| runs.photo | checklists | none | none | run: string!, name: string! | readOnly |
 | safety.records | safety | none | none | outlet: string, from: string, to: string | readOnly |
 | safety.rules | safety | none | none | outlet: string, country: string | readOnly |
 | safety.settings | safety | none | none | outlet: string | readOnly |
@@ -776,23 +776,23 @@ stateDiagram-v2
 | schedule.draft-done | schedule | none | none | outlet: string, week: string, note: string!, full: boolean, result: string | none |
 | schedule.forecast-set | schedule | none | none | outlet: string, day: string!, sales: number, full: boolean | none |
 | schedule.week | schedule | none | none | outlet: string, week: string, shifts: boolean, day: string, staff: string | readOnly |
-| search.query | search | none | none | q: string!, limit: number | readOnly |
-| sections.list | sections | none | none | outlet: string | readOnly |
-| settings.get | settings | none | none | none | readOnly |
-| shifts.current | shifts | none | none | outlet: string | readOnly |
-| shifts.get | shifts | none | none | shift: string! | readOnly |
-| shifts.list | shifts | none | none | outlet: string, day: string, status: enum, limit: number, offset: number | readOnly |
-| shifts.x | shifts | none | none | shift: string | readOnly |
-| staff.get | staff | none | none | staff: string! | readOnly |
-| staff.list | staff | none | none | outlet: string, role: string, active: enum | readOnly |
-| staff.photo | staff | none | none | staff: string! | readOnly |
-| stations.add | stations | none | none | name: string!, kind: enum, print: boolean, sort: number, outlet: string, why: string, full: boolean | none |
-| stations.list | stations | none | none | outlet: string, all: boolean | readOnly |
-| stations.update | stations | none | none | station: string!, name: string, kind: enum, print: boolean, sort: number, why: string, full: boolean | none |
-| stock-edit.add | stock-edit | none | none | name: string!, kind: enum, category: string, count_unit: string!, units: string, density: number, yield_pct: number, cost: number, price: number, per_qty: number, per_unit: string, storage: string, allergens: string, notes: string, auto86: boolean, outlet: string, par: number, reorder_at: number, supplier: string, pack: string, pack_qty: number, pack_unit: string, supplier_price: number, sku: string, why: string, full: boolean | none |
-| stock-edit.adjust | stock-edit | none | none | item: string!, qty: number!, unit: string, reason: string!, outlet: string, why: string, full: boolean | none |
-| stock-edit.shelf-order | stock-edit | none | none | items: string!, storage: string, full: boolean | none |
-| stock-edit.update | stock-edit | none | none | item: string!, clear_par: boolean, name: string, kind: enum, category: string, count_unit: string, units: string, density: number, yield_pct: number, cost: number, price: number, per_qty: number, per_unit: string, storage: string, allergens: string, notes: string, auto86: boolean, outlet: string, par: number, reorder_at: number, why: string, full: boolean | none |
+| search.query | app | none | none | q: string!, limit: number | readOnly |
+| sections.list | floor | none | none | outlet: string | readOnly |
+| settings.get | app | none | none | none | readOnly |
+| shifts.current | sales | none | none | outlet: string | readOnly |
+| shifts.get | sales | none | none | shift: string! | readOnly |
+| shifts.list | sales | none | none | outlet: string, day: string, status: enum, limit: number, offset: number | readOnly |
+| shifts.x | sales | none | none | shift: string | readOnly |
+| staff.get | team | none | none | staff: string! | readOnly |
+| staff.list | team | none | none | outlet: string, role: string, active: enum | readOnly |
+| staff.photo | team | none | none | staff: string! | readOnly |
+| stations.add | kitchen | none | none | name: string!, kind: enum, print: boolean, sort: number, outlet: string, why: string, full: boolean | none |
+| stations.list | kitchen | none | none | outlet: string, all: boolean | readOnly |
+| stations.update | kitchen | none | none | station: string!, name: string, kind: enum, print: boolean, sort: number, why: string, full: boolean | none |
+| stock-edit.add | stock | none | none | name: string!, kind: enum, category: string, count_unit: string!, units: string, density: number, yield_pct: number, cost: number, price: number, per_qty: number, per_unit: string, storage: string, allergens: string, notes: string, auto86: boolean, outlet: string, par: number, reorder_at: number, supplier: string, pack: string, pack_qty: number, pack_unit: string, supplier_price: number, sku: string, why: string, full: boolean | none |
+| stock-edit.adjust | stock | none | none | item: string!, qty: number!, unit: string, reason: string!, outlet: string, why: string, full: boolean | none |
+| stock-edit.shelf-order | stock | none | none | items: string!, storage: string, full: boolean | none |
+| stock-edit.update | stock | none | none | item: string!, clear_par: boolean, name: string, kind: enum, category: string, count_unit: string, units: string, density: number, yield_pct: number, cost: number, price: number, per_qty: number, per_unit: string, storage: string, allergens: string, notes: string, auto86: boolean, outlet: string, par: number, reorder_at: number, why: string, full: boolean | none |
 | stock.home | stock | none | none | outlet: string | readOnly |
 | stock.item | stock | none | none | item: string!, outlet: string | readOnly |
 | stock.items | stock | none | none | outlet: string, q: string, kind: string, category: string, storage: string, below: boolean, archived: boolean, limit: number, offset: number | readOnly |
@@ -801,24 +801,24 @@ stateDiagram-v2
 | stock.refund-lines | stock | none | none | sale: string! | readOnly |
 | stock.reorder | stock | none | none | outlet: string | readOnly |
 | stock.settings | stock | none | none | none | readOnly |
-| suppliers.add | suppliers | none | none | name: string!, contact: string, phone: string, email: string, whatsapp: string, order_channel: enum, lead_days: number, order_days: string, min_order: number, terms: string, notes: string, full: boolean | none |
-| suppliers.get | suppliers | none | none | supplier: string!, outlet: string | readOnly |
-| suppliers.item-save | suppliers | none | none | supplier: string!, item: string!, sku: string, supplier_name: string, pack: string, pack_qty: number, pack_unit: string, price: number, preferred: boolean, why: string, full: boolean | none |
-| suppliers.list | suppliers | none | none | outlet: string, archived: boolean | readOnly |
-| suppliers.update | suppliers | none | none | supplier: string!, name: string, contact: string, phone: string, email: string, whatsapp: string, order_channel: enum, lead_days: number, order_days: string, min_order: number, terms: string, notes: string, full: boolean | none |
-| swaps.list | swaps | none | none | outlet: string, open: boolean | readOnly |
-| tables.get | tables | none | none | table: string!, outlet: string | readOnly |
-| tables.list | tables | none | none | outlet: string, area: string, state: enum | readOnly |
-| tables.suggest | tables | none | none | covers: number!, outlet: string, area: string | readOnly |
-| tax.classes | tax | none | none | none | readOnly |
-| tax.list | tax | none | none | outlet: string, day: string | readOnly |
+| suppliers.add | purchasing | none | none | name: string!, contact: string, phone: string, email: string, whatsapp: string, order_channel: enum, lead_days: number, order_days: string, min_order: number, terms: string, notes: string, full: boolean | none |
+| suppliers.get | purchasing | none | none | supplier: string!, outlet: string | readOnly |
+| suppliers.item-save | purchasing | none | none | supplier: string!, item: string!, sku: string, supplier_name: string, pack: string, pack_qty: number, pack_unit: string, price: number, preferred: boolean, why: string, full: boolean | none |
+| suppliers.list | purchasing | none | none | outlet: string, archived: boolean | readOnly |
+| suppliers.update | purchasing | none | none | supplier: string!, name: string, contact: string, phone: string, email: string, whatsapp: string, order_channel: enum, lead_days: number, order_days: string, min_order: number, terms: string, notes: string, full: boolean | none |
+| swaps.list | team | none | none | outlet: string, open: boolean | readOnly |
+| tables.get | floor | none | none | table: string!, outlet: string | readOnly |
+| tables.list | floor | none | none | outlet: string, area: string, state: enum | readOnly |
+| tables.suggest | floor | none | none | covers: number!, outlet: string, area: string | readOnly |
+| tax.classes | app | none | none | none | readOnly |
+| tax.list | app | none | none | outlet: string, day: string | readOnly |
 | team.me | team | none | none | outlet: string | readOnly |
-| temps.logs | temps | none | none | outlet: string, point: string, from: string, to: string, out_only: boolean | readOnly |
-| temps.point-save | temps | none | none | point: string, outlet: string, name: string, kind: enum, min: number, max: number, unit: enum, every_min: number, note: string, active: boolean, full: boolean | none |
-| temps.points | temps | none | none | outlet: string, all: boolean | readOnly |
-| time-off.list | time-off | none | none | outlet: string, status: enum, from: string | readOnly |
-| timesheets.get | timesheets | none | none | outlet: string, staff: string, from: string, to: string | readOnly |
-| timesheets.period | timesheets | none | none | outlet: string, from: string, to: string, staff: string, detail: boolean | readOnly |
+| temps.logs | safety | none | none | outlet: string, point: string, from: string, to: string, out_only: boolean | readOnly |
+| temps.point-save | safety | none | none | point: string, outlet: string, name: string, kind: enum, min: number, max: number, unit: enum, every_min: number, note: string, active: boolean, full: boolean | none |
+| temps.points | safety | none | none | outlet: string, all: boolean | readOnly |
+| time-off.list | team | none | none | outlet: string, status: enum, from: string | readOnly |
+| timesheets.get | schedule | none | none | outlet: string, staff: string, from: string, to: string | readOnly |
+| timesheets.period | schedule | none | none | outlet: string, from: string, to: string, staff: string, detail: boolean | readOnly |
 | tips.discard | tips | none | none | run: string!, confirm: boolean, full: boolean | destructive |
 | tips.get | tips | none | none | run: string! | readOnly |
 | tips.pool-save | tips | none | none | outlet: string, pool: string, name: string, method: enum, roles: string, sources: string, active: boolean, why: string, full: boolean | none |
@@ -826,12 +826,12 @@ stateDiagram-v2
 | tips.preview | tips | none | none | pool: string!, from: string, to: string, amount: number | readOnly |
 | tips.run | tips | none | none | pool: string!, from: string, to: string, amount: number, full: boolean | none |
 | tips.runs | tips | none | none | outlet: string, limit: number | readOnly |
-| transfers.list | transfers | none | none | outlet: string, limit: number | readOnly |
-| transfers.send | transfers | none | none | outlet: string, to: string!, lines: string!, note: string, why: string, full: boolean | none |
-| variance.report | variance | none | none | outlet: string, from_count: string, to_count: string, show: enum, limit: number, all: boolean | readOnly |
-| waitlist.add | waitlist | none | none | outlet: string, name: string!, party: number!, phone: string, quote_min: number, note: string, full: boolean | none |
-| waitlist.list | waitlist | none | none | outlet: string, day: string, all: boolean | readOnly |
-| waitlist.quote | waitlist | none | none | outlet: string, party: number!, entry: string | readOnly |
-| waste.list | waste | none | none | outlet: string, from: string, to: string | readOnly |
-| waste.log | waste | none | none | item: string, dish: string, qty: number!, unit: string, reason: enum!, note: string, outlet: string, why: string, full: boolean | none |
+| transfers.list | counts | none | none | outlet: string, limit: number | readOnly |
+| transfers.send | counts | none | none | outlet: string, to: string!, lines: string!, note: string, why: string, full: boolean | none |
+| variance.report | recipes | none | none | outlet: string, from_count: string, to_count: string, show: enum, limit: number, all: boolean | readOnly |
+| waitlist.add | bookings | none | none | outlet: string, name: string!, party: number!, phone: string, quote_min: number, note: string, full: boolean | none |
+| waitlist.list | bookings | none | none | outlet: string, day: string, all: boolean | readOnly |
+| waitlist.quote | bookings | none | none | outlet: string, party: number!, entry: string | readOnly |
+| waste.list | counts | none | none | outlet: string, from: string, to: string | readOnly |
+| waste.log | counts | none | none | item: string, dish: string, qty: number!, unit: string, reason: enum!, note: string, outlet: string, why: string, full: boolean | none |
 

@@ -52,6 +52,27 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `imports` | 3 | `imports` |
 | `records` | 0 | `order_lines` |
 
+## Conventions
+
+### External data
+
+| Source | Used for | Auth | Called from |
+|--------|----------|------|-------------|
+| currency-api on jsDelivr (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api`) | Today's rates against the base currency | none | lib_store.js |
+| ECB rates through Frankfurter (`api.frankfurter.dev`) | Rates when currency-api does not answer | none | lib_store.js |
+
+Shops themselves are read and written by your AI agent with its own tools
+(integrations, the seller centre in its browser) through the operations; the
+app never holds a platform password or key.
+
+## More in this manual
+
+`a2app <app> manual --all` prints the whole manual. After this section: The person's own actions; Entities; Operations, with the work the app asks for; Changing this app (its code).
+
+## The person's own actions
+
+These run only from the app's screens and are not offered to agents: `settings.autonomy`, `settings.automation`, `inbox.reply`, `orders.remove`, `proposals.approve`, `proposals.reject`, `proposals.undo`, `shops.remove`, `tasks.retry`, `chats.send`.
+
 ## Entities
 
 | Collection | Purpose | Notes |
@@ -230,10 +251,6 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 - `imports.products` — Import a product list (app.guide rows.product), matched on SKU; with --shop the listings on that shop are recorded too. Params: `items` (string, required), `shop` (string), `file_name` (string), `stock_mode` (new_only|set|ignore).
 - `imports.list` *(read-only)* — Past imports with what each created, updated and skipped, and why. Params: `limit` (number).
 
-### The person's own actions
-
-These run only from the app's screens and are not offered to agents: `settings.autonomy`, `settings.automation`, `inbox.reply`, `orders.remove`, `proposals.approve`, `proposals.reject`, `proposals.undo`, `shops.remove`, `tasks.retry`, `chats.send`.
-
 ### Agent triggers
 
 One trigger per kind of work that needs your AI agent's judgment or its own
@@ -381,18 +398,9 @@ Proposed when your AI agent calls them (unless that kind is set to
 automatic): listings.draft, variants.set-price, stock.adjust, stock.count,
 orders.cancel, orders.refund, orders.return.
 
-## Conventions
+## Changing this app
 
-### External data
-
-| Source | Used for | Auth | Called from |
-|--------|----------|------|-------------|
-| currency-api on jsDelivr (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api`) | Today's rates against the base currency | none | lib_store.js |
-| ECB rates through Frankfurter (`api.frankfurter.dev`) | Rates when currency-api does not answer | none | lib_store.js |
-
-Shops themselves are read and written by your AI agent with its own tools
-(integrations, the seller centre in its browser) through the operations; the
-app never holds a platform password or key.
+For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
