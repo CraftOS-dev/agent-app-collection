@@ -52,10 +52,11 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { recordCanon } from "./canon.mjs";
 import { functionBody, routesIn } from "./lib/parse.mjs";
+import { oldKit } from "./old-kit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const marketplace = resolve(here, "..", "..");
-const kitRoot = join(marketplace, "toolkits", "blueprint-pocketbase-kit");
+const kitRoot = oldKit();
 const kitTemplate = join(kitRoot, "template");
 const kitManifest = JSON.parse(readFileSync(join(kitRoot, "a2app.toolkit.json"), "utf8"));
 const require = createRequire(import.meta.url);
