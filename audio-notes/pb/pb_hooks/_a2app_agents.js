@@ -13,6 +13,7 @@
  *   GET    /api/_a2app/credentials          the person's connected agents
  *   DELETE /api/_a2app/credentials/{id}     … revoked (an agent may revoke itself)
  *   GET    /_a2app/account                  the page a person does this on
+ *   GET    /api/_a2app/session              which of the app's people is signed in
  *
  * WHO APPROVES (the "manager"). On a multi-user app: a signed-in account (its
  * PocketBase token in Authorization, which the account page reads from the
@@ -638,6 +639,53 @@ function revokeCredential(e) {
   return x.send(e, x.err(404, "not_found", "No agent of yours has that credential."));
 }
 
+/**
+ * GET /api/_a2app/session — which of the app's people is signed in here (spec
+ * v0.2, auth §8). People sign in and out with the app's own PocketBase
+ * accounts, on its own page, so this only reads who that is; there is no
+ * session to start or end here. An agent holds a credential, never a session,
+ * even when it acts for a person.
+ */
+function session(e) {
+  var x = I();
+  var reply = sessionReply({
+    multiUser: impl().decl().authMode === "multi-user",
+    foreign: x.isForeignOrigin(e),
+    agent: x.presentedToken(e) !== "",
+    account: accountOf(authOf(e)),
+  });
+  return e.json(reply.status, reply.json);
+}
+
+/** The account a signed-in person holds, or null: the superuser is not one. */
+function accountOf(auth) {
+  if (!auth) return null;
+  try {
+    var col = auth.collection();
+    if (!col || col.type !== "auth" || auth.isSuperuser()) return null;
+    var created = String(auth.getString("created") || "");
+    return {
+      id: auth.id,
+      name: displayName(auth),
+      login: String(auth.getString("email") || ""),
+      createdAt: created === "" ? null : created.replace(" ", "T"),
+    };
+  } catch (_e) {
+    return null;
+  }
+}
+
+/** What `session` answers. Pure. */
+function sessionReply(q) {
+  function no(status, code, message, extra) {
+    return { status: status, json: Object.assign({ a2app: true, ok: false, code: code, message: message }, extra || {}) };
+  }
+  if (q.foreign) return no(403, "forbidden_origin", "Refused: request Origin is not this app's own.");
+  if (!q.multiUser) return no(404, "not_multi_user", "This app has no accounts: its authMode is none.");
+  if (q.agent || !q.account) return no(401, "sign_in_required", "Not signed in.", { signInUrl: "/" });
+  return { status: 200, json: Object.assign({ a2app: true }, q.account) };
+}
+
 /** GET /_a2app/account — the page a person approves and manages agents on. */
 function accountPage(e) {
   var html = "";
@@ -728,6 +776,16 @@ function selftest() {
   check("origin from host", originFrom("", "127.0.0.1:8090") === "http://127.0.0.1:8090");
   check("origin fallback", originFrom(undefined, "") === "http://127.0.0.1");
 
+  var ann = { id: "p1", name: "Ann", login: "ann@example.com", createdAt: null };
+  var ask = function (over) {
+    return sessionReply(Object.assign({ multiUser: true, foreign: false, agent: false, account: null }, over));
+  };
+  check("session stranger", ask({}).status === 401 && ask({}).json.code === "sign_in_required");
+  check("session person", ask({ account: ann }).status === 200 && ask({ account: ann }).json.id === "p1");
+  check("session agent of a person", ask({ account: ann, agent: true }).json.code === "sign_in_required");
+  check("session foreign page", ask({ account: ann, foreign: true }).json.code === "forbidden_origin");
+  check("session without accounts", ask({ multiUser: false }).json.code === "not_multi_user");
+
   if (failures > 0) {
     console.error(failures + " agent sign-in check(s) failed");
     process.exit(1);
@@ -742,6 +800,7 @@ module.exports = {
   token: token,
   listCredentials: listCredentials,
   revokeCredential: revokeCredential,
+  session: session,
   accountPage: accountPage,
   // pure rules, for tests
   normalizeCode: normalizeCode,
@@ -750,6 +809,7 @@ module.exports = {
   readScopesOf: readScopesOf,
   pollOutcome: pollOutcome,
   originFrom: originFrom,
+  sessionReply: sessionReply,
 };
 
 if (typeof process !== "undefined" && process.argv && process.argv.indexOf("--selftest") >= 0 && typeof $app === "undefined") {

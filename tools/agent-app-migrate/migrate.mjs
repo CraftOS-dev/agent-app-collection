@@ -33,6 +33,9 @@
  *   { "areas": [ { "name": "menu", "summary": "items, prices, 86 list",
  *                  "groups": ["menu", "allergens", "menu-86"] }, … ] }
  *
+ * An area may also name single operations (`"operations": ["menu.import"]`),
+ * which go there instead of with the rest of their group.
+ *
  * Without it, each operation group is a module. Either way nothing is split: a
  * root or a module that would be cut on its screen stops the run, naming what
  * to group or split in areas.json.
@@ -47,6 +50,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordCanon } from "./canon.mjs";
 import { functionBody, routesIn } from "./lib/parse.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -348,6 +352,10 @@ function planLayout({ appId, appName, authMode, ops, entityDefs, entityModuleHin
   if (areas) {
     const areaOfGroup = new Map();
     for (const a of areas) for (const g of a.groups || []) areaOfGroup.set(String(g), String(a.name));
+    const areaOfOp = new Map();
+    for (const a of areas) for (const o of a.operations || []) areaOfOp.set(String(o), String(a.name));
+    const unknown = [...areaOfOp.keys()].filter((o) => !ops.some((op) => op.name === o));
+    if (unknown.length) return { error: `reference/areas.json names operations the app does not declare: ${unknown.join(", ")}` };
     const unplaced = [...groups.keys()].filter((g) => !areaOfGroup.has(g));
     if (unplaced.length) return { error: `reference/areas.json places these operation groups in no area: ${unplaced.join(", ")}` };
     for (const a of areas) {
@@ -358,7 +366,7 @@ function planLayout({ appId, appName, authMode, ops, entityDefs, entityModuleHin
     for (const [g, list] of groups) {
       const name = areaOfGroup.get(g);
       moduleOfGroup.set(g, name);
-      for (const o of list) moduleOf.set(o.name, name);
+      for (const o of list) moduleOf.set(o.name, areaOfOp.get(o.name) ?? name);
     }
     for (const m of modules) if (!m.summary) m.summary = moduleSummary(ops.filter((o) => moduleOf.get(o.name) === m.name));
   } else {
@@ -833,9 +841,7 @@ async function main() {
   rmSync(join(appDir, ".lui"), { recursive: true, force: true });
   mkdirSync(join(appDir, ".a2app"), { recursive: true });
   writeJson(join(appDir, ".a2app", "toolkit.json"), { id: kitManifest.id });
-  const canon = {};
-  for (const rel of kitManifest.systemPaths) canon[rel] = "sha256:" + sha256(readFileSync(join(appDir, rel)));
-  writeJson(join(appDir, ".a2app", "system-hashes.json"), canon);
+  recordCanon(appDir, kitManifest.systemPaths);
 
   // CLI strings in the app's own agent-facing text (guides returned by operations).
   for (const file of walkFiles(hooksDir).filter((f) => f.endsWith(".js") && !basename(f).startsWith("_") && basename(f) !== "a2app_routes.pb.js")) {

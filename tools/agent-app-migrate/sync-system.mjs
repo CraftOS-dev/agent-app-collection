@@ -12,16 +12,15 @@
  * are never touched; manifest.json keeps its content and only its hash is
  * re-recorded.
  */
-import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordCanon } from "./canon.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const marketplace = resolve(here, "..", "..");
 const kit = join(marketplace, "toolkits", "blueprint-pocketbase-kit");
 const kitManifest = JSON.parse(readFileSync(join(kit, "a2app.toolkit.json"), "utf8"));
-const sha = (buf) => "sha256:" + createHash("sha256").update(buf).digest("hex");
 
 let apps = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (process.argv.includes("--all")) {
@@ -56,8 +55,6 @@ for (const app of apps) {
       changed++;
     }
   }
-  const canon = {};
-  for (const rel of kitManifest.systemPaths) canon[rel] = sha(readFileSync(join(dir, rel)));
-  writeFileSync(join(dir, ".a2app", "system-hashes.json"), JSON.stringify(canon, null, 2) + "\n");
+  recordCanon(dir, kitManifest.systemPaths);
   console.log(`✓ ${app}: ${changed} system file(s) updated, canon re-recorded`);
 }
