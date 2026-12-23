@@ -2,8 +2,8 @@
   "id": "hr-os",
   "name": "HR OS",
   "agentAppVersion": "0.1.0",
-  "adapterVersion": "0.2.0",
-  "appVersion": "1.0.0",
+  "adapterVersion": "0.1.0",
+  "appVersion": "1.1.0",
   "authMode": "none",
   "modules": [
     {
@@ -33,7 +33,7 @@
     },
     {
       "name": "reports",
-      "summary": "home pages, the directory, company reports",
+      "summary": "home pages, directory, company reports",
       "entities": [
         "report_cache"
       ]
@@ -99,7 +99,7 @@
     },
     {
       "name": "shifts",
-      "summary": "shift types, patterns and the published schedule",
+      "summary": "shift types, patterns, the schedule",
       "entities": [
         "shift_types",
         "shift_patterns",
@@ -120,7 +120,7 @@
     },
     {
       "name": "leave",
-      "summary": "leave requests, balances, the calendar, cashing in",
+      "summary": "requests, balances, calendar, cashing in",
       "entities": [
         "leave_requests",
         "leave_ledger",
@@ -132,7 +132,7 @@
     },
     {
       "name": "leave-setup",
-      "summary": "leave types, policies, assignments, adjustments",
+      "summary": "types, policies, assignments, adjustments",
       "entities": [
         "leave_types",
         "leave_policies",
@@ -162,7 +162,7 @@
     },
     {
       "name": "payroll",
-      "summary": "payroll settings, pay schedules, pay components",
+      "summary": "settings, pay schedules, pay components",
       "entities": [
         "pay_schedules",
         "pay_components",
@@ -181,7 +181,7 @@
     },
     {
       "name": "pay-items",
-      "summary": "one-off and recurring pay, back pay, year to date",
+      "summary": "one-off, recurring and back pay, year to date",
       "entities": [
         "pay_inputs",
         "recurring_items",
@@ -208,7 +208,7 @@
     },
     {
       "name": "filings",
-      "summary": "statutory filings, year-end papers, rule packs",
+      "summary": "statutory filings, year-end papers, rules",
       "entities": [
         "filings",
         "yearend_docs",
@@ -217,7 +217,7 @@
     },
     {
       "name": "payout",
-      "summary": "paying people: bank files, journals, payroll reports",
+      "summary": "bank files, journals, payroll reports",
       "entities": [
         "bank_files",
         "journal_exports",
@@ -354,8 +354,8 @@
     "integrations": []
   },
   "pipeline": {
-    "install": "node pb-fetch.mjs && npm --prefix frontend install --ignore-scripts --no-audit --no-fund",
-    "build": "node pb-build.mjs",
+    "install": "node pb-serve.mjs --fetch && npm --prefix ui install",
+    "build": "node pb-serve.mjs --build && node --check pb/pb_hooks/_a2app.pb.js",
     "start": "node pb-serve.mjs",
     "health": "/api/_a2app"
   }

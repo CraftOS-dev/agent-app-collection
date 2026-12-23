@@ -101,7 +101,7 @@ process is killed (matched by pid and image name).
 
 ### Recording (frontend)
 
-`frontend/src/app/recorder/`: microphone, tab/screen audio, or both mixed. Never
+`ui/src/app/recorder/`: microphone, tab/screen audio, or both mixed. Never
 records a substitute stream: a refused or missing source is an explained error.
 The record dialog opens every microphone and shows a live level per device;
 an input that never rises above -100 dBFS (virtual devices such as Steam's
@@ -161,7 +161,7 @@ enforced on every save by `lib_notes.normalize`.
 
 - `pb/pb_hooks/ops.pb.js` routes, `notes.pb.js` record hooks + worker cron,
   `lib_*.js` logic (require inside callbacks).
-- `frontend/src/app/` UI; `operations.json` op declarations.
+- `ui/src/app/` UI; `operations.json` op declarations.
 
 ## More in this manual
 
@@ -216,8 +216,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

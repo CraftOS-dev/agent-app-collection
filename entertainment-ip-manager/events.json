@@ -23,7 +23,8 @@
           ]
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "document_docketing_requested",
@@ -56,7 +57,8 @@
           ]
         }
       },
-      "cooldownSeconds": 5
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "approval_review_requested",
@@ -80,7 +82,8 @@
           ]
         }
       },
-      "cooldownSeconds": 20
+      "cooldownSeconds": 20,
+      "perHour": 30
     },
     {
       "type": "royalty_statement_requested",
@@ -108,7 +111,8 @@
           ]
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "takedown_drafts_requested",
@@ -143,7 +147,8 @@
           ]
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "marketplace_scan_requested",
@@ -173,7 +178,8 @@
           ]
         }
       },
-      "cooldownSeconds": 300
+      "cooldownSeconds": 300,
+      "perHour": 30
     },
     {
       "type": "guideline_check_requested",
@@ -197,7 +203,8 @@
           ]
         }
       },
-      "cooldownSeconds": 60
+      "cooldownSeconds": 60,
+      "perHour": 30
     },
     {
       "type": "portfolio_question_asked",
@@ -221,7 +228,8 @@
           ]
         }
       },
-      "cooldownSeconds": 5
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "email_draft_requested",
@@ -259,10 +267,8 @@
           ]
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

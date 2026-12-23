@@ -238,20 +238,20 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### How it is built
 
-**How the app is built.** The View is the original V1 frontend, unchanged. It talks to PocketBase through a client-side shim, `frontend/src/app/services/apiAdapter.ts`, which rebuilds V1's `/api/files*` routes in the browser on top of the `nodes` collection. All of the workspace rules live in that shim. The agent operations (`pb/pb_hooks/agent_ops.pb.js` routes, `pb/pb_hooks/lib_agent.js` logic) port those same rules to the server, so an agent writes exactly the records a person's clicks write.
+**How the app is built.** The View is the original V1 frontend, unchanged. It talks to PocketBase through a client-side shim, `ui/src/app/services/apiAdapter.ts`, which rebuilds V1's `/api/files*` routes in the browser on top of the `nodes` collection. All of the workspace rules live in that shim. The agent operations (`pb/pb_hooks/agent_ops.pb.js` routes, `pb/pb_hooks/lib_agent.js` logic) port those same rules to the server, so an agent writes exactly the records a person's clicks write.
 
 ### Gotchas in the code
 
 - **Two copies of the rules.** The browser (`services/paths.ts` and the shim `apiAdapter.ts`) and `lib_agent.js` hold the same workspace rules, with the same messages. A change to one must be made in the other.
-- **The app's own routes.** `agent_ops.pb.js` also registers `/api/ops/files/<verb>` and `/api/ops/editor/tabs`: GET for the reads, POST for the writes. No screen calls them. Agents use `a2app`, which reaches the same handlers as `POST /api/ops/<name>` (`a2app_routes.pb.js`).
+- **The app's own routes.** `agent_ops.pb.js` also registers `/api/ops/files/<verb>` and `/api/ops/editor/tabs`: GET for the reads, POST for the writes. No screen calls them. Agents use `a2app`, which reaches the same handlers as `POST /api/ops/<name>` (`operations.js`).
 - **Hooks.** On a live instance hooks do not hot-reload (`--hooksWatch=false`), so restart the app after a hook change.
   - `lib_agent.js` is required once per handler, never inside loops: `require()` costs about a millisecond.
   - Query results are Go slices. They are copied with `Array.from()` before sorting.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

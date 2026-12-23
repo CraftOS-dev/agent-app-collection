@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
- * Audio Notes operations. Every route is declared in operations.json
- * (GET /api/_ops); the UI calls the same routes for everything that is more
+ * Audio Notes operations. Every route is declared in operations.json;
+ * the UI calls the same routes for everything that is more
  * than a plain field edit, so the app and the agent share one implementation.
  *
  * note_id everywhere accepts a record id or a note's exact title.

@@ -4,7 +4,7 @@
  *
  *   1. look the operation up in the catalog,
  *   2. work out who is calling (a signed-in member by token, your AI agent
- *      by X-A2App-Token against APP/.agent-token, or nobody) and check the
+ *      by its credential, or nobody) and check the
  *      declared permission; a people-only op called by your AI agent is
  *      refused with agent_not_permitted before any param or PIN check,
  *   3. read the parameters against the declaration,

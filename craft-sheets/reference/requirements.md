@@ -22,7 +22,7 @@ Approved by the user: 2026-11-11 — carried over from the published marketplace
 ## Product Description
 
 ### Product Perspective
-`authMode: none`. Craft Sheets is a single shared workbook: everyone who opens the app works on the same sheets (Original requirements: "Single workbook, no authentication"). It serves on loopback only, and the framework adapter's host, origin and credential checks run before any app code. manifest.json declares no integrations (`capabilities.integrations: []`), and the app calls no outside service and no language model. The screen is the V1 View, unchanged. A client-side fetch shim (`frontend/src/app/services/apiAdapter.ts`) turns its V1 REST calls into records of one `sheets` collection, one record per sheet. Formulas are evaluated by the app's own engine (`services/formula.ts`, a port of the V1 Python engine), not by a spreadsheet library. CSV and Excel files are read and written in the browser with SheetJS. The app asks the agent for nothing (`events.json` declares no tasks).
+`authMode: none`. Craft Sheets is a single shared workbook: everyone who opens the app works on the same sheets (Original requirements: "Single workbook, no authentication"). It serves on loopback only, and the framework adapter's host, origin and credential checks run before any app code. manifest.json declares no integrations (`capabilities.integrations: []`), and the app calls no outside service and no language model. The screen is the V1 View, unchanged. A client-side fetch shim (`ui/src/app/services/apiAdapter.ts`) turns its V1 REST calls into records of one `sheets` collection, one record per sheet. Formulas are evaluated by the app's own engine (`services/formula.ts`, a port of the V1 Python engine), not by a spreadsheet library. CSV and Excel files are read and written in the browser with SheetJS. The app asks the agent for nothing (`events.json` declares no tasks).
 
 ### User Characteristics
 One person, or anyone with the app open, making quick spreadsheets: budgets, lists, small calculations. They work mostly at a desktop browser with keyboard and mouse (arrow keys, Enter, Tab, F2, Delete, Ctrl shortcuts, drag to select, fill handle). The layout stays usable down to about 360 px wide, where the toolbar wraps and the grid scrolls. Use is occasional, a few sessions a week.
@@ -154,7 +154,7 @@ One person, or anyone with the app open, making quick spreadsheets: budgets, lis
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
 The View is the V1 frontend, unchanged:
 - `App.tsx` installs the fetch shim `services/apiAdapter.ts` before anything renders, and the shim maps the V1 routes `/api/sheets[/{id}]` onto `sheets` records;
@@ -163,7 +163,7 @@ The View is the V1 frontend, unchanged:
 - `services/formula.ts` computes values on every read;
 - `utils/fileio.ts` (SheetJS) reads and writes the files.
 
-Agents call `POST /api/ops/<name>` (`a2app_routes.pb.js`, generated). It runs the handlers in `agent_ops.pb.js`, the app's own routes `/api/ops/<group>/<verb>`. Those handlers sit on `lib_agent.js` and the server ports `lib_agent_formula.js`, `lib_agent_grid.js` and `lib_agent_csv.js`.
+Agents call `POST /api/ops/<name>` (`operations.js`, generated). It runs the handlers in `agent_ops.pb.js`, the app's own routes `/api/ops/<group>/<verb>`. Those handlers sit on `lib_agent.js` and the server ports `lib_agent_formula.js`, `lib_agent_grid.js` and `lib_agent_csv.js`.
 
 Modules → navigation map (the app has one screen and no routes):
 
@@ -177,11 +177,11 @@ Modules → navigation map (the app has one screen and no routes):
 
 ## UI Design
 - **Design system:** the app's own "CraftBot Browser Interface" design system:
-  - **Tokens:** CSS variables in `frontend/src/app/styles/global.css`: primary orange `#FF4F18`, semantic success, warning, error and info, a gray scale, Inter and JetBrains Mono, 12–20 px type, a 4 px spacing scale, 4–12 px radii, 100/150/200 ms transitions, 28/34/40 px control heights, and a z-index scale.
+  - **Tokens:** CSS variables in `ui/src/app/styles/global.css`: primary orange `#FF4F18`, semantic success, warning, error and info, a gray scale, Inter and JetBrains Mono, 12–20 px type, a 4 px spacing scale, 4–12 px radii, 100/150/200 ms transitions, 28/34/40 px control heights, and a z-index scale.
   - **Themes:** `theme/themes.ts` holds the presets (CraftBot, Normal, Ocean, Forest, Pastel, each dark and light, plus custom colours). `applyThemeToDocument` applies one when the host posts `craftbot-theme` or `livingui-theme`.
   - **Components:** `components/ui/index.tsx` (Button, Input, Select, Checkbox, Toggle, Card, Alert, Badge, Modal, Table, EmptyState, Divider, Tabs, List).
   - **Icons and toasts:** icons are lucide-react, and toasts are react-toastify.
-  - **Kit:** `app.css` (system) imports the UI kit's tokens, and `main.tsx` (system) mounts the app inside the kit's `Shell`. The kit is vendored into `frontend/src/kit`; in this folder that directory holds only its placeholder (see ### Conventions and overrides).
+  - **Kit:** `app.css` (system) imports the UI kit's tokens, and `main.tsx` (system) mounts the app inside the kit's `Shell`. The kit is vendored into `ui/src/kit`; in this folder that directory holds only its placeholder (see ### Conventions and overrides).
 - **Layout:** one full-height column with:
   - the toolbar, a wrapping row of buttons in groups separated by vertical dividers;
   - the formula bar: a name box, "fx" and an input;
@@ -274,7 +274,7 @@ Modules → navigation map (the app has one screen and no routes):
   - **Agent operations:** they evaluate the sheet once per call (30–50 ms typical; 5–8 s at 50,000 cells). Each handler calls `require()` once, never inside per-cell helpers.
   - **Assets:** SheetJS is bundled with the View, and there are no image assets.
 - **Q11 Caching & freshness:**
-  - **Static:** the built bundle has content-hashed asset names, and the document shell is served `no-store` (`_compat_system.js`).
+  - **Static:** the built bundle has content-hashed asset names, and the document shell is served `no-cache` (by the toolkit).
   - **Data:** responses carry no cache headers. The open sheet lives in React state, and the last opened sheet id lives in `localStorage` (`craft-sheets:lastSheetId`), as do custom colours.
   - **Freshness:** a sheet is re-read when its tab is opened and on reload. There is no realtime subscription and no polling, so changes made by an agent or another tab show only after a tab switch or reload (see ### Conventions and overrides).
 - **Q12 Data integrity:**
@@ -289,7 +289,7 @@ Modules → navigation map (the app has one screen and no routes):
   - **List bounds:** `cells.read` pages up to 5,000 cells, `cells.find` lists up to 500 matches, and change lists stop at 200 entries with a count and a `truncated` flag.
   - **Concurrency:** writes take an optional `if_updated` guard. Stack traces are never returned.
 - **Q14 Architecture:**
-  - **View:** the View is in `frontend/src/app`: components, the shim in `services/`, pure grid logic in `utils/grid.ts`, files in `utils/fileio.ts`, and the formula engine in `services/formula.ts`.
+  - **View:** the View is in `ui/src/app`: components, the shim in `services/`, pure grid logic in `utils/grid.ts`, files in `utils/fileio.ts`, and the formula engine in `services/formula.ts`.
   - **Agent operations:** they live in `pb/pb_hooks/agent_ops.pb.js` with `lib_agent.js`. The grid, formula and CSV rules are implemented twice, once for the browser and once as server ports (see ### Conventions and overrides).
   - **Configuration:** it lives in manifest.json and the toolkit's launcher.
 - **Q15 Resilience:**
@@ -300,19 +300,18 @@ Modules → navigation map (the app has one screen and no routes):
   - **Outside services:** none are called.
 - **Q16 Security & privacy:**
   - **Rules:** with `authMode: none`, collection rules are open (`""`) because the app is a shared single workbook that binds loopback.
-  - **Adapter checks:** the framework adapter runs its host, framing and credential checks before any app hook. The app's own operation routes require a caller: the View, or the agent's `.agent-token` sent as `X-A2App-Token`.
+  - **Adapter checks:** the framework adapter runs its host, framing and credential checks before any app hook. The app's own operation routes require a caller: the View, or an agent credential (`X-A2App-Token`), which the adapter checks.
   - **Raw access:** `sheets` is not exposed to agents as raw records.
   - **Approval:** destructive operations need the person's approval.
   - **Rate limits and credentials:** the toolkit sets rate limits (300 requests per minute on `/api/ops/`). Runtime credentials are git-ignored, and no cell content is logged.
 - **Q17 Observability:**
-  - **Server errors:** operation errors at 500 log `[craft-sheets] agent op failed:` with the error, and the toolkit adds `[handler-error] <METHOD> <path>: <message>`.
-  - **Browser logs:** the UI kit's console relay writes browser errors to `logs/frontend_console.log` through `/api/_console`.
+  - **Server errors:** operation errors at 500 log `[craft-sheets] agent op failed:` with the error, and the toolkit adds `<METHOD> <path> failed: <message>`.
   - **Health:** health is `/api/_a2app`, the adapter's identity document.
   - The template's UI snapshot reporting is answered inside the browser and reaches no server.
 - **Q18 Version control:**
   - **Commits:** they are per app and per change.
-  - **Ignored:** `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/` and framework runtime state under `.a2app/`.
-  - **Build:** the manifest pipeline (`install`, `build`, `start`) builds and serves the app once the UI kit is vendored into `frontend/src/kit`, which this folder does not carry (see ### Conventions and overrides).
+  - **Ignored:** `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/` and framework runtime state under `.a2app/`.
+  - **Build:** the manifest pipeline (`install`, `build`, `start`) builds and serves the app once the UI kit is vendored into `ui/src/kit`, which this folder does not carry (see ### Conventions and overrides).
 
 ### Conventions and overrides
 The published app is restated here unchanged, so these are standing decisions of the approved build, not new work. Revisit any of them when the app is next modified.
@@ -324,7 +323,7 @@ The published app is restated here unchanged, so these are standing decisions of
 - Q12.3 (concurrent writes): sheets are saved whole, last writer wins. Agent operations offer `if_updated` to detect a change between read and write.
 - Q14.4 (one implementation per rule): the formula engine, grid changes, Find & Replace and CSV handling exist in the browser (`formula.ts`, `grid.ts`, `FindReplace.tsx`, `fileio.ts`) and as server ports (`lib_agent_formula.js`, `lib_agent_grid.js`, `lib_agent_csv.js`). The ports must follow every change to the browser code, and were checked equal on shared test sets.
 - Q17.1 (structured logs): log lines are prefixed text, not a structured schema.
-- Q18.3 (builds from a clean checkout): `frontend/src/kit` holds only `.gitkeep` here, while `main.tsx` and `app.css` import the UI kit from it. The kit must be vendored there before `build`. Every other app in the marketplace carries its copy.
+- Q18.3 (builds from a clean checkout): `ui/src/kit` holds only `.gitkeep` here, while `main.tsx` and `app.css` import the UI kit from it. The kit must be vendored there before `build`. Every other app in the marketplace carries its copy.
 - Mirrored global rules: none recorded for this app.
 
 ## Process Flows

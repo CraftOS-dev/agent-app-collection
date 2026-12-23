@@ -10,7 +10,7 @@ export async function resolve(spec, ctx, next) {
   if (spec.endsWith('/store.tsx')) return { url: 'data:text/javascript,' + encodeURIComponent("export const getUi=()=>({ entity: '' });"), shortCircuit: true };
   return next(spec, ctx);
 }`));
-const f = await import(pathToFileURL(APP + '/frontend/src/app/lib/format.ts').href);
+const f = await import(pathToFileURL(APP + '/ui/src/app/lib/format.ts').href);
 const fails = [];
 const want = (label, got, exp) => { if (got !== exp) fails.push(`${label}: got "${got}", want "${exp}"`); };
 const y = new Date().getFullYear();

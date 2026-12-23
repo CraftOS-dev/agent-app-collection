@@ -11,18 +11,18 @@ The visual style is "Notion-monochrome": grayscale chrome, ultra-compact rows, b
 - **Platform**: Living UI V2 (PocketBase)
 - **Port**: single port — PocketBase serves both the built frontend and the API
 - **Theme**: System (dark/light), synced from the CraftBot shell via the kit's `ThemeBridge`
-- **Auth**: None (`authMode: "none"`, `AUTH_MODE = 'none'` in `frontend/src/config.gen.ts`) — collection rules are open (`''`) and the app binds loopback
+- **Auth**: None (`authMode: "none"`, `AUTH_MODE = 'none'` in `ui/src/config.gen.ts`) — collection rules are open (`''`) and the app binds loopback
 
 ## Layout
 
 ```
 manifest.json          livingUIVersion 2, pbVersion, and the install/build/start pipeline
-operations.json        agent-discoverable verbs (served at GET /api/_ops)
+operations.json        agent-discoverable verbs
 pb/pb_migrations/      collection schema + seed data (JS migrations)
-pb/pb_hooks/           custom API routes; _system.pb.js and _craftbot_bridge.js are system files
+pb/pb_hooks/           custom API routes; the _a2app* files are the toolkit's
 pb/pb_public/          Vite build output — generated, never edited by hand
-frontend/src/kit/      vendored Living UI kit (system-managed, never edited by agents)
-frontend/src/app/      the app itself — this is what you change
+ui/src/kit/            vendored Living UI kit (system-managed, never edited by agents)
+ui/src/app/            the app itself — this is what you change
 ```
 
 ## Data Model
@@ -51,7 +51,7 @@ Custom routes beyond CRUD live in `pb/pb_hooks/ops.pb.js` and **must** have a ma
 |---|---|---|---|
 | POST | `/api/ops/habits/clear-entries` | `habit_id` (required) | Delete a habit's entire entry history, returns how many were removed |
 
-System routes from `pb/pb_hooks/_system.pb.js`: `GET /api/health` (PocketBase built-in), `GET /api/_ops` (operations manifest), `POST /api/_console` (frontend console relay).
+PocketBase answers `GET /api/health` itself.
 
 Two hook gotchas worth keeping in mind when editing:
 
@@ -60,7 +60,7 @@ Two hook gotchas worth keeping in mind when editing:
 
 ## Frontend Components
 
-Under `frontend/src/app/components/`:
+Under `ui/src/app/components/`:
 
 | Component | Purpose |
 |---|---|
@@ -89,11 +89,11 @@ User action → component → PocketBase SDK (kit/pb) → PocketBase → SQLite
 ## Local Development
 
 ```bash
-npm install --prefix frontend
-npm run build --prefix frontend      # emits into pb/pb_public
+npm install --prefix ui
+npm run build --prefix ui      # emits into pb/pb_public
 pocketbase serve --http=127.0.0.1:8090 \
   --dir pb/pb_data --hooksDir pb/pb_hooks \
   --migrationsDir pb/pb_migrations --publicDir pb/pb_public
 ```
 
-`npm run typecheck --prefix frontend` runs `tsc` alone; the build runs it first and fails on any type error.
+`npm run typecheck --prefix ui` runs `tsc` alone; the build runs it first and fails on any type error.

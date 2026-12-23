@@ -961,8 +961,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit: never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_a2app_agents.pb.js`, `pb/pb_hooks/_a2app_agents.js`, `pb/pb_hooks/a2app_account.html`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** `a2app-account.html`, `a2app-update.js`, `pb/pb_migrations/1759622310_a2app_limits.js`, `pb/pb_migrations/1759622300_a2app_accounts.js`, `pb/pb_hooks/_a2app_upgrade.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_a2app_mcp.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_handlers.js`, `pb/pb_hooks/_a2app_ai.js`, `pb/pb_hooks/_a2app.pb.js`, `pb-serve.mjs`, `manifest.json`.
+- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/operations.js` (`node tools/framework.mjs` writes it), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `ui/`.
 
 ## Checklist
 

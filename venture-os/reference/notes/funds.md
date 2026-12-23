@@ -22,7 +22,7 @@ quarter close with the LP letter and per-LP packs, ILPA and XLSX exports, the LP
   `fonts.json` and the OFL licence, 9.7 MB), `src/` (the source and `build.mjs`, which rebuilds both from a folder with
   those packages). 11.2 MB in all.
 - `cat_funds_core.js`, `cat_funds_capital.js`, `cat_funds_close.js`; `events_funds.js`, `cron_funds.js`, `guide_funds.js`.
-- `frontend/src/app/pages/funds/index.tsx`; `frontend/src/app/components/funds/*` (FundsPage, OverviewTab, LpsTab,
+- `ui/src/app/pages/funds/index.tsx`; `ui/src/app/components/funds/*` (FundsPage, OverviewTab, LpsTab,
   LpPage, CapitalTab, CallSheet, EventPage, MarksTab, ReservesTab, ReportsTab, RaisePage, FundTerms, cards, common, types).
 - Tests: `reference/tests/funds/` (see its README).
 

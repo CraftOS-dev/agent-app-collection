@@ -68,7 +68,7 @@ function chase(app) {
   // The first ask (and a flood) covers every overdue invoice; later ones name the new ones.
   const params = { drafts_only: true };
   if (since !== '' && rows.length <= 100) params.invoices = rows.map((r) => r.id).join(',');
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, 'collections_requested', params, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, 'collections_requested', params, 'hook');
   if (!fired || fired.ok !== true) return { asked: false, reason: fired ? fired.code : 'not_sent' };
   setCursor(app, 'chase', rows[0].due_date);
   const what = params.invoices !== undefined ? rows.length + (rows.length === 1 ? ' invoice' : ' invoices') + ' that fell overdue' : 'every overdue invoice';
@@ -90,7 +90,7 @@ function reorder(app) {
     if (Array.isArray(before) && before.length !== due.length) setCursor(app, 'reorder', due.slice(0, 500));
     return { asked: false };
   }
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, 'reorder_review', {}, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, 'reorder_review', {}, 'hook');
   if (!fired || fired.ok !== true) return { asked: false, reason: fired ? fired.code : 'not_sent' };
   setCursor(app, 'reorder', due.slice(0, 500));
   require(`${__hooks}/lib_audit.js`).write(app, appCtx(app, 'jobs.reorder'), {

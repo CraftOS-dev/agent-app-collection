@@ -106,7 +106,7 @@ routerAdd('POST', '/api/ops/receipts/email', (e) =>
     const email = u.req(p, 'email', 'sam@example.com');
     if (!require(`${__hooks}/lib_customers.js`).EMAIL.test(email) || email.length > 120) throw u.fail(400, 'email must be an email address');
     if (sale.getBool('training')) throw u.fail(409, 'A training sale has no receipt to send.', 'training');
-    const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, 'receipt_email_requested', { sale_id: sale.id, email: email }, ctx.actor === 'agent' ? 'cli' : 'ui');
+    const fired = require(`${__hooks}/agent_requests.js`).fire(app, 'receipt_email_requested', { sale_id: sale.id, email: email }, ctx.actor === 'agent' ? 'cli' : 'ui');
     require(`${__hooks}/lib_core.js`).audit(app, {
       kind: 'receipt_email',
       actor: ctx.actor,

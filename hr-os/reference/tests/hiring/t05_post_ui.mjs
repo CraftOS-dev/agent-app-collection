@@ -6,7 +6,7 @@
 import { createRequire } from 'node:module';
 import { DEMO, PORT, eq, fresh, member, newApi, ok, section, summary } from './lib.mjs';
 
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const BASE = `http://127.0.0.1:${PORT}/`;
 

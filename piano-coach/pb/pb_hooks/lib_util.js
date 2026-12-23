@@ -65,33 +65,10 @@ function agentHeader(e) {
   }
 }
 
-function header(e, name) {
-  try {
-    return String(e.request.header.get(name) || '');
-  } catch {
-    return '';
-  }
-}
-
-/** The project's agent token ('' when none was issued yet). */
-function agentToken() {
-  try {
-    return toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return '';
-  }
-}
-
-/**
- * True when the caller is the AI agent: it presents the project's agent
- * token (X-A2App-Token, which the agent-app CLI sends and pages never see).
- * Before a token exists (a fresh copy), the CLI's agent header decides.
- */
+/** True when your AI agent makes the call, one that a person approved included. */
 function fromAgent(e) {
-  const tok = agentToken();
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (tok !== '') return presented !== '' && $security.equal(presented, tok);
-  return agentHeader(e) !== '';
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 /** Who is making this change: the agent (coach) or the person in the app. */
@@ -373,7 +350,6 @@ module.exports = {
   fromAgent: fromAgent,
   personOnly: personOnly,
   agentOnly: agentOnly,
-  agentToken: agentToken,
   pbTime: pbTime,
   ms: ms,
   actor: actor,

@@ -1,6 +1,6 @@
 # Tasks: Research OS
 
-Every task cites what it implements. These features already exist in the published app `research-os` 1.0.0, so the build tasks are recorded as done. Paths are relative to `frontend/src/app/` for the View and `pb/pb_hooks/` for the backend.
+Every task cites what it implements. These features already exist in the published app `research-os` 1.0.0, so the build tasks are recorded as done. Paths are relative to `ui/src/app/` for the View and `pb/pb_hooks/` for the backend.
 
 ## Build
 - [x] T-1 (F-FRM-1, F-FRM-2, F-FRM-3): app frame. The icon rail has the mark, "+", the main, agent and setup groups, labels on hover and counts from `app.status`. The phone bottom bar has the "+" in the middle and a More menu (`components/Shell.tsx`).
@@ -75,7 +75,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-70 (F-ACT-1, F-ACT-2): Activity with who and kind filters, day groups, scroll paging, and undo of an entry or a batch (`pages/Activity.tsx`, `lib_activity.js`).
 - [x] T-71 (F-SET-1, F-SET-2, F-SET-3, F-SET-4, F-SET-5, F-SET-6): Settings for highlight meanings and hues, citation style, contact email, agent policy and daily limit, the engine check (`files.engine-test`), and exports (`export.works`, `export.notes` with `lib/notesZip.ts`) (`pages/Settings.tsx`, `lib_settings.js`).
 - [x] T-72 (F-DEMO-1, F-DEMO-2): Presentation demo with preview counts and fingerprint, the typed phrase, the acknowledgement and confirm, a transactional reset through record APIs, and the four synthetic projects (`components/DemoReset.tsx`, `lib_demo.js`, `lib_demo_data.js`).
-- [x] T-73 (F-AGT-1, F-AGT-2, F-AGT-5): the 184 declared operations in `operations.json`, served to agents by `a2app_routes.pb.js` through the same handlers the View calls. `app.guide` gives conventions and recipes per topic (`lib_guide.js`). Destructive operations go through the adapter's approval, and the agent's own deletions need `--confirm true` (`lib_ops.js`).
+- [x] T-73 (F-AGT-1, F-AGT-2, F-AGT-5): the 184 declared operations in `operations.json`, served to agents by `operations.js` through the same handlers the View calls. `app.guide` gives conventions and recipes per topic (`lib_guide.js`). Destructive operations go through the adapter's approval, and the agent's own deletions need `--confirm true` (`lib_ops.js`).
 - [x] T-74 (F-AGT-3, F-AGT-4, F-AGT-7, F-AGT-23): `agent_proposed` for everything the agent judges (`lib_core.judgedStatus`), proposals for `propose` operations (`lib_agent.proposeOrRun`), confidential guards (`lib_core.guardProject`, `hiddenSql`), the deny list of person-only operations (`lib_auth.context`), and agent undo of its own changes only.
 - [x] T-75 (F-AGT-6): the daily limit on proposed nodes and links (`lib_graph.checkCap`, `agent_cap_reached`).
 - [x] T-76 (F-AGT-8, F-AGT-9, F-AGT-10, F-AGT-11, F-AGT-12, F-AGT-13, F-AGT-14, F-AGT-15, F-AGT-16, F-AGT-17, F-AGT-18, F-AGT-19, F-AGT-20, F-AGT-21, F-AGT-22): the 15 task capabilities in `events.json` with their cooldowns, fired through `lib_agent.ask` and `agent.request`, with re-asks from `ro_jobs`. Their playbooks are in AGENT_APP.md § Work the app asks for (generated from `lib_guide.RECIPES` by `tools/gen_triggers.mjs`).

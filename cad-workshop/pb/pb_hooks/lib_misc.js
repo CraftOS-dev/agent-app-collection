@@ -361,7 +361,7 @@ function briefsCreate(app, e, p) {
   });
   const params = { brief: rec.id };
   if (kind === 'review') params.process = util.oneOf(p, 'process', ['fdm_print', 'resin_print', 'cnc_3axis', 'general'], 'general');
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, BRIEF_TRIGGER[kind], params, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, BRIEF_TRIGGER[kind], params, 'hook');
   if (fired.ok) {
     rec.set('request_id', fired.id);
     app.save(rec);

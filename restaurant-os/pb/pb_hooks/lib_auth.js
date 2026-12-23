@@ -11,8 +11,8 @@
  *   token and, when a person switched in with their PIN, X-RO-Session
  *   (lib_devices). An op answers a device only when the catalog marks it
  *   `device: true`, or its perm is 'device'.
- * - Your AI agent presents the app's agent token (X-A2App-Token, compared
- *   with APP/.agent-token). It is a principal of its own: ctx.isAgent,
+ * - Your AI agent calls with a credential, which pages never hold. It is a
+ *   principal of its own: ctx.isAgent,
  *   ctx.member null. It reads everything except sealed values (and staff
  *   pay unless the owner allows it), never holds a PIN, never approves.
  *
@@ -97,17 +97,10 @@ function header(e, name) {
   }
 }
 
-/** True when the caller presents the app's agent token (constant-time compare). */
+/** True when your AI agent makes the call, one that a person approved included. */
 function isAgent(e) {
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (presented === '') return false;
-  let tok = '';
-  try {
-    tok = toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return false;
-  }
-  return tok !== '' && $security.equal(presented, tok);
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 /** True when the request was made on the restaurant's own computer, not through a shared link. */

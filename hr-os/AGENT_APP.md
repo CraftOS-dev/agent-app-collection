@@ -1333,7 +1333,7 @@ HR OS asks you for one piece of work; its params name the record (an id). Run op
 
 Generated from the catalog (`pb/pb_hooks/cat_*.js`, auto-discovered) by
 `node tools/gen.mjs` into `pb/pb_hooks/routes.pb.js`, `operations.json` and
-`frontend/src/app/lib/ops.gen.ts`; never edit those three by hand. 730
+`ui/src/app/lib/ops.gen.ts`; never edit those three by hand. 730
 operations (295 read, 411 write, 24 confirm with the PIN; 265 people only, 129 proposals, 58 deletions). Every op runs through
 `lib_ops.js`: caller (member token, or your AI agent by `X-A2App-Token`),
 permission (`perm`), parameters (unknown ones are refused with the nearest
@@ -1511,8 +1511,8 @@ Modules talk only through the contracts of BUILD_SPEC 3.5 (`lib_time.payInputs`,
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

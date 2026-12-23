@@ -3,7 +3,7 @@
  *
  *   pb/pb_hooks/routes.pb.js            one routerAdd per operation
  *   tools/operations.catalog.json       the catalog's own operation listing (operations.json is generated from it by tools/agent-app-migrate)
- *   frontend/src/app/lib/ops.gen.ts     the op names and methods for the UI
+ *   ui/src/app/lib/ops.gen.ts     the op names and methods for the UI
  *
  * It also checks the catalog: names, methods, permissions, parameter types,
  * and that every handler module exists and exports its function.
@@ -145,6 +145,6 @@ const tsLines = [
   'export type OpName = keyof typeof OPS;',
   '',
 ];
-writeFileSync(join(root, 'frontend', 'src', 'app', 'lib', 'ops.gen.ts'), tsLines.join('\n'));
+writeFileSync(join(root, 'ui', 'src', 'app', 'lib', 'ops.gen.ts'), tsLines.join('\n'));
 
 console.log(`${ops.length} operations (${ops.filter((o) => o.method === 'GET').length} GET, ${ops.filter((o) => o.method === 'POST').length} POST, ${ops.filter((o) => o.agent === 'propose').length} proposals, ${ops.filter((o) => o.destructive).length} destructive)${problems.length > 0 ? `; ${problems.length} problems` : ''}`);

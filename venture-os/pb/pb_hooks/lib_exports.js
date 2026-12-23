@@ -126,7 +126,7 @@ function collections(app) {
   return L('lib_util')
     .rows(app, "SELECT name FROM _collections WHERE name NOT LIKE '\\_%' ESCAPE '\\' ORDER BY name", { name: '' })
     .map((r) => r.name)
-    .filter((n) => SKIP[n] === undefined && n !== require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION);
+    .filter((n) => SKIP[n] === undefined && n !== require(`${__hooks}/agent_requests.js`).COLLECTION);
 }
 
 /** The records of one collection as plain objects (sealed fields dropped). */

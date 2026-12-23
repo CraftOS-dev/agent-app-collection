@@ -12,7 +12,7 @@ exports CSV and Excel files; a formula bar shows the selected cell's raw content
 There are no accounts: everyone who opens the app works on the same workbook.
 
 The screen is the unchanged V1 View. It talks to PocketBase through a fetch shim
-(`frontend/src/app/services/apiAdapter.ts`) that stores each sheet as one record
+(`ui/src/app/services/apiAdapter.ts`) that stores each sheet as one record
 of the `sheets` collection and computes every formula in the browser
 (`services/formula.ts`, a port of the V1 Python engine — no spreadsheet
 library). An AI agent works on the same workbook through the 26 operations
@@ -262,7 +262,7 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Gotchas (for whoever changes this app)
 
-- `lib_agent_formula.js`, `lib_agent_grid.js` and `lib_agent_csv.js` are ports of `frontend/src/app/services/formula.ts`, `utils/grid.ts` with `components/FindReplace.tsx`, and `utils/fileio.ts` with SheetJS 0.18.5's CSV code. Any change to those frontend files must be mirrored, or agents will see different values than people. The ports were checked side by side with the frontend code, in Node and inside PocketBase. Matches were exact for formulas, grid edits, find and replace, display and CSV export. CSV import matched except the date forms listed above.
+- `lib_agent_formula.js`, `lib_agent_grid.js` and `lib_agent_csv.js` are ports of `ui/src/app/services/formula.ts`, `utils/grid.ts` with `components/FindReplace.tsx`, and `utils/fileio.ts` with SheetJS 0.18.5's CSV code. Any change to those frontend files must be mirrored, or agents will see different values than people. The ports were checked side by side with the frontend code, in Node and inside PocketBase. Matches were exact for formulas, grid edits, find and replace, display and CSV export. CSV import matched except the date forms listed above.
 - `shown` cannot use `Intl` (the hooks runtime has none); `formatValue` in `lib_agent_grid.js` renders the en-US form the way `Intl.NumberFormat` does (shortest digits, half-away-from-zero rounding).
 - Cells are read with `JSON.parse(rec.getString('cells'))` so key order follows the stored JSON, as in the browser. Writes go through `JSON.parse(JSON.stringify(…))` so no `undefined` reaches PocketBase as `null`; stored cells stay byte-identical to a screen save.
 - Evaluation is whole-sheet, once per operation (as the browser does on every load): typical sheets answer in 30–50 ms, and a 5,000 × 10 sheet with 10,000 formulas takes 5–8 s.
@@ -271,8 +271,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

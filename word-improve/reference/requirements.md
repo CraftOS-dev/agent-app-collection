@@ -33,7 +33,7 @@ Approved by the user: 2026-11-11 — carried over from the published marketplace
 ### Product Perspective
 `authMode: none`. The app is single-user and has no sign-in. It serves on loopback only. manifest.json declares no integrations (`capabilities.integrations: []`), and the app calls no third-party service.
 
-It has no language model or API key of its own: generation goes to the host's model through `_craftbot_bridge.callLLM`. That model is CraftBot's when CraftBot launched the app, or the Agent App Framework bridge's (the harness's own model) when one runs.
+It has no language model or API key of its own: generation goes to the host's model through `craftbot.callLLM`. That model is CraftBot's when CraftBot launched the app, or the Agent App Framework bridge's (the harness's own model) when one runs.
 
 The person's screen asks the model only when `integrations.status` reports one: CraftBot's bridge, or a framework bridge that answers. The agent operations always ask the bridge.
 
@@ -135,7 +135,7 @@ One person polishing prose they wrote, a few paragraphs at a time, in occasional
 
   Input is pasted text. Output is the compiled text copied to the clipboard.
 - **Agent (A2App):** the modules and collections in AGENT_APP.md § Modules; operations exactly as declared in ## Operations Design. No other machine interface is offered to agents; the app's own screens call their own routes.
-- **Host services:** the host's language model through `_craftbot_bridge.callLLM`. That is CraftBot's bridge (`CRAFTBOT_BRIDGE_URL`/`CRAFTBOT_BRIDGE_TOKEN`) or the Agent App Framework bridge (`.a2app/bridge-llm.json`). The prompt carries the session's sentences and the mode's instruction.
+- **Host services:** the host's language model through `craftbot.callLLM`. That is CraftBot's bridge (`CRAFTBOT_BRIDGE_URL`/`CRAFTBOT_BRIDGE_TOKEN`) or the Agent App Framework bridge (`.a2app/bridge-llm.json`). The prompt carries the session's sentences and the mode's instruction.
 
 ## Out of Scope
 - More than one person: accounts, sign-in, sharing or roles.
@@ -160,9 +160,9 @@ One person polishing prose they wrote, a few paragraphs at a time, in occasional
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
-**The View** is the original Word Improve frontend, unchanged. Its controller calls V1 REST paths, and a fetch shim (`frontend/src/app/services/apiAdapter.ts`) answers them in the browser. The shim does all the domain work: splitting, the prompt, answer validation and stubs, merge rows, compile and word diff. It stores results through the PocketBase record API (`sessions`). It reaches the model through the app's routes `POST /api/ops/ai/generate` and `GET /api/ops/integrations/status` (`pb/pb_hooks/ops.pb.js`).
+**The View** is the original Word Improve frontend, unchanged. Its controller calls V1 REST paths, and a fetch shim (`ui/src/app/services/apiAdapter.ts`) answers them in the browser. The shim does all the domain work: splitting, the prompt, answer validation and stubs, merge rows, compile and word diff. It stores results through the PocketBase record API (`sessions`). It reaches the model through the app's routes `POST /api/ops/ai/generate` and `GET /api/ops/integrations/status` (`pb/pb_hooks/ops.pb.js`).
 
 **The agent operations** are served by these files:
 
@@ -170,7 +170,7 @@ PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `f
 - `lib_agent.js`: the operations;
 - `lib_agent_text.js`: a function-by-function port of the shim's engine.
 
-The generated `a2app_routes.pb.js` serves all of them to agents as `POST /api/ops/<name>`.
+The generated `operations.js` serves all of them to agents as `POST /api/ops/<name>`.
 
 Modules → navigation map:
 
@@ -182,14 +182,14 @@ Modules → navigation map:
 
 ## UI Design
 - **Design system.**
-  - **Tokens.** The app keeps its own V1 design system, the "CraftBot Browser Interface", in `frontend/src/app/styles/global.css`. Its CSS tokens are:
+  - **Tokens.** The app keeps its own V1 design system, the "CraftBot Browser Interface", in `ui/src/app/styles/global.css`. Its CSS tokens are:
     - colors: primary `#FF4F18`, a gray scale, and semantic success, warning, error and info;
     - fonts: Inter and JetBrains Mono, with a 12/13/14/16/18/20 px type scale;
     - spacing on a 4 px grid, and radii of 4, 6, 8 and 12 px;
     - the 150 ms base transition.
-  - **Themes.** `frontend/src/app/theme/themes.ts` adds host-selected themes (CraftBot, Normal, Ocean, Forest, Pastel, Custom), each in dark and light. CraftBot dark is the default.
+  - **Themes.** `ui/src/app/theme/themes.ts` adds host-selected themes (CraftBot, Normal, Ocean, Forest, Pastel, Custom), each in dark and light. CraftBot dark is the default.
   - **Components and icons.** Preset components (Button, Textarea, Select, Alert, Modal and others) are in `components/ui/index.tsx`, icons come from lucide-react, and toasts from react-toastify.
-  - **Kit.** The vendored agent-app kit 0.5.0 in `frontend/src/kit` (system-managed) supplies the shell: error boundary, theme bridge, console relay and the kit toaster.
+  - **Kit.** The vendored agent-app kit 0.5.0 in `ui/src/kit` (system-managed) supplies the shell: error boundary, theme bridge and the kit toaster.
 - **Layout.**
   - **Grid.** The page is a full-height two-column grid: a 220 px sidebar (180 px below 768 px) and the main area.
   - **Main area.** It holds the optional LLM warning, then either the centered new-session form (at most 720 px wide) or the open session. The session view is a header (title, mode, tone and variant tags, Rename and Delete), then the merge view, then the result pane.
@@ -314,11 +314,11 @@ Modules → navigation map:
   - **Data leaving the app.** The session's text leaves the app only to the host's language model through the bridge. The app stores no API keys.
   - **Credentials.** Runtime credentials (`.agent-token`, `.principal`, `.superuser`) are git-ignored and never shipped.
 - **Q17 Observability:**
-  - The kit's console relay ships browser `console.error`/`console.warn` and uncaught errors to `logs/frontend_console.log`, capped at 2 MB.
-  - A failed agent operation logs `[word-improve] agent op failed:`, and the toolkit adds `[handler-error] <METHOD> <path>: <message>` for uncaught handler errors.
+  -
+  - A failed agent operation logs `[word-improve] agent op failed:`, and the toolkit adds `<METHOD> <path> failed: <message>` for uncaught handler errors.
   - The adapter audits every agent call.
   - Health is `/api/_a2app`, the adapter's identity document.
-- **Q18 Version control:** commits are per app and per change ("Port word-improve Living UI to the V2 (PocketBase) platform"). `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`. The app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
+- **Q18 Version control:** commits are per app and per change ("Port word-improve Living UI to the V2 (PocketBase) platform"). `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`. The app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
 
 ### Conventions and overrides
 The published app is restated here unchanged, so these are standing decisions of the approved build, not new work. Revisit any of them when the app is next modified.
@@ -326,8 +326,8 @@ The published app is restated here unchanged, so these are standing decisions of
 - Q8 (focus management): the rename dialog does not trap focus, and the delete confirmation is the browser's native `confirm()`.
 - Q9 (narrow screens): the layout is desktop-first. Below 768 px the sidebar keeps 180 px and the main area narrows, and there is no phone layout.
 - Q11.2 (freshness): no realtime. The View refetches only after its own actions, so changes made elsewhere show after the session is reopened.
-- Q14.4 (one implementation per rule): the text engine exists twice, in `frontend/src/app/services/apiAdapter.ts` (the unchanged UI) and `pb/pb_hooks/lib_agent_text.js` (the agent operations). A parity test keeps them identical, and any change to one must be made to the other.
-- Q5 (model availability shown to the person): the person's screen asks the model only when `integrations.status` reports one (CraftBot's bridge, or a framework bridge that answers, probed and cached for 10 s). The agent operations always ask `_craftbot_bridge.callLLM`, so both get real rewrites under any harness that runs the bridge (AGENT_APP.md § Conventions).
+- Q14.4 (one implementation per rule): the text engine exists twice, in `ui/src/app/services/apiAdapter.ts` (the unchanged UI) and `pb/pb_hooks/lib_agent_text.js` (the agent operations). A parity test keeps them identical, and any change to one must be made to the other.
+- Q5 (model availability shown to the person): the person's screen asks the model only when `integrations.status` reports one (CraftBot's bridge, or a framework bridge that answers, probed and cached for 10 s). The agent operations always ask `craftbot.callLLM`, so both get real rewrites under any harness that runs the bridge (AGENT_APP.md § Conventions).
 - Mirrored global rules: none recorded for this app.
 
 ## Process Flows

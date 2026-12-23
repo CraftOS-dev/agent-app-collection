@@ -1,7 +1,7 @@
 // List t()/tn() calls evaluated at module load (not inside any function), per file.
-const ts = require(process.argv[2] + '/frontend/node_modules/typescript');
+const ts = require(process.argv[2] + '/ui/node_modules/typescript');
 const fs = require('fs'), path = require('path');
-const root = process.argv[2] + '/frontend/src/app';
+const root = process.argv[2] + '/ui/src/app';
 const out = [];
 function walk(d) { for (const n of fs.readdirSync(d)) { const p = path.join(d, n); if (fs.statSync(p).isDirectory()) { if (n !== 'i18n') walk(p); } else if (/\.tsx?$/.test(n)) scan(p); } }
 function scan(file) {

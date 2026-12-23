@@ -3,7 +3,7 @@
  * lib_agent.js: the logic behind the agent operations in agent_ops.pb.js.
  *
  * The View never calls this. Its own data layer is the browser shim
- * frontend/src/app/services/apiAdapter.ts: it turns the V1 UI's REST calls into
+ * ui/src/app/services/apiAdapter.ts: it turns the V1 UI's REST calls into
  * PocketBase record calls and computes streaks, rates, heatmap cells and the
  * dashboard in the browser. Each function here that the UI also has is a port
  * of that shim (or of the component it names), cited above the function, so an
@@ -16,14 +16,14 @@
 
 /* ------------------------------------------------------------ constants */
 
-// frontend/src/app/lib/icons.ts HABIT_COLORS: the only colours the UI can pick.
+// ui/src/app/lib/icons.ts HABIT_COLORS: the only colours the UI can pick.
 const HABIT_COLORS = [
   '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16', '#22C55E',
   '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9', '#3B82F6', '#6366F1',
   '#8B5CF6', '#A855F7', '#D946EF', '#EC4899', '#F43F5E', '#737373',
 ];
 
-// frontend/src/app/lib/icons.ts ICON_NAMES (sorted): the icon picker's 89 names.
+// ui/src/app/lib/icons.ts ICON_NAMES (sorted): the icon picker's 89 names.
 // habits.icon holds up to 40 characters (pb_migrations/1700000002), so all fit.
 const ICON_NAMES = [
   'Activity', 'AlarmClock', 'Apple', 'Ban', 'Banana', 'Bath', 'Bed', 'BellRing',

@@ -301,7 +301,7 @@ function buildDigest(app, user, windowDays) {
 
 function deliver(app, user, subject, text) {
   const u = require(`${__hooks}/lib_util.js`);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const channel = String(u.setting(app, 'digest_channel', 'in_app') || 'in_app');
   if (channel === 'email') {
     const email = user.getString('email');

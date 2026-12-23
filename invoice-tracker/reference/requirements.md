@@ -260,11 +260,11 @@ One person, the founder or an operations or finance person at a small company, o
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
-**What the View calls.** The View reads and writes the four collections directly with the PocketBase SDK (`frontend/src/app/services/ApiService.ts`), sending an attached PDF as a multipart upload. It computes every figure in the browser (`services/reports.ts` holds the shared calendar, month and year models and the currency rule), and it calls two routes of its own: `POST /api/ops/invoices/simulate-bill` (`pb/pb_hooks/ops.pb.js`) and `GET /api/invoices/<id>/download-pdf` (`pb/pb_hooks/records.pb.js`, which also deletes a workspace's records with it).
+**What the View calls.** The View reads and writes the four collections directly with the PocketBase SDK (`ui/src/app/services/ApiService.ts`), sending an attached PDF as a multipart upload. It computes every figure in the browser (`services/reports.ts` holds the shared calendar, month and year models and the currency rule), and it calls two routes of its own: `POST /api/ops/invoices/simulate-bill` (`pb/pb_hooks/ops.pb.js`) and `GET /api/invoices/<id>/download-pdf` (`pb/pb_hooks/records.pb.js`, which also deletes a workspace's records with it).
 
-**What agents call.** The agent operations are routed in `pb/pb_hooks/agent_ops.pb.js` at `/api/ops/<group>/<verb>`, with GET for reads and POST for writes. Their logic is in `pb/pb_hooks/lib_agent.js`, a server-side copy of the screens' writes and formulas. The generated `a2app_routes.pb.js` serves all 16 operations to agents as `POST /api/ops/<name>`.
+**What agents call.** The agent operations are routed in `pb/pb_hooks/agent_ops.pb.js` at `/api/ops/<group>/<verb>`, with GET for reads and POST for writes. Their logic is in `pb/pb_hooks/lib_agent.js`, a server-side copy of the screens' writes and formulas. The generated `operations.js` serves all 16 operations to agents as `POST /api/ops/<name>`.
 
 Modules → navigation map:
 
@@ -281,8 +281,8 @@ Tab order: Overview Dashboard, Active Subscriptions, Invoices & Receipts, Live I
 
 ## UI Design
 - **Design system:**
-  - **Kit:** the Living UI kit 0.5.0 is vendored in `frontend/src/kit` (system-managed). It supplies the shell, its error boundary, the toasts, the PocketBase client and the console relay.
-  - **Tokens:** the app's own stylesheet `frontend/src/app/styles.css` defines a fixed dark palette:
+  - **Kit:** the Living UI kit 0.5.0 is vendored in `ui/src/kit` (system-managed). It supplies the shell, its error boundary, the toasts, the PocketBase client.
+  - **Tokens:** the app's own stylesheet `ui/src/app/styles.css` defines a fixed dark palette:
     - backgrounds #0D0F12, #13171D and #1C2129;
     - text #F3F4F6, #9CA3AF and #6B7280;
     - primary #FF4F18;
@@ -418,7 +418,7 @@ Tab order: Overview Dashboard, Active Subscriptions, Invoices & Receipts, Live I
   - Agent operations read each collection in scope once per call and compute on the server.
   - No images are loaded besides icons, and no web font is loaded.
 - **Q11 Caching & freshness:**
-  - Static files: the built bundle has content-hashed asset names, and the document shell is served no-store (toolkit SPA header).
+  - Static files: the built bundle has content-hashed asset names, and the document shell is served no-cache (toolkit SPA header).
   - Data is not cached. The View re-reads everything every 10 s (polling; no realtime subscription) and keeps it in memory only.
   - Operation responses carry no cache headers.
 - **Q12 Data integrity:**
@@ -434,7 +434,7 @@ Tab order: Overview Dashboard, Active Subscriptions, Invoices & Receipts, Live I
   - Errors share PocketBase's `{ status, message }` shape.
   - Stack traces are never returned.
 - **Q14 Architecture:**
-  - The View is `frontend/src/app`: `AppController.ts` holds the state, `services/ApiService.ts` the data layer, `services/reports.ts` the shared figures (calendar, month and year models, currency rule), and `components/` the screens and the other formulas.
+  - The View is `ui/src/app`: `AppController.ts` holds the state, `services/ApiService.ts` the data layer, `services/reports.ts` the shared figures (calendar, month and year models, currency rule), and `components/` the screens and the other formulas.
   - Server logic is in `pb/pb_hooks/lib_agent.js` (the agent operations and simulate-bill, routed by `agent_ops.pb.js` and `ops.pb.js`) and `records.pb.js` (the PDF download route and the workspace delete hook).
   - The figures and write defaults therefore exist twice, in the View and in `lib_agent.js` (see ### Conventions and overrides).
   - Configuration is manifest.json and the toolkit launcher.
@@ -452,13 +452,13 @@ Tab order: Overview Dashboard, Active Subscriptions, Invoices & Receipts, Live I
   - Attached PDFs are stored in the app's own PocketBase file storage (PDF type only, up to 25 MB) and served on loopback only; the app sends no data to any outside service.
   - Runtime credentials (`.agent-token`, `.principal`, `.superuser`) are git-ignored.
 - **Q17 Observability:**
-  - The data layer logs failed loads and writes with `console.warn`, and the kit's console relay ships browser errors and warnings to `logs/frontend_console.log` (capped at 2 MB).
-  - Uncaught handler errors log `[handler-error] <METHOD> <path>: <message>`.
+  - The data layer logs failed loads and writes with `console.warn`.
+  - Uncaught handler errors log `<METHOD> <path> failed: <message>`.
   - Agent operation failures log `[invoice-tracker] agent operation failed: …`, and skipped feed rows log `[invoice-tracker] feed row not written …`.
   - Health is `/api/_a2app`.
 - **Q18 Version control:**
   - Commits are per app and per change ("invoice tracker living UI", "Update invoice-tracker to V2", "Migrate agent apps to match agent app framework standard").
-  - `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
   - The app builds from a clean checkout with the manifest pipeline (`install`, `build`, `start`).
 
 ### Conventions and overrides

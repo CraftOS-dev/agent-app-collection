@@ -96,7 +96,7 @@ an unreachable registry answers `unreachable` (502) and papers stay
 
 ### Text engine
 
-`engine/pdftext.mjs` runs pdf.js in Node (loaded from `frontend/node_modules`)
+`engine/pdftext.mjs` runs pdf.js in Node (loaded from `ui/node_modules`)
 with a watchdog. Output per item `[str, left, top, height, width, angle, eol]`;
 page text is each item's `str` plus "\n" after line ends; lines are stored
 too, so your AI agent anchors by `--lines "a-b"` (with `from_char` /
@@ -590,7 +590,7 @@ admin), agent rule (`allow`, `deny`, `propose`) and typed params. **After any
 catalog change run `node tools/gen.mjs`**: it validates the catalog (read ops
 are GET, confirm and admin ops deny the agent, `why` and `confirm` are
 reserved) and writes `pb/pb_hooks/routes.pb.js`, `operations.json` and
-`frontend/src/app/lib/ops.gen.ts`.
+`ui/src/app/lib/ops.gen.ts`.
 
 `lib_ops.js` dispatches every route: reads params (query, JSON or
 multipart), authenticates (`lib_auth.context`: the agent by `X-A2App-Token`,
@@ -670,7 +670,7 @@ Confinement: LaTeX's \openout writes any path and Tectonic has no switch against
 
 ### Frontend
 
-`frontend/src/app/`: `App.tsx` (lazy pages, providers), `pages/` (Home,
+`ui/src/app/`: `App.tsx` (lazy pages, providers), `pages/` (Home,
 Library, Paper, Reader, Projects, Project, Discover, Notes, Agent, Activity,
 Settings), `components/` (`ui.tsx` primitives, `home/ProjectCarousel.tsx`,
 `tasks/` (`TodoPanel.tsx` for Home and a project's Overview, `bits.tsx`: the round check, due words, priority flag), `Shell.tsx` rail and phone
@@ -682,8 +682,8 @@ live views, `router.ts` hash routes, `themeColors.ts`, `zip.ts`, `docx.ts`).
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

@@ -64,7 +64,7 @@ function openFor(app, kind, issue) {
 
 function fire(app, rec) {
   const k = KINDS[rec.getString('kind')];
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, k.trigger, {}, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, k.trigger, {}, 'hook');
   if (fired && fired.ok) {
     rec.set('request_id', String(fired.id));
     rec.set('status', 'asked');

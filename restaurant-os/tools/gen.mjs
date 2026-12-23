@@ -6,7 +6,7 @@
  *   tools/operations.catalog.json    the format-2 declarations tools/framework.mjs
  *                                    hands to tools/agent-app-migrate (operations.json
  *                                    of the framework app is generated from it)
- *   frontend/src/app/lib/ops.gen.ts  op names, methods and flags for the screens
+ *   ui/src/app/lib/ops.gen.ts  op names, methods and flags for the screens
  *
  * It checks the catalog on the way (BUILD_SPEC 3.1): names, methods, effects,
  * permissions (modules, levels, 'device'), the device flag, approval rules,
@@ -299,7 +299,7 @@ if (unknownDeliver.length > 0) {
 }
 writeFileSync(join(root, 'tools', 'operations.catalog.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-const tsDir = join(root, 'frontend', 'src', 'app', 'lib');
+const tsDir = join(root, 'ui', 'src', 'app', 'lib');
 mkdirSync(tsDir, { recursive: true });
 const flag = (op) => [op.device ? ', device: true' : '', op.approve ? `, approve: '${op.approve}'` : '', op.destructive ? ', destructive: true' : ''].join('');
 const tsLines = [

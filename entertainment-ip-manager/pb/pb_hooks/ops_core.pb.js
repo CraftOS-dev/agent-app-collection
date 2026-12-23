@@ -2,7 +2,7 @@
 /**
  * Core verbs: session check, meta, onboarding, summary, search, events and
  * deadlines on any record, rules test, calendar feed, digest and reports.
- * Every route has an operations.json entry (GET /api/_ops lists them).
+ * Every route has an operations.json entry.
  *
  * GOJA RULE: each handler runs in an isolated VM. require() every library
  * INSIDE the handler; file-scope helpers are invisible at request time.

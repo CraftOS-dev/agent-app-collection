@@ -4,7 +4,7 @@
 // pass covers the pages without ids (an empty database). Prints console errors and 5xx answers per page.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 
 const PORT = Number(process.env.PORT ?? 3189);

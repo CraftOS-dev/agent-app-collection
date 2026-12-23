@@ -5,8 +5,8 @@ Built 2026-11-12 on scratch port 3192 (mock bridge 3292). SPEC 3.1 (Home, five b
 ## Files (copied into APP)
 
 - `pb/pb_hooks/lib_home.js` (home.summary, the app.today block, the digest), `cat_home_core.js`, `events_home.js` (`today`, `settingsKeys.home.digest_time`), `cron_home.js`, `guide_home.js`.
-- `frontend/src/app/pages/home/` (`index.tsx`: route `/`, nav Home order 10, Settings section Digest order 75, Ctrl K "Ask your AI agent"; `HomePage.tsx`).
-- `frontend/src/app/components/home/` (`AskBar.tsx`, `Blocks.tsx` (Next, Deal flow, Funds and portfolio), `DigestSettings.tsx`, `types.ts`).
+- `ui/src/app/pages/home/` (`index.tsx`: route `/`, nav Home order 10, Settings section Digest order 75, Ctrl K "Ask your AI agent"; `HomePage.tsx`).
+- `ui/src/app/components/home/` (`AskBar.tsx`, `Blocks.tsx` (Next, Deal flow, Funds and portfolio), `DigestSettings.tsx`, `types.ts`).
 - `tools/dev/seed_demo.mjs` (the demo firm, through ops only).
 - `AGENT_APP.md` (assembled: kernel-core's frame plus one generated section per module).
 - `reference/tests/home/` (see Tests).

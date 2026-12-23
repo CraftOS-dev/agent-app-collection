@@ -181,7 +181,7 @@ function transcribe(app, id) {
 function writeNotes(app, id) {
   const lib = notesLib();
   const ai = require(`${__hooks}/lib_ai.js`);
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const rec = save(app, id, { notes_status: 'processing', notes_error: '' });
   if (rec === null) return;
   const fail = (message) => save(app, id, { notes_status: 'failed', notes_error: message });

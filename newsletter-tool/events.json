@@ -11,7 +11,8 @@
           "description": "The job (jobs.get --request <this>)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "issue_review_requested",
@@ -24,7 +25,8 @@
           "description": "The job (jobs.get --request <this>)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "delivery_requested",
@@ -37,7 +39,8 @@
           "description": "The job (jobs.get --request <this>)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "replies_check_requested",
@@ -50,7 +53,8 @@
           "description": "The job (jobs.get --request <this>)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "list_import_requested",
@@ -63,10 +67,8 @@
           "description": "The job (jobs.get --request <this>)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app app.guide`: the app's own manual. `app app.help --op <name>` lists an operation's parameters. The full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

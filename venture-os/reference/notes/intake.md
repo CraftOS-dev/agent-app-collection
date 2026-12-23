@@ -7,7 +7,7 @@ Built 2026-11-12. SPEC 7.6 end to end: every channel into one Inbox (Add deal dr
 - `pb/pb_migrations/1741002000_intake.js`: `scouts`, `intake_items`, `facts`, `passes` (every rule null).
 - `pb/pb_hooks/lib_intake.js` (items, add, list, card, verdicts, history, Next, search, timeline, today, events, CSV row), `lib_intake_triage.js` (triage ops, fact values and anchors), `lib_intake_pass.js` (pass, pass email, template, revisit), `lib_intake_mail.js` (Gmail sweep, intake settings view), `lib_intake_scouts.js`.
 - `pb/pb_hooks/cat_intake_items.js`, `cat_intake_triage.js`, `events_intake.js`, `cron_intake.js`, `guide_intake.js`.
-- `frontend/src/app/pages/intake/*`, `frontend/src/app/components/intake/*` (see Frontend).
+- `ui/src/app/pages/intake/*`, `ui/src/app/components/intake/*` (see Frontend).
 - `reference/tests/intake/` (t01 to t04, `seed.mjs`, `lib.mjs`, `ui.mjs`, `run_all.mjs`).
 
 ## Data model

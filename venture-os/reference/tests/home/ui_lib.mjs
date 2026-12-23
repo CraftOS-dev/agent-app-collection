@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMO, PORT } from './lib.mjs';
 
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 export const { chromium } = require('playwright-core');
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const OUT = process.env.VO_SHOTS ?? join(HERE, '..', 'shots');
