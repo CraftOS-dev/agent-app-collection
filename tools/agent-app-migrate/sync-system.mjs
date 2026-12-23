@@ -6,9 +6,8 @@
  *   node tools/agent-app-migrate/sync-system.mjs <app-folder> [...]   (or --all)
  *
  * The repository's counterpart of `agent-app <dir> toolkit-sync` for the copies
- * published here: run it after `toolkits/blueprint-pocketbase-kit` changes (its
- * adapter is maintained in the marketplace, in the kit's template), so every
- * published app ships the toolkit's current system files. App-owned files
+ * published here. The kit is frozen: its files come from the commit named in
+ * old-kit.mjs, so every published app ships the same ones. App-owned files
  * are never touched; manifest.json keeps its content and only its hash is
  * re-recorded.
  */
@@ -16,10 +15,11 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { recordCanon } from "./canon.mjs";
+import { oldKit } from "./old-kit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const marketplace = resolve(here, "..", "..");
-const kit = join(marketplace, "toolkits", "blueprint-pocketbase-kit");
+const kit = oldKit();
 const kitManifest = JSON.parse(readFileSync(join(kit, "a2app.toolkit.json"), "utf8"));
 
 let apps = process.argv.slice(2).filter((a) => !a.startsWith("--"));

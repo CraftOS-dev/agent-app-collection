@@ -34,14 +34,13 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildManual } from './manual.mjs';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The marketplace checkout: the folder this app is in, unless RO_MARKETPLACE names another.
 const marketplace = resolve(process.env.RO_MARKETPLACE || join(app, '..'));
 const migrate = join(marketplace, 'tools', 'agent-app-migrate', 'migrate.mjs');
-const kit = join(marketplace, 'toolkits', 'blueprint-pocketbase-kit');
 const require = createRequire(import.meta.url);
 const EN = String.fromCharCode(0x2013);
 const EM = String.fromCharCode(0x2014);
@@ -58,6 +57,8 @@ function undash(text) {
 }
 
 if (!existsSync(migrate)) throw new Error('No migrate tool at ' + migrate + ' (set RO_MARKETPLACE).');
+const { oldKit } = await import(pathToFileURL(join(marketplace, 'tools', 'agent-app-migrate', 'old-kit.mjs')));
+const kit = oldKit();
 
 const node = (script, args, cwd) => execFileSync(process.execPath, [script, ...(args || [])], { cwd: cwd || app, stdio: 'inherit' });
 
