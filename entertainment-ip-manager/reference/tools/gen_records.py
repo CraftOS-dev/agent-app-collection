@@ -1,4 +1,4 @@
-"""Generate frontend/src/app/lib/records.ts and enums.ts from the live schema.
+"""Generate ui/src/app/lib/records.ts and enums.ts from the live schema.
 
 Usage:
   1. Apply the migrations to a scratch database (pocketbase migrate up --dir <scratch>
@@ -12,7 +12,7 @@ import json, os, re, sys
 
 schema = json.load(open(sys.argv[1], encoding='utf-8'))
 app = sys.argv[2]
-out_dir = os.path.join(app, 'frontend', 'src', 'app', 'lib')
+out_dir = os.path.join(app, 'ui', 'src', 'app', 'lib')
 
 SKIP = {'_superusers', '_authOrigins', '_externalAuths', '_mfas', '_otps', 'agent_requests', '_a2app_settings'}
 NAMES = {

@@ -29,9 +29,9 @@ Approved by the user: 2026-11-11 — carried over from the published marketplace
 
 ### Product Perspective
 - **Access:** `authMode: none`. One person uses the app on their own machine with no sign-in. It serves on loopback only, and the collection rules are open (`''`).
-- **Integrations:** `manifest.json` declares none (`capabilities.integrations: []`). The app calls no outside service. The CraftBot bridge module (`_craftbot_bridge.js`) ships with the kit, but nothing in the app calls it.
+- **Integrations:** `manifest.json` declares none (`capabilities.integrations: []`). The app calls no outside service. The CraftBot bridge module (`craftbot.js`) ships with the kit, but nothing in the app calls it.
 - **How the View is built:** it is the original V1 frontend, unchanged.
-  - It talks to PocketBase through a client-side shim (`frontend/src/app/services/apiAdapter.ts`). The shim rebuilds V1's `/api/files*` and `/api/session` routes in the browser on top of the `nodes` and `sessions` collections.
+  - It talks to PocketBase through a client-side shim (`ui/src/app/services/apiAdapter.ts`). The shim rebuilds V1's `/api/files*` and `/api/session` routes in the browser on top of the `nodes` and `sessions` collections.
   - Every workspace rule (the path rules, folders on demand, folder contents moving and deleted with the folder, upload conflicts, the `.md` suffix) runs in that shim, with the path rules in `services/paths.ts`.
 - **The agent's side:** the operations in `pb/pb_hooks/agent_ops.pb.js` and `lib_agent.js` port the same rules to the server.
 - **What it deliberately is not:**
@@ -179,14 +179,14 @@ One person writing and organising markdown notes, on a desktop or laptop browser
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 - **The View** is the V1 frontend:
   - `App.tsx` mounts `MainView`;
   - `MainView` holds the tabs, the panel layout and the session restore;
   - `FolderPanel` is the explorer and its dialogs;
   - `TabBar`, `EditorPanel`, `PreviewPanel` and `PanelDivider` make up the rest of the page.
 - **The data layer:** `AppController.ts` calls V1's REST paths, and the fetch shim `services/apiAdapter.ts` answers them in the browser. The shim reads and writes the `nodes` and `sessions` collections through PocketBase's records API.
-- **Server-side code:** the only app logic on the server is the agent operations, with routes in `pb/pb_hooks/agent_ops.pb.js` (`/api/ops/files/<verb>`, `/api/ops/editor/tabs`) and logic in `lib_agent.js`. The generated `a2app_routes.pb.js` serves them to agents as `POST /api/ops/<name>`. `ops.pb.js` declares no routes.
+- **Server-side code:** the only app logic on the server is the agent operations, with routes in `pb/pb_hooks/agent_ops.pb.js` (`/api/ops/files/<verb>`, `/api/ops/editor/tabs`) and logic in `lib_agent.js`. The generated `operations.js` serves them to agents as `POST /api/ops/<name>`. `ops.pb.js` declares no routes.
 
 Modules → navigation map:
 
@@ -198,11 +198,11 @@ Modules → navigation map:
 There is no navigation: everything is on one page, and dialogs open over it.
 
 ## UI Design
-- **Design system:** the V1 "CraftBot Browser Interface" design system, in `frontend/src/app/styles/global.css`:
+- **Design system:** the V1 "CraftBot Browser Interface" design system, in `ui/src/app/styles/global.css`:
   - **Variables:** `--color-primary` #FF4F18 (orange accent), a grey scale, `--bg-*`, `--text-*` and `--border-*` roles, success, warning, error and info colors, Inter for text and JetBrains Mono for code (taken from the machine when installed; no font is bundled), a 12/13/14/16/18/20 px type scale, a 4 px spacing scale, 4–12 px radii, and 100/150/200 ms transitions.
   - **Theme presets:** `theme/themes.ts` (craftbot, normal, ocean, forest, pastel, custom; each dark and light) writes its variables onto `:root`.
   - **Components:** written once in `components/ui/index.tsx` (Button, Input, Modal, Card, Alert, Badge and others). Icons come from lucide-react, toasts from react-toastify, and markdown rendering from marked 12, sanitised with DOMPurify 3.
-  - **Kit:** the UI kit 0.5.0 vendored in `frontend/src/kit` (system-managed), supplies the `Shell` (error boundary, theme bridge, console relay) and its tokens through `app.css`. The app's own variables are not mapped onto the kit tokens.
+  - **Kit:** the UI kit 0.5.0 vendored in `ui/src/kit` (system-managed), supplies the `Shell` (error boundary, theme bridge) and its tokens through `app.css`. The app's own variables are not mapped onto the kit tokens.
 - **Layout:**
   - **Page:** a full-height page with a 36 px toolbar on top and a row of three panels below.
     - **Explorer:** a header "EXPLORER" with four icon buttons, then the tree. Rows are at least 24 px tall and indented 14 px per level.
@@ -313,7 +313,7 @@ There is no navigation: everything is on one page, and dialogs open over it.
   - **Agent side:** `files.list` reads paths only (no text), and each agent operation does one read of the tree plus its writes.
   - **Assets:** the bundle has no images and no web fonts.
 - **Q11 Caching & freshness:**
-  - **Static:** the built bundle has content-hashed asset names, and the document is served no-store by the toolkit's SPA header.
+  - **Static:** the built bundle has content-hashed asset names, and the document is served no-cache by the toolkit.
   - **Data:** nothing is cached beyond in-memory view state.
   - **Freshness:** the View has no realtime subscription and no polling.
     - The tree is re-read on load, after the person's own explorer actions, and when a folder is expanded.
@@ -328,14 +328,14 @@ There is no navigation: everything is on one page, and dialogs open over it.
   - **Path rules:** both sides refuse paths that break the path rules (C-11) or whose folder is a file, and a folder is never moved inside itself.
   - **Migrations:** `1700000000_init_workspace.js` builds both collections and `1700000001_sessions_updated.js` adds the session's `updated` autodate; they replay on a fresh database.
 - **Q13 API:**
-  - **The View:** calls only PocketBase's records API (through the shim) and `/api/_console`.
+  - **The View:** calls only PocketBase's records API (through the shim).
   - **The agent operations:** the app's own routes are GET for reads and POST for writes. Agents reach the same handlers through the adapter as `POST /api/ops/<name>`.
   - **Parameters:** read by the typed readers in `lib_agent.js`, which answer 400 naming the parameter.
   - **Errors:** PocketBase's shape `{ status, message, data? }`, with 400, 404 and 409 used for their meaning and 500 for the unexpected. `data` carries `code`, `conflicts` or `modified` where useful.
   - **Repeats:** `files.delete` is safe to repeat (`not_found`).
   - **Leaks:** stack traces are never returned.
 - **Q14 Architecture:**
-  - **Layers:** the UI is in `frontend/src/app/components`, and the data layer in `AppController.ts` and `services/apiAdapter.ts`. The agent's logic is in `pb/pb_hooks/lib_agent.js` and its routes in `agent_ops.pb.js`.
+  - **Layers:** the UI is in `ui/src/app/components`, and the data layer in `AppController.ts` and `services/apiAdapter.ts`. The agent's logic is in `pb/pb_hooks/lib_agent.js` and its routes in `agent_ops.pb.js`.
   - **Shared parts:** widgets exist once in `components/ui/index.tsx`.
   - **Duplication:** the workspace rules exist twice, in the shim and in `lib_agent.js` (### Conventions and overrides).
   - **Configuration:** in manifest.json and the toolkit's launcher.
@@ -347,19 +347,18 @@ There is no navigation: everything is on one page, and dialogs open over it.
 - **Q16 Security & privacy:**
   - **Access:** with `authMode: none` the collection rules are open (`""`), because the app is single-user and binds loopback.
   - **Adapter:** the framework adapter runs its host check, framing policy and credential checks before any app hook.
-  - **The app's own routes:** writes need a caller: the View, or the agent's `.agent-token` sent as `X-A2App-Token`.
+  - **The app's own routes:** writes need a caller: the View, or an agent credential (`X-A2App-Token`), which the adapter checks.
   - **Approval:** destructive operations need the person's approval through the adapter.
   - **The preview:** marked's HTML passes through DOMPurify before it reaches the page, so scripts, event handlers and `javascript:` links in a file never run (F-PRV-3).
   - **Rate limits:** the toolkit sets 300 requests per minute on `/api/ops/`.
   - **Data:** file text stays in `pb/pb_data` and is not logged.
   - **Credentials:** runtime credentials (`.agent-token`, `.principal`, `.superuser`) are git-ignored and never shipped.
 - **Q17 Observability:**
-  - **Server logs:** the agent operations log `[markdown-tool] agent operation failed: <message>` for 5xx errors. The toolkit adds `[handler-error] <METHOD> <path>: <message>` for uncaught handler errors.
-  - **Browser logs:** the kit's console relay ships browser errors and warnings to `logs/frontend_console.log`.
+  - **Server logs:** the agent operations log `[markdown-tool] agent operation failed: <message>` for 5xx errors. The toolkit adds `<METHOD> <path> failed: <message>` for uncaught handler errors.
   - **Health:** `/api/_a2app`, the adapter's identity document.
 - **Q18 Version control:**
   - **Commits:** per app and per change.
-  - **Ignored:** `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - **Ignored:** `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
   - **Clean build:** the app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
 
 ### Conventions and overrides

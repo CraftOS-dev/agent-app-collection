@@ -29,7 +29,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-24 (F-EXP-1): Markdown export of a board (`lib_export.js`, `boards.export`).
 - [x] T-25 (F-AGT-6, F-AGT-7): the minute job `rb_agent` that re-asks waiting work and settles work the agent left (4 quiet minutes or 20 minutes) (`lib_agent.js`, `hooks.pb.js`).
 - [x] T-26 (F-AGT-8): record hooks for links, tags and colors that hold for every writer (`lib_rules.js`, `hooks.pb.js`).
-- [x] T-27 (F-AGT-1, F-AGT-2, F-AGT-3, F-AGT-9): the 43 operations in `operations.json`, served to agents by `a2app_routes.pb.js` through the same handlers the View calls; `app.guide`, `summary.home`, `cards.preview` and file paths for the agent; destructive operations through the adapter's approval (`lib_guide.js`, `lib_summary.js`, `lib_unfurl.js`).
+- [x] T-27 (F-AGT-1, F-AGT-2, F-AGT-3, F-AGT-9): the 43 operations in `operations.json`, served to agents by `operations.js` through the same handlers the View calls; `app.guide`, `summary.home`, `cards.preview` and file paths for the agent; destructive operations through the adapter's approval (`lib_guide.js`, `lib_summary.js`, `lib_unfurl.js`).
 
 ## Verification
 - [x] Framework-files check (`validateFrameworkFiles` of the Agent App CLI) reports no problems for manifest.json, operations.json, AGENT_APP.md, reference/requirements.md and reference/tasks.md.

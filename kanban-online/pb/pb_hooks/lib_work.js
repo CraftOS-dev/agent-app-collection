@@ -85,7 +85,7 @@ function fireIfNeeded(app) {
   const newest = waiting.newest;
   // Already told about all of it: only remind after a while if it is still waiting.
   if (last > 0 && newest <= last && Date.now() - last < REMIND_MINUTES * 60000) return { fired: false, reason: 'already asked' };
-  const trig = require(`${__hooks}/_triggers_lib.js`);
+  const trig = require(`${__hooks}/agent_requests.js`);
   const res = trig.fire(app, 'work_waiting', {}, 'hook');
   if (res && res.ok) {
     app.store().set('kb_work_fired_at', Date.now());

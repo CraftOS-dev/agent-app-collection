@@ -11,7 +11,8 @@
           "description": "Id of the app's agent request record"
         }
       },
-      "cooldownSeconds": 300
+      "cooldownSeconds": 300,
+      "perHour": 30
     },
     {
       "type": "documents_waiting",
@@ -24,7 +25,8 @@
           "description": "Id of the app's agent request record"
         }
       },
-      "cooldownSeconds": 20
+      "cooldownSeconds": 20,
+      "perHour": 30
     },
     {
       "type": "order_send_requested",
@@ -42,10 +44,8 @@
           "description": "The purchase order to send (its id)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

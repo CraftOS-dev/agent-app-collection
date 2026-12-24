@@ -4,7 +4,7 @@
  *
  * Every operation does exactly what a person can do (or see) in the app's
  * own screens, with the same data shape the UI stores in resume_state.data.
- * Each ported rule cites its UI source (paths relative to frontend/src/app).
+ * Each ported rule cites its UI source (paths relative to ui/src/app).
  *
  * How the UI stores a resume (context/ResumeContext.tsx):
  *   - On load, every resume_state record whose data has a `personal` object

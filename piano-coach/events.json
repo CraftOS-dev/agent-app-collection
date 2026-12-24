@@ -16,7 +16,8 @@
           "description": "Id of the person's message"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "session_review",
@@ -34,10 +35,8 @@
           "description": "Id of the session to review"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

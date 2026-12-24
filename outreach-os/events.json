@@ -21,7 +21,8 @@
           "description": "Comma-separated ids of the people to screen (1 to 10)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "prepare_people",
@@ -49,7 +50,8 @@
           "description": "Emails to write for each person: the first email and its follow-ups (1 to 4)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "find_people",
@@ -80,7 +82,8 @@
           "description": "true: the last finds came back empty; widen or adjust the criteria first"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "redraft_email",
@@ -103,7 +106,8 @@
           "description": "What to change, in the person's words (at most 500 characters)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "handle_replies",
@@ -121,7 +125,8 @@
           "description": "Comma-separated ids of the replies of one outreach (1 to 5)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "plan_outreach",
@@ -143,7 +148,8 @@
           "description": "all (default) or sample_email: rewrite only the Brief sample email"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "review_results",
@@ -161,10 +167,8 @@
           "description": "The outreach (its id)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

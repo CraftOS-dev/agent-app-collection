@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
  * The totals engine: pure integer arithmetic on minor units, no records.
- * The counter's screen runs the same rules (frontend/src/app/lib/calc.ts),
+ * The counter's screen runs the same rules (ui/src/app/lib/calc.ts),
  * so the total a cashier sees is the total the sale records; finalize
  * re-computes it here and refuses a sale whose total changed underneath.
  *

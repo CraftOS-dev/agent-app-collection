@@ -1,6 +1,6 @@
 // Run every intake test in order (each starts from a fresh scratch database).
 // Env: VO_APP (scratch app dir, default ../app), VO_PORT (default 3185). t04 needs the built frontend
-// (npm run build --prefix frontend) and playwright-core.
+// (npm run build --prefix ui) and playwright-core.
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

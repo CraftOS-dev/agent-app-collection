@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const BASE = `http://127.0.0.1:${process.env.VO_PORT ?? 3188}/`;
 const seed = JSON.parse(readFileSync(join(HERE, 'seed.json'), 'utf8'));

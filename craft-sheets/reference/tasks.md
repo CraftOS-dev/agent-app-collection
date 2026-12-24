@@ -29,7 +29,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-24 (F-IO-1): import of CSV, XLSX and XLS as one new sheet per worksheet, with formulas kept and 5,000 × 256 limits (`importWorkbook`, `worksheetToSheetInput` in `utils/fileio.ts`).
 - [x] T-25 (F-IO-2): CSV export of the open sheet's values and Excel export of the whole workbook with formulas, values and column widths (`exportSheet`, `exportWorkbook`).
 - [x] T-26 (F-UND-1): undo and redo of whole-sheet snapshots, 50 deep, from the toolbar and keyboard (`MainView.tsx`).
-- [x] T-27 (F-AGT-1, F-AGT-9): the 26 operations in `operations.json` (`agent_ops.pb.js`, served to agents by `a2app_routes.pb.js`), with `app.guide` for the conventions.
+- [x] T-27 (F-AGT-1, F-AGT-9): the 26 operations in `operations.json` (`agent_ops.pb.js`, served to agents by `operations.js`), with `app.guide` for the conventions.
 - [x] T-28 (F-AGT-2): `cells.read` and `sheets.get` on a server port of the formula engine (`lib_agent_formula.js`) and of the display formatting, rendered en-US (`lib_agent_grid.js`). Values were checked equal to `formula.ts` on 1,729 test sheets.
 - [x] T-29 (F-AGT-3): every write runs the port of the matching `grid.ts` or `FindReplace.tsx` function in one transaction. It stores the sheet as the adapter would, and returns before and after (`lib_agent.js`, `lib_agent_grid.js`).
 - [x] T-30 (F-AGT-4): `sheets.import-csv` and `sheets.export-csv` on a port of `fileio.ts` with SheetJS 0.18.5's CSV reading and writing. On import, only ISO-like dates become date numbers (`lib_agent_csv.js`).

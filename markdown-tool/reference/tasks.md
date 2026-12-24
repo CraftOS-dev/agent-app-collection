@@ -53,7 +53,7 @@ Every task cites what it implements. These features already exist in the publish
   - `files.read`: `.md` only, with `modified` and `open_in_editor`;
   - `editor.tabs`: the stored tabs, with whether each file still exists.
   
-  The generated `a2app_routes.pb.js` serves every operation as `POST /api/ops/<name>`.
+  The generated `operations.js` serves every operation as `POST /api/ops/<name>`.
 - [x] T-17 (F-AGT-3, F-AGT-4): agent writes `files.create`, `files.write`, `files.upload`, `files.upload-overwrite`, `files.rename`, `files.move` and `files.delete`.
   - They port `handleCreateItem`, `handleWriteFile`, `handleUpload`, `handleRenameItem`, `handleDeleteItem` and `ensureDirs`, plus the tab bookkeeping of `handleFileRenamed` and `closeTab`.
   - Each multi-record change runs in one transaction.

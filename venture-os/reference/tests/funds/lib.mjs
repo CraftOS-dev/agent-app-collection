@@ -150,7 +150,7 @@ export async function fileBytes(api, name, params, email) {
 let _pdfjs = null;
 /** The text of a PDF (every page), read with pdf.js from the app's frontend packages. */
 export async function pdfText(bytes) {
-  if (_pdfjs === null) _pdfjs = await import('file:///' + join(APP, 'frontend', 'node_modules', 'pdfjs-dist', 'legacy', 'build', 'pdf.mjs').replace(/\\/g, '/'));
+  if (_pdfjs === null) _pdfjs = await import('file:///' + join(APP, 'ui', 'node_modules', 'pdfjs-dist', 'legacy', 'build', 'pdf.mjs').replace(/\\/g, '/'));
   const doc = await _pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, verbosity: 0 }).promise;
   let out = '';
   for (let i = 1; i <= doc.numPages; i++) {

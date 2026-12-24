@@ -3,9 +3,9 @@
  * Craft Sheets grid helpers — server-side port for agent operations.
  *
  * PORT OF:
- *   - frontend/src/app/utils/grid.ts (A1 refs, every structural mutation the
+ *   - ui/src/app/utils/grid.ts (A1 refs, every structural mutation the
  *     View performs, autofill, paste, selection refs, display formatting);
- *   - frontend/src/app/components/FindReplace.tsx (replaceOccurrences and the
+ *   - ui/src/app/components/FindReplace.tsx (replaceOccurrences and the
  *     match list).
  * Every mutation is pure (returns a new sheet object), exactly like grid.ts, and
  * produces the same `cells` / `columns` / `rowHeights` shapes the View writes.

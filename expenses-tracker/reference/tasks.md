@@ -32,7 +32,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-27 (F-IMP-1, F-IMP-2, F-IMP-3): CSV import with data-derived detection of delimiter, header, columns, date layout, decimal mark and spending sign. The preview gives counts and first rows, nothing is written before Import, and duplicates are skipped by `dedupe_key` (`lib_csv.js`, `lib_import.js`).
 - [x] T-28 (F-IMP-4, F-IMP-5): past imports with Undo (`import.undo`), and CSV export of any range (`export.csv`).
 - [x] T-29 (F-SET-1, F-SET-2): Settings: home currency switch with the "Switch to <code>?" confirmation and rescaling of minor units, plus the dark "Let your AI agent do it" card.
-- [x] T-30 (F-AGT-1, F-AGT-2, F-AGT-7): the 38 operations in `operations.json`, served to agents by `a2app_routes.pb.js` through the same handlers the View calls. `app.guide` gives conventions and recipes, and destructive operations go through the adapter's approval.
+- [x] T-30 (F-AGT-1, F-AGT-2, F-AGT-7): the 38 operations in `operations.json`, served to agents by `operations.js` through the same handlers the View calls. `app.guide` gives conventions and recipes, and destructive operations go through the adapter's approval.
 - [x] T-31 (F-AGT-3): record hooks hold the expense rules (`checkRecord`) and category icon rules for every writer (`hooks.pb.js`).
 
 ## Verification

@@ -7,7 +7,7 @@ Built 2026-11-12 by the portfolio builder (scratch `SCR/portfolio/app`, port 318
 - `pb/pb_migrations/1741006000_portfolio.js`: holdings, rounds, securities, ownership, kpi_defs (seeded: revenue, arr, mrr, gross_margin, net_burn, cash, runway computed, headcount, customers, nrr), updates, kpi_values, requests, alerts, asks, board_meetings. Every rule null.
 - `pb/pb_hooks/lib_portfolio.js` (positions, invest flow, the committee gate, SAFE preview and conversion, pro rata, contracts holdingsOf, kpiSeries, runway, search, timeline, holdings import), `lib_portfolio_kpi.js` (definitions, values, staging and verification, series, runway, the Portfolio list, alerts, KPI import), `lib_portfolio_updates.js` (requests, updates and the Gmail sweep, asks, board meetings, Next items, timeline items).
 - `pb/pb_hooks/cat_portfolio_positions.js`, `cat_portfolio_kpis.js`, `cat_portfolio_work.js`, `events_portfolio.js`, `cron_portfolio.js`, `guide_portfolio.js`.
-- `frontend/src/app/pages/portfolio/` (index, PortfolioPage, RequestDialog, CompanyPage, Overview, Updates, Holdings, Asks, BoardTab, AddUpdate, Investment, Settings, types) and `frontend/src/app/components/portfolio/` (kit, cards).
+- `ui/src/app/pages/portfolio/` (index, PortfolioPage, RequestDialog, CompanyPage, Overview, Updates, Holdings, Asks, BoardTab, AddUpdate, Investment, Settings, types) and `ui/src/app/components/portfolio/` (kit, cards).
 - Tests `reference/tests/portfolio/` (see its README).
 
 ## Operations (38) and agent rules

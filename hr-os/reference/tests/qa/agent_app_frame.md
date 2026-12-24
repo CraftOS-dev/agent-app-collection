@@ -67,7 +67,7 @@ operations.
 
 Generated from the catalog (`pb/pb_hooks/cat_*.js`, auto-discovered) by
 `node tools/gen.mjs` into `pb/pb_hooks/routes.pb.js`, `operations.json` and
-`frontend/src/app/lib/ops.gen.ts`; never edit those three by hand. Every op
+`ui/src/app/lib/ops.gen.ts`; never edit those three by hand. Every op
 runs through `lib_ops.js`: caller (member token, or your AI agent by
 `X-A2App-Token`), permission (`perm`), parameters, the approval PIN for
 `effect: 'confirm'`, proposal or run, audit, JSON answer, realtime signal.
@@ -106,11 +106,11 @@ triggers" in AGENT_APP.md (built by `build_agent_app.mjs` with
 ## Ownership map
 
 - Kernel (kernel-backend): `manifest.json`, `pb/pb_migrations/17300000xx`, `1730000100_people.js`, `pb/pb_hooks/hooks.pb.js`, `ops.pb.js`, `lib_util`, `lib_money`, `lib_auth`, `lib_ops`, `lib_catalog`, `lib_bus`, `lib_audit`, `lib_settings`, `lib_org`, `lib_calendar`, `lib_people`, `lib_seal`, `lib_approvals`, `lib_proposals`, `lib_agent`, `lib_notify`, `lib_search`, `lib_files`, `lib_guide`, `lib_countries`, `lib_fx`, `lib_events`, `events_kernel.js`, `guide_kernel.js`, `cat_app_*`, `cat_org_*`, `cat_people_*`, `cat_admin_*`, `cat_inbox_*`, `tools/gen.mjs`, `tools/gen_triggers.mjs`, `triggers.json`, `tools/dev/*`, this frame.
-- Kernel frontend: `frontend/src/app/` shell, `lib/*` (except `ops.gen.ts`), `components/ui.tsx`, `pages/{setup,auth,settings,people,inbox}`, `pages/print/index.tsx`, `i18n/kernel.en.ts`.
+- Kernel frontend: `ui/src/app/` shell, `lib/*` (except `ops.gen.ts`), `components/ui.tsx`, `pages/{setup,auth,settings,people,inbox}`, `pages/print/index.tsx`, `i18n/kernel.en.ts`.
 - Engine: `lib_expr.js`, `lib_engine.js`, `lib_packcheck.js`, `packs/generic.js`, `tools/packs/*`, `reference/ENGINE.md`.
 - Packs: `packs/<cc>*.js`, `data/countries/<cc>.js`.
-- Modules (time, leave, expenses, payroll, hiring, lifecycle, performance, home-reports): their migration range, `lib_<module>*.js`, `cat_<module>_*.js`, `events_<module>.js`, `cron_<module>.js`, `guide_<module>.js`, `frontend/src/app/pages/<module>/`, `components/<module>/`, `i18n/<module>.en.ts`.
-- System-managed (never edit): `frontend/src/kit/`, `frontend/src/config.gen.ts`, `pb/pb_hooks/_*.js`.
+- Modules (time, leave, expenses, payroll, hiring, lifecycle, performance, home-reports): their migration range, `lib_<module>*.js`, `cat_<module>_*.js`, `events_<module>.js`, `cron_<module>.js`, `guide_<module>.js`, `ui/src/app/pages/<module>/`, `components/<module>/`, `i18n/<module>.en.ts`.
+- System-managed (never edit): `ui/src/kit/`, `ui/src/config.gen.ts`, `pb/pb_hooks/_*.js`.
 - Secrets in the app folder, never in the database or a backup of `pb_data`: `.agent-token` (platform), `.superuser` (platform), `.seal-key` (made at first boot; without it sealed numbers cannot be read).
 
 ## Modules

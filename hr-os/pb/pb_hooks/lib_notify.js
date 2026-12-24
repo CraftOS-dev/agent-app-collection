@@ -64,7 +64,7 @@ function sendPending(app) {
   const util = u();
   const rows = util.findMany(app, 'notifications', "email = 'pending'", 'created', 20);
   if (rows.length === 0) return 0;
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const s = require(`${__hooks}/lib_settings.js`).row(app);
   let sent = 0;
   for (const r of rows) {

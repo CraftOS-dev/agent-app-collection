@@ -76,8 +76,8 @@ Every operation and every collection an agent can reach belongs to one module. `
 ### Where things live
 
 - `pb/pb_hooks/ops.pb.js`: the app's own routes (`/api/ops/<kebab-name>`): onboarding, member access, Journey auto-check, stage recompute and advance, workflows, the three AI assists, and the daily cron. `lib_company.js`: vocabulary packs, Journey templates, module matrix, process templates, and the auto-check, stage, attention-sweep and digest engines.
-- `pb/pb_hooks/agent_ops.pb.js` + `lib_agent.js`: the agent operations (reads that compute each screen's figures, writes that mirror the screens). `access.pb.js`: the sign-up guard. `cache_control.pb.js`: no-store on the page shell. `a2app_routes.pb.js`: the generated `POST /api/ops/<name>` aliases.
-- `frontend/src/app/App.tsx`: hash routes, access and module gating. `components/Sidebar.tsx`, `ActivateGate.tsx`, `PendingApproval.tsx`; `pages/*.tsx` one per screen; `components/ui.tsx` (shared widgets), `viz.tsx` (Home charts and calendar), `RoadmapCanvas.tsx` + `NodeGraph.tsx`, `NoteEditor.tsx` (TipTap Markdown); `lib/useCompany.ts` (company, vocabulary, modules, date helpers), `useAuth.ts`, `ops.ts`, `export.ts`, `types.ts`; `theme.css` (the Command Center look).
+- `pb/pb_hooks/agent_ops.pb.js` + `lib_agent.js`: the agent operations (reads that compute each screen's figures, writes that mirror the screens). `access.pb.js`: the sign-up guard. `operations.js`: the generated `POST /api/ops/<name>` aliases.
+- `ui/src/app/App.tsx`: hash routes, access and module gating. `components/Sidebar.tsx`, `ActivateGate.tsx`, `PendingApproval.tsx`; `pages/*.tsx` one per screen; `components/ui.tsx` (shared widgets), `viz.tsx` (Home charts and calendar), `RoadmapCanvas.tsx` + `NodeGraph.tsx`, `NoteEditor.tsx` (TipTap Markdown); `lib/useCompany.ts` (company, vocabulary, modules, date helpers), `useAuth.ts`, `ops.ts`, `export.ts`, `types.ts`; `theme.css` (the Command Center look).
 
 ### External data
 
@@ -268,8 +268,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

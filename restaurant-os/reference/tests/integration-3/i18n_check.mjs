@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const [app, ...files] = process.argv.slice(2);
-const dir = join(app, 'frontend', 'src', 'app', 'i18n');
+const dir = join(app, 'ui', 'src', 'app', 'i18n');
 const EN = {};
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.en.ts'))) {
   const txt = readFileSync(join(dir, f), 'utf8').replace(/^[\s\S]*?export default/, 'return').replace(/as const;\s*$/, ';');

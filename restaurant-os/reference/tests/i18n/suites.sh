@@ -25,7 +25,7 @@ hooks() {
   for h in $HOOKS; do rm -f "$APP/pb/pb_hooks/$h"; done
   mock_off
   node "$T/channels/prep.mjs" "$APP" --undo > /dev/null
-  rm -rf "$APP/frontend/src/app/pages/scratchfloor"
+  rm -rf "$APP/ui/src/app/pages/scratchfloor"
   local H="$T/$1/testhooks"
   [ "$1" = "integration-1" ] && H="$T/integration-1/hooks/integration-1"
   [ "$1" = "integration-2" ] && H="$T/integration-2/hooks"

@@ -11,7 +11,8 @@
           "description": "Id of the app's agent request record"
         }
       },
-      "cooldownSeconds": 20
+      "cooldownSeconds": 20,
+      "perHour": 30
     },
     {
       "type": "bank_lines_waiting",
@@ -29,7 +30,8 @@
           "description": "The bank account whose lines arrived"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "question_asked",
@@ -47,7 +49,8 @@
           "description": "The question to answer"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "reorder_review",
@@ -60,7 +63,8 @@
           "description": "Id of the app's agent request record"
         }
       },
-      "cooldownSeconds": 300
+      "cooldownSeconds": 300,
+      "perHour": 30
     },
     {
       "type": "collections_requested",
@@ -83,7 +87,8 @@
           "description": "True when the app's hourly \"Chase overdue invoices\" routine asked, not a person: write the reminders as notes for a person to send, and send nothing"
         }
       },
-      "cooldownSeconds": 600
+      "cooldownSeconds": 600,
+      "perHour": 30
     },
     {
       "type": "doc_send_requested",
@@ -101,7 +106,8 @@
           "description": "The document to send (its id)"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "close_review_requested",
@@ -119,10 +125,8 @@
           "description": "The month to close, YYYY-MM"
         }
       },
-      "cooldownSeconds": 60
+      "cooldownSeconds": 60,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

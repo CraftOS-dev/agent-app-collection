@@ -58,7 +58,7 @@ Rules: hooks only (never the frontend), always a `timeout`, non-200 is a clean e
 
 ### Live data (every view follows agent writes)
 
-Anything written by anyone, including CraftBot or another agent through the REST API or the operations, shows on open pages without a refresh. `frontend/src/app/lib/live.ts` is the only way views load data:
+Anything written by anyone, including CraftBot or another agent through the REST API or the operations, shows on open pages without a refresh. `ui/src/app/lib/live.ts` is the only way views load data:
 
 - `useCollection` (import it from `lib/live.ts`, never from the kit directly): the kit's realtime list plus subscriptions to every collection its `expand` reads.
 - `useLiveAsync(fn, deps, sources)`: computed views (Today summary, renewal forecast, coverage, matter info, copyright terms) re-run quietly when a source collection changes.
@@ -79,7 +79,6 @@ A new view that loads data must use one of these and list the collections it rea
 - `lib_reports.js` summary, search, forecast, coverage, reports, CSV import
 - `ip_system.pb.js` record hooks, audit hooks, crons (hourly reminders/digest, daily office sync, 3-hourly FX, monthly JP holidays + JPO keep-alive)
 - `ops.pb.js` every declared operation
-- `cache_control.pb.js` no-store on the SPA shell
 
 Goja rules that bite here: require libs inside every callback; read JSON fields with `u.j(record, field, fallback)` (record.get returns bytes); no destructuring or `for..of Object.entries`; hooks must never mention the agent request queue collection by name.
 
@@ -283,7 +282,7 @@ Help an inventor structure an invention disclosure in this IP Manager app. 1) Re
 
 ### Notes
 
-Declared in `operations.json`; discoverable at `GET /api/_ops`. All are `POST /api/ops/<path>` except `meta` (GET), `calendar.ics` (GET `/api/ics/{token}`) and `session.check` (GET `/api/session/check`, token in `X-Session-Token`, always 200; App.tsx awaits it before the kit's login gate mounts so a session from another database is dropped without 401s).
+Declared in `operations.json`. All are `POST /api/ops/<path>` except `meta` (GET), `calendar.ics` (GET `/api/ics/{token}`) and `session.check` (GET `/api/session/check`, token in `X-Session-Token`, always 200; App.tsx awaits it before the kit's login gate mounts so a session from another database is dropped without 401s).
 
 - Portfolio: `meta`, `onboarding.complete`, `portfolio.summary`, `portfolio.search`, `properties.coverage`, `works.copyright-term`
 - Matters: `matters.preview-event`, `matters.record-event`, `matters.regenerate`, `matters.info`, `matters.lookup`, `matters.import-office`, `matters.sync`, `matters.national-phase`
@@ -303,8 +302,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

@@ -159,14 +159,14 @@ One person who needs to extract or chunk pages out of PDFs without uploading the
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
 The View is the app's original screens, kept unchanged: `MainView`, `Sidebar`, `DropZone`, `ThumbnailGrid`, `SplitControls` and `SplitHistory`, with `AppController` holding the state and `ApiService` making the calls. `services/apiAdapter.ts` patches `window.fetch` and answers their requests in the browser:
 - the page count and thumbnails with pdf.js;
 - the parts with pdf-lib, and the ZIP with JSZip;
 - records through PocketBase's collection API (`pdfs`, `split_jobs`).
 
-Agents reach the same records through `pb/pb_hooks/agent_ops.pb.js` and `lib_agent.js` (`/api/ops/<group>/<verb>`). The generated `a2app_routes.pb.js` serves those handlers to A2App as `POST /api/ops/<name>`.
+Agents reach the same records through `pb/pb_hooks/agent_ops.pb.js` and `lib_agent.js` (`/api/ops/<group>/<verb>`). The generated `operations.js` serves those handlers to A2App as `POST /api/ops/<name>`.
 
 Modules → navigation map (one screen, no routes):
 
@@ -178,14 +178,14 @@ Modules → navigation map (one screen, no routes):
 
 ## UI Design
 - **Design system:**
-  - **Tokens.** The app's own tokens live in `frontend/src/app/styles/global.css`, "Living UI Design System, based on CraftBot Browser Interface". They cover:
+  - **Tokens.** The app's own tokens live in `ui/src/app/styles/global.css`, "Living UI Design System, based on CraftBot Browser Interface". They cover:
     - the orange primary (`--color-primary` #FF4F18, hover #E64515, light and subtle tints);
     - semantic colors, a gray scale, background, text and border roles;
     - the `--space-*` spacing, radii and font sizes;
     - shadows, 100 and 150 ms transitions, and Inter with a system sans fallback.
   - **Themes.** `theme/themes.ts` applies one of six theme variants as `:root` variables: craftbot, normal, ocean, forest, pastel and custom, each dark or light.
   - **Components.** Preset `Button` (primary and ghost), `Input` and `Spinner` come from `components/ui`. Icons are lucide-react. Toasts are react-toastify with its colored theme.
-  - **Kit.** The UI kit (`frontend/src/kit`, system-managed) supplies the Shell (error boundary, console relay) and the tokens in `app.css`.
+  - **Kit.** The UI kit (`ui/src/kit`, system-managed) supplies the Shell (error boundary) and the tokens in `app.css`.
   - **Styling.** The screens style themselves with inline styles over the app's tokens.
 - **Layout:** full height, two panes.
   - **Sidebar.** 280 px wide (48 px collapsed) on the secondary background, with a right border.
@@ -293,12 +293,12 @@ Modules → navigation map (one screen, no routes):
   - **PDF content** never leaves the machine.
   - **Agent uploads** read only an absolute `.pdf` path whose file starts with `%PDF`.
 - **Q17 Observability:**
-  - **Browser.** The kit's console relay writes browser warnings and errors to `logs/frontend_console.log`, capped at 2 MB.
+  - **Browser.**
   - **Agent operations.** 5xx errors log `[pdf-splitter] agent operation failed:`, and the toolkit logs uncaught handler errors.
   - **Health** is `/api/_a2app`.
 - **Q18 Version control:**
   - **Commits** are per app and per change ("Port pdf-splitter Living UI to the V2 (PocketBase) platform").
-  - **`.gitignore`** excludes credentials, `pb/pb_data/`, the PocketBase binary, `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - **`.gitignore`** excludes credentials, `pb/pb_data/`, the PocketBase binary, `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
   - **Clean builds.** The app builds from a clean checkout with the manifest pipeline alone.
 
 ### Conventions and overrides

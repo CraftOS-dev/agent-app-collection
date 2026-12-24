@@ -3,7 +3,7 @@
  * AGENT OPERATIONS — what a person does in the View, offered to agents.
  * Each route has a matching entry in operations.json (the gate enforces it).
  * The logic lives in lib_agent.js, which ports the View's own data layer
- * (frontend/src/app/services/apiAdapter.ts) and the AI prompts of ops.pb.js.
+ * (ui/src/app/services/apiAdapter.ts) and the AI prompts of ops.pb.js.
  *
  * NOTE: routerAdd handlers run in ISOLATED contexts — every handler require()s
  * what it needs itself, never through a top-level binding.

@@ -641,7 +641,7 @@ for any of, `doc:level`, `pay:level`), agent rule (`deny`, `propose` with a
 `preview` handler, `allow`) and typed params. **After any catalog change run
 `node tools/gen.mjs`**: it validates the catalog (handlers exist, params are
 typed, `why` is reserved on proposals) and writes `pb/pb_hooks/routes.pb.js`,
-`operations.json` and `frontend/src/app/lib/ops.gen.ts`.
+`operations.json` and `ui/src/app/lib/ops.gen.ts`.
 
 `lib_ops.js` dispatches every route: reads raw params (query, JSON, or
 multipart), authenticates (`lib_auth.context`: the agent by its token, a
@@ -664,17 +664,17 @@ For whoever changes the app's code. Working the app does not need it.
 - List pages the sidebar offers to some roles only (`LISTED` in `lib/nav.ts`) open only for members whose sidebar offers them; anyone else (an old or shared link) sees "This page is not part of your role". Detail pages check the record themselves.
 - Unique indexes (names, codes, SKUs) are checked in the handlers first so people read "There is already a category called X" instead of PocketBase's raw message.
 - PocketBase dev mode echoes every SQL statement to the log; `hooks.pb.js` switches the echo off at boot. Logs keep 14 days at level 4.
-- Live updates: no record is ever streamed. After each operation `lib_bus.flush` sends one message on the custom realtime topic `erp` naming the changed collections; `frontend/src/app/lib/live.ts` subscribes once at startup and reloads the views that read them (debounced, paused while the tab is hidden).
+- Live updates: no record is ever streamed. After each operation `lib_bus.flush` sends one message on the custom realtime topic `erp` naming the changed collections; `ui/src/app/lib/live.ts` subscribes once at startup and reloads the views that read them (debounced, paused while the tab is hidden).
 - Sessions: `members` tokens (30 days) ride as the Authorization header; the page renews every 12 hours of use. Signing out forgets the token in that browser; "sign out everywhere" (members.signout) rotates the member's token key.
-- Colors: `frontend/src/app/lib/themeColors.ts` derives every `--erp-*` token from the host theme with contrast checks (all 16 packs, light and dark, 37 pairings each including the dark-card chart colors: 1,184 checked, 0 below minimum). Only the state colors are fixed. Never hardcode a color in components.
+- Colors: `ui/src/app/lib/themeColors.ts` derives every `--erp-*` token from the host theme with contrast checks (all 16 packs, light and dark, 37 pairings each including the dark-card chart colors: 1,184 checked, 0 below minimum). Only the state colors are fixed. Never hardcode a color in components.
 - Numbers on screen read "1,234.50" whatever the browser language (`lib/format.ts`).
-- Pages load on first visit (`frontend/src/app/routes.tsx`, one chunk per page).
+- Pages load on first visit (`ui/src/app/routes.tsx`, one chunk per page).
 - Scratch instances for testing must create a superuser before `serve`, or PocketBase opens its installer page in the browser.
 - Planner statistics: `hooks.pb.js` runs a sampled `ANALYZE` at boot and `PRAGMA optimize` hourly. Without them SQLite chose a per-party scan that made the customer list take 30 s at 2,000 customers; with them every list and report measured 15 to 160 ms on a load test (5,000 employees, 2,300 parties, 400 items, 4,000 invoices with payments, 1,000 bills); Home is about 250 ms.
 - PocketBase's `require()` costs about 2 ms per call in this engine: libraries load the modules they need once, never inside per-row loops.
 - Pages remount only when `page`, `id`, `kind`, `type` or `new` change in the address; filters, tabs and searches update in place (`replaceQuery` also replaces the Back trail entry).
 - Every operation response carries `Server-Timing: op;dur=<ms>`.
-- Transfer (`hooks.pb.js`): the hashed files under `/assets/` are sent with `Cache-Control: public, max-age=31536000, immutable`, and they and every `/api/ops/` answer go gzip-compressed (main script 463 KB to 143 KB). The page itself stays `no-store` (platform `_system.pb.js`), which is how open tabs notice a new build. CraftBot's LAN relay and share tunnel pass compressed bodies through untouched (`auto_decompress=False`). No Redis: one PocketBase process on one SQLite file, with month totals kept in `ledger_months`, answers every list and report in 15 to 160 ms at 5,000 people; a separate cache server would only add a hop.
+- Transfer (`hooks.pb.js`): the hashed files under `/assets/` are sent with `Cache-Control: public, max-age=31536000, immutable`, and they and every `/api/ops/` answer go gzip-compressed (main script 463 KB to 143 KB). The page itself stays `no-cache` (toolkit), which is how open tabs notice a new build. CraftBot's LAN relay and share tunnel pass compressed bodies through untouched (`auto_decompress=False`). No Redis: one PocketBase process on one SQLite file, with month totals kept in `ledger_months`, answers every list and report in 15 to 160 ms at 5,000 people; a separate cache server would only add a hop.
 - Layout follows the space a page gets, not the window (2026-10-21). The app runs beside a 264px sidebar, in CraftBot's narrow side panel and on phones, so window breakpoints laid out cramped columns.
   - **Size containers:** `<main>`, every `Card`, dialog boxes, full screens and the search palette are size containers (`@container`). Pages and components use container variants: `@min-[480px]:` (was `sm:`), `@min-[640px]:` (`md:`), `@min-[900px]:` (`lg:`), `@min-[1100px]:` (`xl:`), `@min-[1300px]:` (`2xl:`).
   - **Window breakpoints** remain only in the frame: `Shell`, the sign-in screens, fixed phone bars and the padding that clears them, and the new-document page's desktop buttons that pair with its phone bar.
@@ -701,8 +701,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 
@@ -726,7 +726,7 @@ Backend (done, tested):
 - [x] Your AI agent: proposals with preview journal lines and reasons, autonomy settings, Inbox, questions, field marks, requests from the app (`agent.request`), triggers
 - [x] Home summary and "Needs you" counts shaped by role; global search
 
-Frontend (see `frontend/src/app`):
+Frontend (see `ui/src/app`):
 
 - [x] Frame: sidebar with modules as trees (chevron, inline "+"), fold to rail, phone bottom bar with raised "+" and menu sheet; search palette (Ctrl K, "/"); "New" full screen (circular reveal); sign-in, invite code, first-run setup
 - [x] Home (role-shaped: cash, owed both ways, sales, profit, overdue, bills due, pipeline, stock, projects, you, your AI agent with a question box, setup checklist) and Needs you (decide in place)

@@ -4,7 +4,7 @@
 import { pathToFileURL } from 'node:url';
 
 const APP = process.env.HR_APP ?? 'C:/Users/zfoong/AppData/Local/Temp/claude/c--Users-zfoong-Desktop-agent-code-git-CraftBot/c0e5901d-2062-4482-8bdc-490138be0b72/scratchpad/hr_os/kernel-frontend/app';
-const m = await import(pathToFileURL(APP + '/frontend/src/app/lib/money.ts').href);
+const m = await import(pathToFileURL(APP + '/ui/src/app/lib/money.ts').href);
 const nb = (s) => s.replace(/\u00a0/g, ' ');
 const fails = [];
 const want = (label, got, exp) => {

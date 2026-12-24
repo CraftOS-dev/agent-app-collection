@@ -13,9 +13,9 @@ Built 2026-11-04. 79 operations in 4 catalog files (`cat_payroll_core.js`, `cat_
 | `lib_payroll_tax.js` | Tax profile form (pack profile fields, effective dated, self-service with approval by field rule), declarations and proofs (India sections mapped to the `in` pack fields), approval subscriber |
 | `lib_payroll_slips.js` | Payslip view, mine, recent, list, line explanation, viewed |
 | `events_payroll.js`, `cron_payroll.js`, `guide_payroll.js` | Subscriptions, publication, reminders, calculation continue; guide with the review_payrun and explain_variance recipes |
-| `frontend/src/app/pages/payroll/index.tsx`, `core/*` | Payroll home, run payroll, runs, the run page (instrument header, steps, tabs Employees, Issues, Changes, Components, Notes, payslip drawer), payslip page, schedules with calendar, components, pay items (one-off, recurring, CSV, held pay, benefits), settings, loans, declarations, tax profile, back pay, My pay for employees, profile Pay tab, Inbox approval views, Home widgets; spreads payroll-out's routes, nav, inboxSections, homeWidgets and print routes |
-| `frontend/src/app/pages/print/payroll/payslip.tsx` | A4 payslip (plain entity name) |
-| `frontend/src/app/components/payroll/bits.tsx`, `i18n/payroll.en.ts` | Status dots, the pack field form, copy |
+| `ui/src/app/pages/payroll/index.tsx`, `core/*` | Payroll home, run payroll, runs, the run page (instrument header, steps, tabs Employees, Issues, Changes, Components, Notes, payslip drawer), payslip page, schedules with calendar, components, pay items (one-off, recurring, CSV, held pay, benefits), settings, loans, declarations, tax profile, back pay, My pay for employees, profile Pay tab, Inbox approval views, Home widgets; spreads payroll-out's routes, nav, inboxSections, homeWidgets and print routes |
+| `ui/src/app/pages/print/payroll/payslip.tsx` | A4 payslip (plain entity name) |
+| `ui/src/app/components/payroll/bits.tsx`, `i18n/payroll.en.ts` | Status dots, the pack field form, copy |
 
 ## Decisions
 

@@ -252,16 +252,20 @@ function store(app, rec, job, a) {
   app.save(row);
 }
 
+/** What events.json declares for a job: its payload and how often it may be asked for. */
+function eventOf(job) {
+  return require(`${__hooks}/../../events.json`).events.find((ev) => ev.type === job) || {};
+}
+
 /**
  * Fire the job once with the record's id and, when events.json declares
  * them (tools/gen_triggers.mjs writes them as optional params), the person's
  * note and the outlet, so the task payload says what was asked and where.
  */
 function fireParams(job, rec, a) {
-  const trig = require(`${__hooks}/_triggers_lib.js`);
   const params = {};
   params[def(job).param] = rec.id;
-  const declared = (trig.describeTriggers()[job] || {}).params || {};
+  const declared = eventOf(job).payload || {};
   const note = a ? u().squash(String(a.note || '')) : '';
   const outlet = a ? String(a.outlet || '') : '';
   // Optional params are left out when empty; a declaration that requires them gets "none".
@@ -271,29 +275,37 @@ function fireParams(job, rec, a) {
 }
 
 function fireOnce(app, job, rec, a) {
-  return require(`${__hooks}/_triggers_lib.js`).fire(app, job, fireParams(job, rec, a), 'hook');
+  return require(`${__hooks}/agent_requests.js`).fire(app, job, fireParams(job, rec, a), 'hook');
+}
+
+/** How long, in ms, before a job may be asked for again (0: now), as the platform counts it. */
+function waitFor(app, job) {
+  const ev = eventOf(job);
+  const hour = 60 * 60 * 1000;
+  const since = new Date(Date.now() - hour).toISOString().replace('T', ' ');
+  const asked = u()
+    .rows(app, 'SELECT created FROM agent_requests WHERE [[trigger]] = {:j} AND created > {:since} ORDER BY created DESC', { created: '' }, { j: job, since: since })
+    .map((r) => Date.parse(r.created.replace(' ', 'T')));
+  let free = 0;
+  if (asked.length > 0) free = asked[0] + (ev.cooldownSeconds || 0) * 1000;
+  if (ev.perHour > 0 && asked.length >= ev.perHour) free = Math.max(free, asked[ev.perHour - 1] + hour);
+  return Math.max(0, free - Date.now());
 }
 
 /**
- * When an ask the cooldown (or the hourly cap) held back goes out: the trigger
- * library's own check says how long the job must wait, the minute job sends one
- * ask per job per minute, oldest first, after the ones already waiting.
+ * When an ask the cooldown (or the hourly cap) held back goes out: after the wait,
+ * the minute job sends one ask per job per minute, oldest first, after the ones
+ * already waiting.
  */
-function sendAfter(app, job, rec, a) {
-  let wait = 0;
-  try {
-    const v = require(`${__hooks}/_triggers_lib.js`).validateFire({ trigger: job, params: fireParams(job, rec, a), fired_by: 'hook' });
-    if (v && typeof v.retryAfterSeconds === 'number') wait = v.retryAfterSeconds;
-  } catch {
-    wait = 0;
-  }
+function sendAfter(app, job, rec) {
+  const wait = waitFor(app, job);
   let ahead = 0;
   try {
     ahead = u().count(app, "SELECT COUNT(*) AS n FROM asks WHERE job = {:j} AND request = '' AND ended_at = '' AND record != {:r}", { j: job, r: rec.id });
   } catch {
     ahead = 0;
   }
-  const at = Date.now() + wait * 1000;
+  const at = Date.now() + wait;
   // The minute job runs at the start of each minute.
   const tick = Math.ceil(at / 60000) * 60000 + ahead * 60000;
   return new Date(tick).toISOString();
@@ -389,7 +401,7 @@ function ask(who, rec, job, o) {
   const code = fired && fired.code ? fired.code : 'not_sent';
   if (opts.defer === true && (code === 'cooldown' || code === 'rate_capped' || code === 'fire_failed')) {
     // Held back: the minute job sends it once; the person is told when.
-    a.send_after = sendAfter(app, job, fresh, a);
+    a.send_after = sendAfter(app, job, fresh);
     store(app, fresh, job, a);
     app.store().set(DEFERRED, true);
     tell('queued', a);
