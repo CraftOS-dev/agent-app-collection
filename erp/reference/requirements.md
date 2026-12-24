@@ -23,7 +23,7 @@ Approved by the user: 2026-11-04 — carried over from the published marketplace
 ## Product Description
 
 ### Product Perspective
-`authMode: none` at the framework level, because the app keeps its own team accounts. People sign in with email and password to the app's `members` auth collection (passwords hashed by PocketBase), and an administrator invites each one. The agent presents the app's agent token (`X-A2App-Token`). Every collection's API rules are closed, and record hooks refuse direct writes, even a superuser's. All reads and writes therefore go through `/api/ops/*`, which checks the caller's rights (AGENT_APP.md § Entities). manifest.json declares no integrations (`capabilities.integrations: []`). The backend calls two keyless exchange-rate services, and only when someone asks for today's rates: Frankfurter (`api.frankfurter.dev`), then currency-api on jsDelivr (`cdn.jsdelivr.net`). The app deliberately has no OCR, email sending, bank feed or statutory payroll of its own:
+`authMode: none` at the framework level, because the app keeps its own team accounts. People sign in with email and password to the app's `members` auth collection (passwords hashed by PocketBase), and an administrator invites each one. The agent presents a credential (`X-A2App-Token`). Every collection's API rules are closed, and record hooks refuse direct writes, even a superuser's. All reads and writes therefore go through `/api/ops/*`, which checks the caller's rights (AGENT_APP.md § Entities). manifest.json declares no integrations (`capabilities.integrations: []`). The backend calls two keyless exchange-rate services, and only when someone asks for today's rates: Frankfurter (`api.frankfurter.dev`), then currency-api on jsDelivr (`cdn.jsdelivr.net`). The app deliberately has no OCR, email sending, bank feed or statutory payroll of its own:
 - Files dropped in the Inbox are read by the person's AI agent.
 - Documents and payment reminders are emailed by the agent through the user's connected email account. A document can also be opened in the person's own mail app ("Open in email").
 - Bank statements arrive as CSV files.
@@ -626,9 +626,9 @@ Phone, tablet and desktop widths down to 320 px are in scope, with touch and poi
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
-- **Catalog.** Every operation is declared once in the catalog `pb/pb_hooks/cat_*.js`: 300 operations, of which 256 are offered to agents and 44 are the person's own. Each entry names its handler, method, rights, agent rule (allow, propose with a preview handler, or deny) and typed params. `tools/gen.mjs` writes `routes.pb.js`, `operations.json` and `frontend/src/app/lib/ops.gen.ts` from it.
-- **Routes.** The View calls `/api/ops/<group>/<verb>` through `lib/api.ts`. The generated `a2app_routes.pb.js` serves the same handlers to agents.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
+- **Catalog.** Every operation is declared once in the catalog `pb/pb_hooks/cat_*.js`: 300 operations, of which 256 are offered to agents and 44 are the person's own. Each entry names its handler, method, rights, agent rule (allow, propose with a preview handler, or deny) and typed params. `tools/gen.mjs` writes `routes.pb.js`, `operations.json` and `ui/src/app/lib/ops.gen.ts` from it.
+- **Routes.** The View calls `/api/ops/<group>/<verb>` through `lib/api.ts`. The generated `operations.js` serves the same handlers to agents.
 - **Dispatch.** `lib_ops.js` dispatches every call: it authenticates (`lib_auth.context`), validates params, runs the handler or turns an agent call into a proposal (`lib_agent.proposeOrRun`), and flushes the live-update bus.
 - **Code layout.** Domain logic lives in `pb/pb_hooks/lib_*.js`. Write guards, transfer headers and jobs live in `hooks.pb.js`.
 
@@ -664,9 +664,9 @@ Modules → navigation map:
 Sidebar order: Home, Needs you · Sales, Purchasing, Inventory, Manufacturing, Banking, Accounting, Reports, People, Projects, Your AI agent · Settings and the profile button. Phone bar: Home, Needs you, the raised "+", Search, Menu (the whole tree as a sheet).
 
 ## UI Design
-- **Design system:** the agent-app UI kit 0.6.0, vendored in `frontend/src/kit` (system-managed).
+- **Design system:** the agent-app UI kit 0.6.0, vendored in `ui/src/kit` (system-managed).
   - **From the kit:** the `--agent-app-*` tokens (`theme/tokens.css`), the theme bridge, the shell with its error boundary and toasts, and the PocketBase client.
-  - **App extensions:** `frontend/src/app/theme.css` and `lib/themeColors.ts`.
+  - **App extensions:** `ui/src/app/theme.css` and `lib/themeColors.ts`.
     - Font and radius: Manrope Variable (`@fontsource-variable/manrope`) and `--agent-app-radius: 14px`.
     - Colors: every `--erp-*` color is derived from what the kit tokens resolve to, with contrast checks, and re-derived whenever the host changes the theme. They are canvas, shell, card, row, row-hover, line, sand, sand-2, ink, ink-2, muted, accent, accent-soft, dark, dark-2, on-dark, solid, five chart segments plus "other", and five dark-card segments.
     - Surface scopes: `.erp-on-sand`, `.erp-on-dark`, `.erp-on-ink` and `.erp-on-card` re-point the accent and muted text for their background.
@@ -1070,7 +1070,7 @@ Sidebar order: Home, Needs you · Sales, Purchasing, Inventory, Manufacturing, B
   - **Server caps:** lists default to 50 and allow at most 500; search returns 6 per kind in the palette; an agent request carries ids, not records.
   - **Transfer:** pages load as separate chunks, and assets and operation answers are gzip-compressed. Images have thumbnails declared (items 96×96 and 480×480, employees 96×96 and 400×400, the logo 200×200, files and receipts 100×100, Inbox 200×200), and there is one variable font.
 - **Q11 Caching & freshness:**
-  - **Static:** built files under `/assets/` have content-hashed names and are sent `public, max-age=31536000, immutable`. The page itself is `no-store` (platform `_system.pb.js`).
+  - **Static:** built files under `/assets/` have content-hashed names and are sent `public, max-age=31536000, immutable`. The page itself is `no-cache` (toolkit).
   - **Data:** operation responses carry no cache headers, and the View holds them as in-memory view state.
   - **Freshness:** one realtime hub subscribes once at startup to the custom topic `erp` and to `agent_requests/*`. Views reload what they read (N-1), and a sequence guard keeps only the latest response. The session refreshes when `settings` or `roles` change.
   - **New builds:** an open page compares its script with the served one on every reconnect after the first and when the tab becomes visible, then reloads, waiting while a dialog or full screen is open.
@@ -1086,7 +1086,7 @@ Sidebar order: Home, Needs you · Sales, Purchasing, Inventory, Manufacturing, B
   - **Errors** share one shape, `{ status, code, message, data }`, using 400, 401, 403, 404, 409, 423 and 500 for their meaning. Server faults return a fixed message, and stack traces are never returned.
   - **Agent extras:** agent answers carry a `units` note on reading money integers. `why` and `confirm` are reserved parameters, and retries of proposals are idempotent (`already_waiting`). Every response carries `Server-Timing`.
 - **Q14 Architecture:**
-  - UI lives in `frontend/src/app` (pages, components, lib), the domain in `pb/pb_hooks/lib_*.js`, and the catalog in `cat_*.js`. Routes are generated (`routes.pb.js`, `a2app_routes.pb.js`), and guards and jobs live in `hooks.pb.js`.
+  - UI lives in `ui/src/app` (pages, components, lib), the domain in `pb/pb_hooks/lib_*.js`, and the catalog in `cat_*.js`. Routes are generated (`routes.pb.js`, `operations.js`), and guards and jobs live in `hooks.pb.js`.
   - The UI calls the same operations the agent calls (`lib/api.ts`), so each rule has one server implementation.
   - Shared widgets exist once (`ui.tsx`, `controls.tsx`, `table.tsx`, `pickers.tsx`, `charts.tsx`). Money and number formatting live in `lib/format.ts` and dates in `lib/dates.ts`. Rights and the frame come from `lib/me.ts` and `lib/nav.ts`.
 - **Q15 Resilience:**
@@ -1104,12 +1104,12 @@ Sidebar order: Home, Needs you · Sales, Purchasing, Inventory, Manufacturing, B
   - **Credentials:** runtime credentials (`.agent-token`, `.principal`, `.superuser`) are git-ignored and never shipped.
 - **Q17 Observability:**
   - **App logs:** hook errors log prefixed lines: `[erp] <op> failed:` for 5xx operation errors, and `[erp] inbox ask failed:`, `[erp] hourly jobs failed:`, `[erp] hourly job <job> failed:`, `[erp] live update failed:`, `[erp] asking about new statement lines failed:` for jobs and triggers.
-  - **Toolkit logs:** the toolkit adds `[handler-error] …`. The kit's console relay writes browser errors to `logs/frontend_console.log`, capped at 2 MB.
+  - **Toolkit logs:** the toolkit adds `<METHOD> <path> failed: <message>` for a route that throws.
   - **Structured record:** the `audit` collection holds actor, member, kind, record, summary and data for every write.
   - **Health:** `/api/_a2app`, the adapter's identity document. Request logs keep warnings and errors for 14 days.
 - **Q18 Version control:**
   - **Commits:** per change ("Added ERP agent app, CAD workshop agent app, and research OS agent app").
-  - **`.gitignore`** excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - **`.gitignore`** excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
   - **Clean build:** the app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
 
 ### Conventions and overrides
@@ -1118,7 +1118,7 @@ The published app is restated here unchanged, so these are standing decisions of
 - Q11.2 (declared data policy): operation responses carry no Cache-Control. They are held as in-memory view state and refreshed by realtime changes.
 - Q15.1 (timeouts): exchange-rate calls time out after 8 s. The View's calls to its own backend use the PocketBase SDK without a client-side timeout.
 - Q17.1 (structured logs): app log lines are prefixed text (`[erp] …`). The `audit` collection is the structured record.
-- Q14.4 (one implementation per rule): the item category icons are listed twice, in `pb_hooks/lib_items.js` (ICONS) for validation and in `frontend/src/app/components/stock/icons.tsx` for drawing. The leave-type icons are likewise listed in `pb_hooks/lib_leave.js` and `frontend/src/app/components/people/common.tsx`. Each pair is kept in step by hand.
+- Q14.4 (one implementation per rule): the item category icons are listed twice, in `pb_hooks/lib_items.js` (ICONS) for validation and in `ui/src/app/components/stock/icons.tsx` for drawing. The leave-type icons are likewise listed in `pb_hooks/lib_leave.js` and `ui/src/app/components/people/common.tsx`. Each pair is kept in step by hand.
 - Q9 (one breakpoint system): the frame, the sign-in screens, the org chart and a few full screens go by the window. Everything else goes by the container (AGENT_APP.md § Gotchas, layout).
 - Mirrored global rules: none recorded for this app.
 

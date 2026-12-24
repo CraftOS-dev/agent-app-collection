@@ -607,7 +607,7 @@ function importRun(ctx, p) {
   });
   if (added.length > 0) {
     try {
-      require(`${__hooks}/_triggers_lib.js`).fire(app, 'bank_lines_waiting', { bank_id: plan.bank.id }, 'hook');
+      require(`${__hooks}/agent_requests.js`).fire(app, 'bank_lines_waiting', { bank_id: plan.bank.id }, 'hook');
     } catch (err) {
       console.error('[erp] asking about new statement lines failed:', err);
     }

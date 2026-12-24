@@ -6,7 +6,7 @@
  *
  * Every operation does only what a person can already do (or see) in the app,
  * through the same collections, fields, formats and side effects as the UI.
- * Each mirrored rule cites its screen (frontend/src/app/...). The domain
+ * Each mirrored rule cites its screen (ui/src/app/...). The domain
  * engines (journey autocheck, stage check, process templates) are reused from
  * lib_company.js; no existing hook is changed.
  *

@@ -33,7 +33,7 @@ const REASK = 'ro_reask_';
 
 /** Fire a trigger from the app; a refused fire is retried by the minute job. Returns the request id or ''. */
 function ask(app, trigger, params) {
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, trigger, params || {}, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, trigger, params || {}, 'hook');
   if (fired && fired.ok === true) {
     app.store().remove(REASK + trigger);
     return fired.id;
@@ -140,7 +140,7 @@ function request(ctx, p) {
     const pr = app.findRecordById('projects', projectId);
     if (pr.getString('confidentiality') === 'confidential') throw util.fail(403, 'This project is confidential: your AI agent is not asked to work on it.', 'confidential_project');
   }
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, kind, params, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, kind, params, 'hook');
   if (!fired || fired.ok !== true) {
     const code = fired && fired.code ? fired.code : 'not_sent';
     throw util.fail(409, code === 'cooldown' ? 'Your AI agent was asked for this a moment ago. Try again shortly.' : 'Your AI agent could not be asked right now' + (fired && fired.message ? ': ' + fired.message : '.'), code);
@@ -217,7 +217,7 @@ function askCreate(ctx, p) {
   }
   if (scope === 'work' && core().workHidden(app, a.getString('work'))) throw util.fail(403, 'This paper belongs to a confidential project: your AI agent is not asked about it.', 'confidential_project');
   app.save(a);
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, 'question_asked', { ask_id: a.id }, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, 'question_asked', { ask_id: a.id }, 'hook');
   if (fired && fired.ok === true) {
     a.set('request', fired.id);
     app.save(a);

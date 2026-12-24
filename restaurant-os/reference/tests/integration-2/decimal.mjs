@@ -10,8 +10,8 @@ import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 const appDir = resolve(process.argv[2] ?? '.');
-const src = join(appDir, 'frontend', 'src', 'app');
-const esbuild = await import(pathToFileURL(join(appDir, 'frontend', 'node_modules', 'esbuild', 'lib', 'main.js')).href);
+const src = join(appDir, 'ui', 'src', 'app');
+const esbuild = await import(pathToFileURL(join(appDir, 'ui', 'node_modules', 'esbuild', 'lib', 'main.js')).href);
 const dir = mkdtempSync(join(tmpdir(), 'ro-decimal-'));
 const entry = join(dir, 'entry.ts');
 const p = (f) => JSON.stringify(join(src, f).replace(/\\/g, '/'));
@@ -20,7 +20,7 @@ const out = join(dir, 'bundle.mjs');
 // The copy (lib/i18n.ts reads Vite's import.meta.glob): words are not under test, so keys stand in;
 // the language is English (lib/format.ts asks it and registers its digit shaper).
 const i18n = { name: 'i18n', setup(b) { b.onResolve({ filter: /i18n\.ts$/ }, () => ({ path: 'i18n', namespace: 'stub' })); b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: "export const t = (k) => k; export const tn = (k) => k; export const has = () => false; export const language = () => 'en'; export const onLanguage = () => () => undefined; export const setDigitShaper = () => undefined;", loader: 'js' })); } };
-await esbuild.build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, jsx: 'automatic', logLevel: 'error', plugins: [i18n], nodePaths: [join(appDir, 'frontend', 'node_modules')], absWorkingDir: join(appDir, 'frontend') });
+await esbuild.build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, jsx: 'automatic', logLevel: 'error', plugins: [i18n], nodePaths: [join(appDir, 'ui', 'node_modules')], absWorkingDir: join(appDir, 'ui') });
 const m = await import(pathToFileURL(out).href);
 
 const results = [];

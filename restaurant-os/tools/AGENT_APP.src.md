@@ -114,8 +114,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit: never edit):** <!-- generated: system files -->
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** <!-- generated: system files -->
+- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/operations.js` (`node tools/framework.mjs` writes it), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `ui/`.
 
 ## Checklist
 

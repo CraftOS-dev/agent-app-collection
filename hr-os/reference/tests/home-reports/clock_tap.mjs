@@ -3,7 +3,7 @@
 //   node clock_tap.mjs [email] [width]      (password demo-pass-1, HR_PORT 3190). Exits 1 on a problem.
 import { createRequire } from 'node:module';
 
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const BASE = `http://127.0.0.1:${Number(process.env.HR_PORT ?? 3190)}/`;
 const [email = 'sam@northwind.test', width = '390'] = process.argv.slice(2);

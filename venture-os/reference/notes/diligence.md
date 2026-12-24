@@ -7,8 +7,8 @@ Built 2026-11-12 on scratch port 3187 (mock bridge 3287). SPEC 7.8: checklists f
 - `pb/pb_migrations/1741004000_diligence.js`: `dd_templates, dd_questions, dd_answers, compare_grids, references` (every rule null); seeds the checklists `seed` (51 questions) and `series_a` (68), areas Team, Market, Product, Traction, Financials, Legal, Technology, Customers (6 to 12 questions each, every question typed text, number, yes_no or date; numbers carry a unit: `money` = a currency the answer names, `%`, or a word).
 - `pb/pb_hooks/lib_diligence.js` (checklists, questions, answers, confirm/reject, dd.get, Next, events, contract), `lib_diligence_refs.js` (references), `lib_diligence_grid.js` (grids, grid search)
 - `pb/pb_hooks/cat_diligence_dd.js`, `cat_diligence_refs.js`, `cat_diligence_compare.js`, `events_diligence.js`, `guide_diligence.js`
-- `frontend/src/app/pages/diligence/index.tsx` (routes, dealTabs, cards, settings), `Compare.tsx`
-- `frontend/src/app/components/diligence/`: `DiligenceTab.tsx`, `References.tsx`, `Reader.tsx`, `CompareGrid.tsx`, `AnswersCard.tsx`, `TemplatesSettings.tsx`, `parts.tsx`, `compare.ts`, `types.ts`
+- `ui/src/app/pages/diligence/index.tsx` (routes, dealTabs, cards, settings), `Compare.tsx`
+- `ui/src/app/components/diligence/`: `DiligenceTab.tsx`, `References.tsx`, `Reader.tsx`, `CompareGrid.tsx`, `AnswersCard.tsx`, `TemplatesSettings.tsx`, `parts.tsx`, `compare.ts`, `types.ts`
 - `reference/tests/diligence/`: `t01..t05` (backend), `ui_seed.mjs`, `ui_shots.mjs`, `ui_flows.mjs`, `lib.mjs`, `run_all.mjs`
 
 ## Data

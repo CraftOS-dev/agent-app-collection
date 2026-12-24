@@ -4,7 +4,7 @@
  *
  *   1. look the operation up in the catalog,
  *   2. work out who is calling (a signed-in member by token, your AI agent
- *      by X-A2App-Token against APP/.agent-token, or nobody) and check the
+ *      by its credential, or nobody) and check the
  *      declared permission,
  *   3. read the parameters against the declaration,
  *   4. for `effect: 'confirm'`, check the caller's approval PIN,

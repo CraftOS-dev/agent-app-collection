@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const APP = process.env.HR_APP ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'app');
-const F = join(APP, 'frontend', 'src', 'app');
+const F = join(APP, 'ui', 'src', 'app');
 const cat = readFileSync(join(F, 'i18n', 'performance.en.ts'), 'utf8');
 const keys = new Set([...cat.matchAll(/'([a-z0-9_.]+)':/g)].map((m) => m[1]));
 const kernel = new Set([...readFileSync(join(F, 'i18n', 'kernel.en.ts'), 'utf8').matchAll(/'([a-z0-9_.]+)':/g)].map((m) => m[1]));

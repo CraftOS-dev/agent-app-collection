@@ -3,7 +3,7 @@
  * AGENT OPERATIONS — what a person does in the explorer and the editor, as
  * operations an AI agent can call. Every route here has a matching entry in
  * operations.json. The work is done by lib_agent.js, a server-side port of
- * the UI's own file API (frontend/src/app/services/apiAdapter.ts), so an agent
+ * the UI's own file API (ui/src/app/services/apiAdapter.ts), so an agent
  * writes the same `nodes` / `sessions` records a person's actions write.
  *
  * NOTE: routerAdd handlers run in ISOLATED contexts — each handler require()s

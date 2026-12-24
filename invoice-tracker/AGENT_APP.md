@@ -127,7 +127,7 @@ The operations reproduce these exactly. Do not work around them by writing colle
 ### Gotchas
 
 - **Restart after hook changes.** Hooks do not hot-reload (`--hooksWatch=false`), so restart the app after any change to `pb/pb_hooks`.
-- **Copied lists and formulas.** `lib_agent.js` holds copies of the frontend's currency list, categories, color presets, the PDF vendor hints, and the calendar, month and year models and currency rule of `frontend/src/app/services/reports.ts`, because the frontend cannot be imported. Change both together.
+- **Copied lists and formulas.** `lib_agent.js` holds copies of the frontend's currency list, categories, color presets, the PDF vendor hints, and the calendar, month and year models and currency rule of `ui/src/app/services/reports.ts`, because the frontend cannot be imported. Change both together.
 - **`created` dates.** PocketBase writes `created` as `2026-08-15 12:00:00.000Z` (with a space). `lib_agent.js` normalises it before parsing.
 - **Copy query results first.** Never sort or reverse a query result in place: copy it with `Array.from()`.
 - **Keep require() out of loops.** It costs about 1.6 ms per call.
@@ -304,7 +304,7 @@ request.
 - `invoices.simulate-bill` is the screens' route in `pb/pb_hooks/ops.pb.js`.
 - The other 15 are routed in `pb/pb_hooks/agent_ops.pb.js` (GET for reads, POST for writes, at `/api/ops/<group>/<verb>`). Their logic, and simulate-bill's, is in `pb/pb_hooks/lib_agent.js`, which is required inside each handler.
 - `pb/pb_hooks/records.pb.js` holds the PDF download route (`GET /api/invoices/<id>/download-pdf`) and the hook that deletes a workspace's records with it.
-- `pb/pb_hooks/a2app_routes.pb.js` (generated) serves all 16 to agents as `POST /api/ops/<name>`.
+- `pb/pb_hooks/operations.js` (generated) serves all 16 to agents as `POST /api/ops/<name>`.
 
 ## Changing this app
 
@@ -312,8 +312,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

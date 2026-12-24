@@ -7,7 +7,7 @@ Built 2026-11-12 by the deals builder (scratch `SCR/deals/app`, port 3186, mock 
 - `pb/pb_migrations/1741003000_deals_notes.js`: `note_templates` (seeded First call, Partner meeting, Reference, Board, Free; `stages` = the stage keys a template opens for) and `notes`.
 - `pb/pb_hooks/lib_deals_notes.js` (notes, templates, transcripts, review, contract `forDeal`, events, timeline, search), `lib_deals_flow.js` (funnel, stalls, members, merge, decisions, Next, cron), `lib_deals_funnel.js` (pure funnel math, Node tested).
 - `pb/pb_hooks/cat_deals_flow.js`, `cat_deals_notes.js`, `events_deals.js`, `cron_deals.js`, `guide_deals.js`.
-- `frontend/src/app/pages/deals/` (`index.tsx`, `DealsPage.tsx`, `DealPage.tsx`) and `frontend/src/app/components/deals/` (`actions.ts`, `types.ts`, `FunnelStrip`, `DealCard` (card, peek, phone row), `DealActions` (primary by stage, overflow dialogs), `OverviewTab`, `NotesTab`, `NoteEditor`, `FilesTab`, `PipelinesSettings`, `StallCard`).
+- `ui/src/app/pages/deals/` (`index.tsx`, `DealsPage.tsx`, `DealPage.tsx`) and `ui/src/app/components/deals/` (`actions.ts`, `types.ts`, `FunnelStrip`, `DealCard` (card, peek, phone row), `DealActions` (primary by stage, overflow dialogs), `OverviewTab`, `NotesTab`, `NoteEditor`, `FilesTab`, `PipelinesSettings`, `StallCard`).
 - `reference/tests/deals/`: t00 to t04, `ui_flows.mjs`, `shots.mjs`, `seed_demo.mjs`, `run_all.mjs`, `lib.mjs`, README, and `stubs/` (the scratch-only stand-ins the tests need; never in pb_hooks of APP).
 
 ## Data model

@@ -3,10 +3,10 @@
  * AGENT OPERATIONS — everything a person does in Word Improve, for agents.
  * Every route here has a matching entry in operations.json.
  *
- * The UI does its work in the browser (frontend/src/app/services/apiAdapter.ts)
+ * The UI does its work in the browser (ui/src/app/services/apiAdapter.ts)
  * and stores one `sessions` record per run. These routes make the same writes
  * from the server, with the ported engine (lib_agent_text.js) and the app's
- * own LLM bridge (_craftbot_bridge.callLLM, as ai.generate uses it):
+ * own LLM bridge (craftbot.js callLLM, as ai.generate uses it):
  *
  *   sessions.list        the sidebar list                          (read)
  *   sessions.get         one session as the merge view shows it    (read)

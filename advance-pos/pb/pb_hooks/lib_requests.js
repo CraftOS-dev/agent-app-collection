@@ -51,7 +51,7 @@ function fireFor(app, c, f) {
   });
   // The queue puts its own row id in the task as `request` (it refuses one from
   // the app); the request keeps it as request_id, and byRequest finds it by either.
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, TRIGGER[f.kind], {}, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, TRIGGER[f.kind], {}, 'hook');
   if (fired.ok) {
     rec.set('request_id', fired.id);
     app.save(rec);

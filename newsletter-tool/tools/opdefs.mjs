@@ -1,7 +1,7 @@
 /**
  * Every operation, once. `node tools/gen.mjs` writes from this table:
  *   pb/pb_hooks/ops.pb.js         the screens' routes (/api/ops/<module>/<verb>)
- *   pb/pb_hooks/a2app_routes.pb.js the agent's routes (POST /api/ops/<module>.<verb>), same handlers
+ *   pb/pb_hooks/operations.js      the agent's operations, same handlers
  *   operations.json               what agents are told (only ops with agent !== false)
  *
  * Fields: name, method (the screens' HTTP method), lib + fn (the handler:

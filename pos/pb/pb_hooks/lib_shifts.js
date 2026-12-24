@@ -330,7 +330,7 @@ function close(app, reg, p, ctx) {
   });
   const shift = app.findRecordById('shifts', closedId);
   // Your AI agent writes the day's brief (when the app's triggers are approved).
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, 'day_closed', { shift_id: shift.id }, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, 'day_closed', { shift_id: shift.id }, 'hook');
   if (!fired || !fired.ok) console.log('[pos] day_closed not sent: ' + (fired ? fired.message : 'no answer'));
   return report(app, shift);
 }

@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const HERE = 'C:/Users/zfoong/AppData/Local/Temp/claude/c--Users-zfoong-Desktop-agent-code-git-living-ui-marketplace/0785e98b-ce8d-485e-8078-009e8b26417f/scratchpad/ros/i18n';
-const I18N = join(HERE, 'app', 'frontend', 'src', 'app', 'i18n');
+const I18N = join(HERE, 'app', 'ui', 'src', 'app', 'i18n');
 const TR = join(HERE, 'tr');
 const NAMES = { ar: 'Arabic', ms: 'Bahasa Malaysia' };
 

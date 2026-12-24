@@ -4,7 +4,7 @@
  *
  *   node tools/i18n_check.mjs [--verbose] [--lang=ar,ms]
  *
- * Frontend catalogs: frontend/src/app/i18n/<module>.<lang>.ts (English, `en`,
+ * Frontend catalogs: ui/src/app/i18n/<module>.<lang>.ts (English, `en`,
  * is the full set). Server catalogs: pb/pb_hooks/data/i18n/<lang>.js. For
  * each other language it reports:
  *   missing       a key of an English catalog that the same module's catalog
@@ -25,7 +25,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FE = join(ROOT, 'frontend', 'src', 'app');
+const FE = join(ROOT, 'ui', 'src', 'app');
 const FE_I18N = join(FE, 'i18n');
 const BE_I18N = join(ROOT, 'pb', 'pb_hooks', 'data', 'i18n');
 const verbose = process.argv.includes('--verbose');

@@ -1,6 +1,6 @@
 # Entertainment IP Manager: frontend guide
 
-For anyone building pages in `frontend/src/app/pages`. Read this whole file before writing code.
+For anyone building pages in `ui/src/app/pages`. Read this whole file before writing code.
 
 ## What the app is
 
@@ -118,7 +118,7 @@ streaming guidelines), and fan guidelines and permits. Principles from the appro
 ## Reference implementation
 
 The base app this one grew from is IP Manager (`ip-manager` in the Agent App marketplace), at
-`frontend/src/app` in that app. Its pages show the house style and patterns: `pages/Matter.tsx` (record page with tabs), `pages/Today.tsx`,
+`ui/src/app` in that app. Its pages show the house style and patterns: `pages/Matter.tsx` (record page with tabs), `pages/Today.tsx`,
 `pages/Inbox.tsx`, `pages/Deadlines.tsx`, `pages/Renewals.tsx`, `pages/Agreement.tsx`, `pages/Rights.tsx`
 (availability grid), `pages/Approvals.tsx`, `pages/Enforcement.tsx`, `pages/People.tsx`, `pages/Reports.tsx`,
 `pages/Settings.tsx` and `components/admin*.tsx`, `components/matter*.tsx`, `components/deals*.tsx`,
@@ -140,7 +140,7 @@ everything must be rebuilt on this app's schema, ops, i18n and roles. Copy no En
 
 ## Verify before you finish
 
-From `frontend/`:
+From `ui/`:
 
 ```
 node node_modules/typescript/bin/tsc -p . --noEmit

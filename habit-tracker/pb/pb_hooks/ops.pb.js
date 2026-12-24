@@ -2,7 +2,7 @@
 /**
  * AGENT HOOKS — custom verbs beyond CRUD live here (spec B3/D4).
  * Every route here must have a matching entry in operations.json (the gate
- * enforces it) so any agent can discover it via GET /api/_ops.
+ * enforces it) so any agent finds it in describe.
  *
  * NOTE: routerAdd handlers run in ISOLATED contexts — helpers must be
  * defined inside the handler (or require()d), never top-level.

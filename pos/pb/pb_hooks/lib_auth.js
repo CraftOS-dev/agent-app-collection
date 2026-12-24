@@ -7,7 +7,7 @@
  *   token the page sends as X-Pos-Session. Their ROLE decides what they may
  *   do; a few actions a cashier may do with a manager's approval (a manager
  *   types their PIN at the same screen and the action carries the approval).
- * - The AI agent (it presents the app's agent token) may read everything
+ * - The AI agent (it calls with a credential) may read everything
  *   and run the back office (catalog, stock, customers, imports, reports,
  *   receipt emails, draft tickets) but never moves money: sales, refunds,
  *   cash and shifts happen only at the counter, under a person's PIN.

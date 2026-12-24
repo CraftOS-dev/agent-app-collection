@@ -4,7 +4,7 @@
  * in the outlet's language. Each language is one catalog file,
  * `data/i18n/<lang>.js` (a flat object of dotted keys; English is the full
  * one, a key another language lacks reads from English): adding a language
- * is adding its file (and its frontend catalogs, frontend/src/app/i18n).
+ * is adding its file (and its frontend catalogs, ui/src/app/i18n).
  *
  *   outletLanguage(rec)          the outlet's guest language: its own setting
  *                                (outlets.language), else its country's first

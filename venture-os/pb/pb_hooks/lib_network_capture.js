@@ -42,7 +42,7 @@ function N() {
   return L('lib_network');
 }
 function bridge() {
-  return L('_craftbot_bridge');
+  return L('craftbot');
 }
 
 const SOURCES = ['mail_owner', 'mail_firm', 'calendar'];

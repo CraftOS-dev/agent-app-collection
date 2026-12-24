@@ -7,7 +7,7 @@
  *
  * Every operation does exactly what the app's own screens do, and reads/writes
  * the same collections, fields and formats. The source of each rule is cited
- * under frontend/src/app/; the shared figures (calendar, month and year models,
+ * under ui/src/app/; the shared figures (calendar, month and year models,
  * currency rule for totals) are services/reports.ts. Nothing here changes how
  * the app looks or behaves for people.
  */

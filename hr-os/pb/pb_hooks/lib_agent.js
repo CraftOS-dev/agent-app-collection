@@ -282,7 +282,7 @@ function store(app, rec, trigger, a) {
 function fireOnce(app, trigger, rec) {
   const params = {};
   params[def(trigger).param] = rec.id;
-  return require(`${__hooks}/_triggers_lib.js`).fire(app, trigger, params, 'hook');
+  return require(`${__hooks}/agent_requests.js`).fire(app, trigger, params, 'hook');
 }
 
 function refusedWords(code, message) {

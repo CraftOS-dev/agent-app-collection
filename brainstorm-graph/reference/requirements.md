@@ -39,7 +39,7 @@ Approved by the user: 2026-11-11 — carried over from the published marketplace
 - under the Agent App Framework, the framework bridge answers with the connected harness's own model;
 - with neither, each AI call reports "AI is unavailable (app not running inside CraftBot)" and writes nothing.
 
-**The View.** It is the app's original frontend, kept unchanged. A browser-side adapter (`frontend/src/app/services/apiAdapter.ts`) runs it on PocketBase:
+**The View.** It is the app's original frontend, kept unchanged. A browser-side adapter (`ui/src/app/services/apiAdapter.ts`) runs it on PocketBase:
 - it translates the frontend's calls into PocketBase record calls and the app's AI routes;
 - it computes where cards go on the canvas.
 
@@ -218,10 +218,10 @@ One person brainstorming alone, typically for a few minutes to an hour at a time
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
 **The View** is the app's original frontend, kept unchanged:
-- components in `frontend/src/app/components`;
+- components in `ui/src/app/components`;
 - state in `AppController.ts`.
 
 Its data layer is `services/apiAdapter.ts`, a fetch adapter in the browser that does three jobs:
@@ -229,7 +229,7 @@ Its data layer is `services/apiAdapter.ts`, a fetch adapter in the browser that 
 - it calls the app's AI routes `/api/ops/<group>/<verb>` (`ops.pb.js`);
 - it computes card placement.
 
-**The agent operations** live in `agent_ops.pb.js` and `lib_agent.js`. That library ports the adapter's placement and the AI prompts of `ops.pb.js`. The generated `a2app_routes.pb.js` serves every declared operation to agents as `POST /api/ops/<name>`.
+**The agent operations** live in `agent_ops.pb.js` and `lib_agent.js`. That library ports the adapter's placement and the AI prompts of `ops.pb.js`. The generated `operations.js` serves every declared operation to agents as `POST /api/ops/<name>`.
 
 Modules → navigation map:
 
@@ -245,7 +245,7 @@ Modules → navigation map:
   - **Host theme:** `styles/theme-bridge.css` maps those variables onto the kit's `--agent-app-*` tokens. The kit's theme bridge sets those from the host, so background, surfaces, text, borders and the accent follow the host theme. The brutalist theme flattens every corner.
   - **Fixed colours:** question blue `--color-info` (#3B82F6), answer green `--color-success` (#22C55E) and error red `--color-error` (#EF4444).
   - **Libraries:** icons are lucide-react, and toasts are react-toastify (top right, 3 s, coloured).
-  - **Kit:** the agent-app UI kit 0.5.0 is vendored in `frontend/src/kit` (system-managed). It supplies the shell, the error boundary, the theme bridge and the console relay.
+  - **Kit:** the agent-app UI kit 0.5.0 is vendored in `ui/src/kit` (system-managed). It supplies the shell, the error boundary and the theme bridge.
 - **Layout:** one full-height screen.
   - **Sidebar:** a 220 px sessions sidebar on the left, with a "Sessions" header and a "+", that collapses to nothing.
   - **Toolbar:** a 48 px toolbar on the right. Its left side holds the sidebar toggle, the session title and a node-count pill; its right side holds AI Explore and the Graph/Tree/Summary toggle.
@@ -290,7 +290,7 @@ Modules → navigation map:
   - **Known gaps** (### Conventions and overrides): cards and tree rows are mouse-operated elements that the keyboard cannot reach, and dialogs do not trap focus.
 - **Q9 Responsiveness:** the app is desktop-first. Below 768 px the sidebar stacks above the main area at full width, and its list scrolls within 160 px. Panning, zooming and dragging cards use mouse events and the wheel, with no touch gestures (### Conventions and overrides).
 - **Q10 Performance:** at A-1, opening a session is one request for at most 500 nodes, and the layout is computed in the browser. The session list is one request of at most 500 rows. There are no images or web fonts. The Summary view asks the AI once each time it opens, or when the session or its node count changes.
-- **Q11 Caching & freshness:** static: the built assets have content-hashed names, and the toolkit serves the document shell with `Cache-Control: no-store`. Data is kept only as in-memory view state:
+- **Q11 Caching & freshness:** static: the built assets have content-hashed names, and the toolkit serves the document shell with `Cache-Control: no-cache`. Data is kept only as in-memory view state:
   - a session's nodes reload when it is opened;
   - the session list reloads after a create, rename or delete, or a page reload;
   - there is no realtime subscription, so changes made elsewhere appear on the next of those (N-3).
@@ -304,7 +304,7 @@ Modules → navigation map:
 - **Q14 Architecture:** the code splits into three parts.
   - **View:** the components (MainView, SessionSidebar, GraphView, NodeCard, TreeView, SummaryView), the state in `AppController.ts`, and the data layer and placement in `apiAdapter.ts`.
   - **Server:** `ops.pb.js` holds the AI routes the View calls, and `agent_ops.pb.js` with `lib_agent.js` holds the agent operations.
-  - **Agent routes:** `a2app_routes.pb.js` is generated.
+  - **Agent routes:** `operations.js` is generated.
 
   The placement rule and the three AI prompts exist twice, in the View's adapter and in `lib_agent.js` (### Conventions and overrides). Configuration lives in manifest.json and the toolkit's launcher.
 - **Q15 Resilience:** an AI call that gets no answer degrades to the 503 message, with nothing written. A failed summary leaves the Summary section empty. The adapter answers every View call with a well-formed result rather than throwing. Language-model calls time out after 120 s (CraftBot) or 300 s (framework bridge). A render crash shows the kit's "Something went wrong" panel with "Reload app".
@@ -314,13 +314,12 @@ Modules → navigation map:
   - **Data leaving the app:** the AI prompts send the session topic and node texts to the host's model and nowhere else. Nothing else leaves the app.
   - **Credentials:** runtime credentials (`.agent-token`, `.principal`, `.superuser`) are git-ignored and never shipped.
 - **Q17 Observability:**
-  - **Server logs:** agent operations log `[brainstorm-graph] agent operation failed:` for unexpected failures, and the toolkit logs `[handler-error] <METHOD> <path>: <message>` for uncaught handler errors.
-  - **Browser logs:** the kit's console relay ships browser errors and warnings to `logs/frontend_console.log`, capped at 2 MB.
+  - **Server logs:** agent operations log `[brainstorm-graph] agent operation failed:` for unexpected failures, and the toolkit logs `<METHOD> <path> failed: <message>` for uncaught handler errors.
   - **Health:** `/api/_a2app`, the adapter's identity document.
 - **Q18 Version control:** commits are per app and per change ("Fix UI tokens", "Brutalist theme fix"). `.gitignore` excludes:
   - credentials;
   - `pb/pb_data/` and the PocketBase binary;
-  - the built View `pb/pb_public/` and `frontend/node_modules/`;
+  - the built View `pb/pb_public/` and `ui/node_modules/`;
   - framework runtime state under `.a2app/`;
   - `logs/`.
 

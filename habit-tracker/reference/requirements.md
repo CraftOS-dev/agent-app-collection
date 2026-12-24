@@ -28,8 +28,8 @@ Approved by the user: 2026-11-11 — carried over from the published marketplace
 
 ### Product Perspective
 - **Access:** `authMode: none`. One person uses the app on their own machine with no sign-in. It serves on loopback only, and the collection rules are open (`''`).
-- **Integrations:** `manifest.json` declares none (`capabilities.integrations: []`). The app calls no outside service. The CraftBot bridge module (`_craftbot_bridge.js`) is shipped with the kit but nothing in the app calls it.
-- **How the View is built:** it is the original V1 frontend, unchanged. It talks to PocketBase through a client-side shim (`frontend/src/app/services/apiAdapter.ts`). The shim answers the frontend's REST calls from PocketBase records, and computes streaks, rates, heatmap cells and the dashboard in the browser.
+- **Integrations:** `manifest.json` declares none (`capabilities.integrations: []`). The app calls no outside service. The CraftBot bridge module (`craftbot.js`) is shipped with the kit but nothing in the app calls it.
+- **How the View is built:** it is the original V1 frontend, unchanged. It talks to PocketBase through a client-side shim (`ui/src/app/services/apiAdapter.ts`). The shim answers the frontend's REST calls from PocketBase records, and computes streaks, rates, heatmap cells and the dashboard in the browser.
 - **The agent's side:** the operations in `pb/pb_hooks/agent_ops.pb.js` and `lib_agent.js` port those same functions to the server for agents.
 - **What it deliberately is not:** it has no reminders, no schedules other than daily, no AI features of its own, and no sync with other devices or calendars.
 
@@ -204,13 +204,13 @@ One person checking in on their habits once or a few times a day, and reviewing 
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
 The View is the V1 frontend:
 - `AppController.ts` holds the state, and the components live in `components/`.
 - Its calls go to a sentinel host, and `services/apiAdapter.ts` answers them. The shim reads and writes the `categories`, `habits` and `entries` records through PocketBase's records API, and computes every derived number in the browser.
 
-The agent operations are served by the app's own routes `/api/ops/<group>/<verb>` in `agent_ops.pb.js` (GET reads, POST writes). Their logic is ported from the shim into `lib_agent.js`. The older route `habits.clear-entries` is in `ops.pb.js`. The generated `a2app_routes.pb.js` serves the same handlers to agents as `POST /api/ops/<name>`.
+The agent operations are served by the app's own routes `/api/ops/<group>/<verb>` in `agent_ops.pb.js` (GET reads, POST writes). Their logic is ported from the shim into `lib_agent.js`. The older route `habits.clear-entries` is in `ops.pb.js`. The generated `operations.js` serves the same handlers to agents as `POST /api/ops/<name>`.
 
 Modules → navigation map:
 
@@ -225,7 +225,7 @@ The page has no navigation of its own. The top bar holds search, the chips, "Cat
 
 ## UI Design
 - **Design system:**
-  - **Variables:** the app's own "CraftBot Browser Interface" variables live in `frontend/src/app/styles/global.css`:
+  - **Variables:** the app's own "CraftBot Browser Interface" variables live in `ui/src/app/styles/global.css`:
     - Inter / system sans;
     - a type scale from 12 to 20 px (the compact components set 10–22 px inline);
     - spacing on a 4 px grid;
@@ -360,7 +360,7 @@ The page has no navigation of its own. The top bar holds search, the chips, "Cat
   - **Server side:** `app.state` reads the three collections once per call; `habits.get` and `habits.history` read one habit's entries; `habits.history` is capped at 730 days. `lib_agent.js` is required once per handler.
   - **Assets:** the View loads no image files; icons are SVG components.
 - **Q11 Caching & freshness:**
-  - **Static:** the built bundle has content-hashed asset names, and the toolkit serves the document shell `no-store`.
+  - **Static:** the built bundle has content-hashed asset names, and the toolkit serves the document shell `no-cache`.
   - **Data:** nothing is cached beyond the View's in-memory snapshot. The View re-reads the list, categories and dashboard after each of its own writes, and the detail panel re-reads its habit when the habit changes. There is no realtime subscription and no polling, so changes made elsewhere (an agent, another tab) show after a reload. Each row's 30-day strip reloads with the list, and the list reloads when the date rolls over.
 - **Q12 Data integrity:**
   - **One entry per day:** a unique index on `entries (habit, day)`.
@@ -378,7 +378,7 @@ The page has no navigation of its own. The top bar holds search, the chips, "Cat
   - **Repeat-safe:** `entries.mark` sets an explicit state, and `entries.set` with unchanged values writes nothing.
   - **Bounds:** history is capped at 730 days, and stack traces are never returned.
 - **Q14 Architecture:**
-  - **UI:** in `frontend/src/app`: `AppController.ts` (state), `components/`, `lib/` (dates, icons, hooks).
+  - **UI:** in `ui/src/app`: `AppController.ts` (state), `components/`, `lib/` (dates, icons, hooks).
   - **View data access:** one module, `services/apiAdapter.ts`.
   - **Agent logic:** `pb/pb_hooks/lib_agent.js`, with routes in `agent_ops.pb.js` and `ops.pb.js`.
   - **Rules written twice:** the completion, streak, rate, heatmap and dashboard rules exist in the browser shim and in `lib_agent.js`, ported function for function with the source cited (see ### Conventions and overrides).
@@ -398,12 +398,11 @@ The page has no navigation of its own. The top bar holds search, the chips, "Cat
   - **Personal data:** notes and history stay in `pb/pb_data` and are not logged.
   - **Credentials:** runtime credentials (`.agent-token`, `.principal`, `.superuser`) are git-ignored.
 - **Q17 Observability:**
-  - **Server logs:** agent operations log `[habit-tracker] agent op failed: <message>` for 5xx errors, and the toolkit logs `[handler-error] <METHOD> <path>: <message>` for uncaught handler errors.
-  - **Browser logs:** the kit's console relay ships browser errors and warnings to `logs/frontend_console.log` (capped at 2 MB). The V1 UI-capture and log posts go to the shim, which discards them.
+  - **Server logs:** agent operations log `[habit-tracker] agent op failed: <message>` for 5xx errors, and the toolkit logs `<METHOD> <path> failed: <message>` for uncaught handler errors.
   - **Health:** `/api/_a2app`, the adapter's identity document.
 - **Q18 Version control:**
   - **Commits:** per app and per change ("Port habit-tracker Living UI to the V2 (PocketBase) platform", "habit-tracker: pass strict tsc for V2 import (build gate)").
-  - **Ignored:** `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - **Ignored:** `.gitignore` excludes credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
   - **Clean build:** the app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
 
 ### Conventions and overrides

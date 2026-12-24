@@ -4,7 +4,7 @@
  *
  *   1. look the operation up in the catalog,
  *   2. work out who is calling (a member by token, a paired device and the
- *      person switched in on it, your AI agent by X-A2App-Token, or nobody)
+ *      person switched in on it, your AI agent by its credential, or nobody)
  *      and check the declared permission (lib_auth.context),
  *   3. read the parameters against the declaration (an empty value drops a
  *      param, except a `nullable: true` one: there it arrives as null, which

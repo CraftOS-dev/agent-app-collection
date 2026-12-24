@@ -31,7 +31,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-26 (F-TRN-4, F-TRN-5): generated played drills: scales, arpeggios, five-finger, chromatic, progressions, rhythm, and the 30-level sight-reading. The best clean tempo is kept per key (`pages/Train.tsx`, `drills.save`).
 - [x] T-27 (F-REF-1, F-REF-2, F-REF-3): Reference: chords, scales with fingering, the circle of fifths with playable chords, intervals with sound, and the searchable glossary (`pages/Reference.tsx`).
 - [x] T-28 (F-SET-1, F-SET-2): Settings panels (How you play, Practice, Sound, Coach) with immediate optimistic saves (`pages/Settings.tsx`, `lib/context.tsx`).
-- [x] T-29 (F-AGT-1, F-AGT-6, F-AGT-7): 24 lean agent operations served by `a2app_routes.pb.js` through the View's own handlers, person-only and agent-only checks, and record hooks refusing direct writes (`hooks.pb.js`, `lib_rules.js`).
+- [x] T-29 (F-AGT-1, F-AGT-6, F-AGT-7): 24 lean agent operations served by `operations.js` through the View's own handlers, person-only and agent-only checks, and record hooks refusing direct writes (`hooks.pb.js`, `lib_rules.js`).
 - [x] T-30 (F-AGT-2, F-AGT-5): the `coach_message` trigger from `coach.send` / `coach.retry` and its playbook. Songs added by the agent are checked on the server (`songs.check`, `songs.add --message`), and replies come through `coach.reply`.
 - [x] T-31 (F-AGT-3, F-AGT-4, F-AGT-8): the `session_review` trigger fired for closed sessions (at least 3 minutes, coach reviews on, up to three tries) and its playbook. `review.pack`, `sessions.review` and the coach's `plan.set` come with it.
 

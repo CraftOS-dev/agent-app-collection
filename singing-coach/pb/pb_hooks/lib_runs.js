@@ -605,7 +605,7 @@ function askReview(app, s) {
   const key = 'sc_review_tries_' + s.id;
   const tries = Number(app.store().get(key) || 0);
   if (tries >= 3) return { asked: false, reason: 'the coach could not be asked' };
-  const res = require(`${__hooks}/_triggers_lib.js`).fire(app, 'session_review', { session: s.id }, 'hook');
+  const res = require(`${__hooks}/agent_requests.js`).fire(app, 'session_review', { session: s.id }, 'hook');
   if (res && res.ok) {
     s.set('review_asked', true);
     app.save(s);

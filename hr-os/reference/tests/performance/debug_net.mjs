@@ -1,6 +1,6 @@
 // Debug: open one page and log every /api request with its status and time.
 import { createRequire } from 'node:module';
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const PORT = Number(process.env.PORT ?? 3189);
 const BASE = `http://127.0.0.1:${PORT}/`;

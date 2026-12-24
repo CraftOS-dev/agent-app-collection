@@ -138,15 +138,15 @@ in the marketplace repository; the binding spec: `reference/requirements.md`.
 - `issues.update` on a sent issue is refused (409): duplicate it.
 - Sends started by the screens begin after 10 seconds (the Undo window);
   yours start at once.
-- `tools/gen.mjs` writes `ops.pb.js`, `a2app_routes.pb.js`, `operations.json`
+- `tools/gen.mjs` writes `ops.pb.js`, `operations.js`, `operations.json`
   and the operation tables in this file and the spec from `tools/opdefs.mjs`:
   change an operation there, then run `node tools/gen.mjs`.
 - `tools/dev/seed_demo.mjs` fills a SCRATCH copy with a demo newsletter (it
   rewrites history in the copy's database: never point it at a real install).
 
 ### Ownership map
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `_a2app_impl.js`, `_a2app_rules.js`, `_a2app_agents.pb.js`, `_a2app_agents.js`, `a2app_account.html`, `_compat_lib.js`, `_compat_rules.js`, `_compat_system.js`, `_system.pb.js`, `_triggers.pb.js`, `_triggers_lib.js`, `_craftbot_bridge.js`, and `frontend/src/kit/**`, `frontend/src/main.tsx`, `frontend/src/config.gen.ts`, `frontend/src/app.css`, `frontend/vite.config.ts`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `tools/`, every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/src/app/**`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Entities
 

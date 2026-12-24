@@ -2,7 +2,7 @@
 /**
  * Craft Sheets formula engine — server-side port for agent operations.
  *
- * PORT OF: frontend/src/app/services/formula.ts (the engine the View runs in
+ * PORT OF: ui/src/app/services/formula.ts (the engine the View runs in
  * the browser on every sheet read/write, via apiAdapter.withValues()). It must
  * stay behaviour-identical to that file: same grammar, same coercions, same
  * error codes, same 10-decimal output rounding. Any change to formula.ts must be

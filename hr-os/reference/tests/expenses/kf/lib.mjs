@@ -1,7 +1,7 @@
 // Shared helpers for the kernel-frontend Playwright passes (headless Chromium, playwright-core).
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 export const { chromium } = require('playwright-core');
 
 export const PORT = Number(process.env.PORT ?? 3182);

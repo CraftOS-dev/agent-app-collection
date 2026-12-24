@@ -902,7 +902,7 @@ function cronMessages(app) {
   const util = u();
   const rows = util.findMany(app, 'hiring_events', "delivery = 'pending'", 'created', 20);
   if (rows.length === 0) return { sent: 0 };
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   let sent = 0;
   for (const r of rows) {
     const res = bridge.callAction('send_gmail', { to: r.getString('to_email'), subject: r.getString('subject'), body: r.getString('text') }, { confirmIrreversible: true });

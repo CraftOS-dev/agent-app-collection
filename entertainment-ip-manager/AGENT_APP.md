@@ -93,13 +93,13 @@ Rules: hooks only (never the frontend), always a `timeout`, non-200 is a clean e
 
 ### Live data (every view follows agent writes)
 
-`frontend/src/app/lib/live.ts` is the only way views load data: `useCollection` (with expand-source subscriptions), `useLiveAsync`, `useLiveReload`, `useLiveRecords`. A new view that loads data must use one of these.
+`ui/src/app/lib/live.ts` is the only way views load data: `useCollection` (with expand-source subscriptions), `useLiveAsync`, `useLiveReload`, `useLiveRecords`. A new view that loads data must use one of these.
 
 ### Frontend
 
 - `reference/FRONTEND_GUIDE.md` is binding for every page: strings through `t()` with Japanese in `locales/ja/<area>.ts`, no em dashes, ops for every action, responsive at 400/768/1280 px with no page-level horizontal scroll.
 - `lib/records.ts` and `lib/enums.ts` are generated from the schema by `reference/tools/gen_records.py` (dump the schema with `reference/tools/dump_schema.py` from a migrated scratch database). Regenerate after any schema change; never edit them by hand.
-- `node scripts/i18n-check.ts` (from `frontend/`) fails on a missing Japanese entry, a dictionary conflict or an em dash anywhere in the app.
+- `node scripts/i18n-check.ts` (from `ui/`) fails on a missing Japanese entry, a dictionary conflict or an em dash anywhere in the app.
 
 ### Hooks layout
 
@@ -120,7 +120,6 @@ Rules: hooks only (never the frontend), always a `timeout`, non-200 is a clean e
 - `lib_fx.js`, `lib_inbox.js`, `lib_ops.js` (route plumbing: role guard, bilingual errors, name and reference resolution)
 - `eipm_system.pb.js` record hooks, audit hooks, crons
 - `ops_core`, `ops_inbox`, `ops_marks`, `ops_rights`, `ops_licensing`, `ops_music_talent`, `ops_protect`, `ops_records` (`.pb.js`) every declared operation
-- `cache_control.pb.js` no-store on the SPA shell
 
 Goja rules that bite here: require libs inside every callback; helpers defined at file scope in a `.pb.js` file are invisible inside callbacks (put them in a `lib_*.js`); read JSON fields with `u.j(record, field, fallback)`; request bodies come from `e.requestInfo().body`; hooks must never mention the agent request queue collection by name.
 
@@ -447,7 +446,7 @@ Draft (never send) one email for this Entertainment IP Manager app. 1) Read the 
 
 ### Notes
 
-Declared in `operations.json` (98 entries); discoverable at `GET /api/_ops`. All are `POST /api/ops/<path>` except `meta` (GET), `calendar.ics` (GET `/api/ics/{token}`) and `session.check` (GET). Params may arrive as strings; JSON arrays and objects as JSON strings.
+Declared in `operations.json` (98 entries). All are `POST /api/ops/<path>` except `meta` (GET), `calendar.ics` (GET `/api/ics/{token}`) and `session.check` (GET). Params may arrive as strings; JSON arrays and objects as JSON strings.
 
 - Core: `app.guide` (start here), `meta`, `onboarding.complete`, `settings.modules`, `portfolio.summary`, `portfolio.search`, `records.delete` (any record, preview first)
 - Events and deadlines on any record: `events.preview`, `events.record`, `events.regenerate`, `deadlines.create|close|extend|reassign|move|upcoming|explain`, `rules.test`, `calendars.refresh`, `calendars.business-days`, `calendar.feed`, `calendar.ics`
@@ -469,8 +468,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

@@ -26,7 +26,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-21 (F-SUB-9): the cohort picker and deadline field, using speedrun's calendar (`lib_cohorts.js`, `settings.update`, cron `sr_cohort`).
 - [x] T-22 (F-SUB-10, F-SUB-11): copy every answer with the founders' blocks, the Markdown download (`export.markdown`), and the "Nothing to send yet" start card.
 - [x] T-23 (F-MSG-1, F-MSG-2, F-MSG-3, F-AGT-4): "Tell your AI agent" in the rail, with delivery states read through `useAgentRequest` (`lib/message-status.ts`). A message refused by the cooldown is queued and relayed by `sr_messages`. It comes with the `message_sent` playbook (`messages.send|reply`, `lib_agent.js`).
-- [x] T-24 (F-AGT-1, F-AGT-2): the 41 agent operations generated from the catalog into `operations.json` and served by `a2app_routes.pb.js` through the same handlers the View calls, with `app.guide`, `app.status` and `app.founder-todo` (`cat_*.js`, `tools/gen.mjs`, `lib_guide.js`).
+- [x] T-24 (F-AGT-1, F-AGT-2): the 41 agent operations generated from the catalog into `operations.json` and served by `operations.js` through the same handlers the View calls, with `app.guide`, `app.status` and `app.founder-todo` (`cat_*.js`, `tools/gen.mjs`, `lib_guide.js`).
 - [x] T-25 (F-AGT-7, F-AGT-8): founders-only operations refuse the agent (`agent_not_permitted`), and `founders.remove`, `sources.remove` and `messages.remove` need approval and `--confirm true` (`lib_auth.js`, `lib_ops.js`).
 - [x] T-26 (F-AGT-9): the application locks after submission (`submitted_locked`).
 - [x] T-27 (F-AGT-11): `app.reset --confirm true` clears answers, all chat messages, activity, the review and the gather and fill state (`lib_pipeline.js`).

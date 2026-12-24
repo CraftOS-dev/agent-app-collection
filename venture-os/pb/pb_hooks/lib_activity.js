@@ -21,9 +21,9 @@
 const SKIP = { audit: 1, activity: 1, notifications: 1, members: 1, roles: 1, pin_vault: 1, proposals: 1, snoozes: 1 };
 
 let _queue = null;
-/** Machinery never undone: SKIP and the platform's trigger queue (named by _triggers_lib, never here). */
+/** Machinery never undone: SKIP and the queue of requests (named by agent_requests.js, never here). */
 function skipped(c) {
-  if (_queue === null) _queue = require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION;
+  if (_queue === null) _queue = require(`${__hooks}/agent_requests.js`).COLLECTION;
   return SKIP[c] === 1 || c === _queue;
 }
 const META = { id: 1, created: 1, updated: 1, password: 1, tokenKey: 1 };

@@ -313,7 +313,7 @@ For whoever changes the app's code. Working the app does not need it.
 ### Code
 
 - `pb/pb_hooks/agent_ops.pb.js` holds one route per operation at the app's own path, `/api/ops/<group>/<verb>`: GET for reads, POST for writes. `resumes.duplicate` is at `/api/ops/resumes/copy`.
-- The generated `a2app_routes.pb.js` serves each operation to agents as `POST /api/ops/<name>` by calling the same handler.
+- The generated `operations.js` serves each operation to agents as `POST /api/ops/<name>` by calling the same handler.
 - The logic is `pb/pb_hooks/lib_agent.js`, required inside each handler. Every rule there cites the UI line it copies.
 - It ports these from the frontend: the sample resume (`data/presets.ts`), the four sample people (`utils/randomCandidateGenerator.ts`), the template list (`components/Toolbar.tsx`), default fonts (`types/resume.ts`), template sections (`utils/templateSections.ts`), the score (`utils/scoreCalculator.ts`), and the Word and LaTeX exports (`components/Header.tsx`, copied verbatim). If the frontend changes, change these copies with it.
 - `pb/pb_hooks/ops.pb.js` keeps the published app's route `POST /api/ops/resumes/duplicate` (body `{ id }`). It runs the `resumes.duplicate` handler and also answers the new copy's `id` and `title` at the top level, as it was published.
@@ -329,8 +329,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

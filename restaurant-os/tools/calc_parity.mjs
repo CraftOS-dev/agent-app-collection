@@ -1,6 +1,6 @@
 /**
  * The calc twins must agree (BUILD_SPEC 6): pb/pb_hooks/lib_calc.js (the
- * server) and frontend/src/app/lib/calc.ts (the register screen).
+ * server) and ui/src/app/lib/calc.ts (the register screen).
  *
  * Runs fixed cases with known answers, then N random checks (default 5,000)
  * through both twins and compares every figure: inclusive and exclusive
@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const S = require(join(root, 'pb', 'pb_hooks', 'lib_calc.js'));
-const C = await import(pathToFileURL(join(root, 'frontend', 'src', 'app', 'lib', 'calc.ts')).href);
+const C = await import(pathToFileURL(join(root, 'ui', 'src', 'app', 'lib', 'calc.ts')).href);
 
 const COUNT = Number(process.argv[2] || 5000);
 let seed = Number(process.argv[3] || 20261119) >>> 0;

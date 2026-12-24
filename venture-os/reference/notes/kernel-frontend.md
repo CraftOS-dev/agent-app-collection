@@ -6,11 +6,11 @@ registry. Every module builds its pages from `components/ui.tsx`, `components/ch
 on the `--vo-*` tokens of `theme.css`. Do not add a second design system and do not fork a component: wrap it in your
 own folder and report the need.
 
-Typechecked and built against the real kernel catalog in `APP/frontend/src/app/lib/ops.gen.ts` (kernel-core and
+Typechecked and built against the real kernel catalog in `APP/ui/src/app/lib/ops.gen.ts` (kernel-core and
 kernel-records, 139 ops, 2026-11-12) and smoke-tested against the real kernel backend (`real_smoke.mjs`). Gate passes
 on the scratch copy.
 
-## 1. Files (all under `frontend/src/app/`)
+## 1. Files (all under `ui/src/app/`)
 
 | File | What |
 |---|---|

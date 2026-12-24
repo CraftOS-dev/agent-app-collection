@@ -3,7 +3,7 @@
  * AGENT OPERATIONS — server-side ports of the Markdown Editor's file API.
  *
  * The app has no server logic of its own: every rule about the workspace lives
- * in the browser, in frontend/src/app/services/apiAdapter.ts (a fetch shim that
+ * in the browser, in ui/src/app/services/apiAdapter.ts (a fetch shim that
  * rebuilds V1's /api/files* routes on top of the `nodes` collection), and in the
  * components that call it (FolderPanel.tsx, MainView.tsx). This module ports
  * those rules so an AI agent can do through operations exactly what a person
@@ -11,7 +11,7 @@
  *
  *   - a node is { path, parent, name, is_dir, content, modified } where
  *     parent = parentOf(path), name = nameOf(path), modified = epoch seconds;
- *   - new paths follow the workspace's path rules (frontend/src/app/services/
+ *   - new paths follow the workspace's path rules (ui/src/app/services/
  *     paths.ts, same messages): no backslash, no leading "/", no empty, "."
  *     or ".." segment, and a rename's name is one segment; a new path under
  *     a file ("x.md/y.md") is refused, as the explorer could not show it;

@@ -1,7 +1,7 @@
 # funds tests
 
 Run against a scratch copy of the app (never the delivered folder, never a live port), with the frontend built
-(`npm run build --prefix frontend`) for the screen tests. Node must be on the PATH: the notices and packs are drawn
+(`npm run build --prefix ui`) for the screen tests. Node must be on the PATH: the notices and packs are drawn
 by `engine/funds/render.mjs`, and the tests read the PDF text back with pdf.js from the frontend's packages.
 
 `VO_APP=<scratch copy> VO_PORT=3190 VO_BRIDGE=3290 node run_all.mjs` (each test resets the database through

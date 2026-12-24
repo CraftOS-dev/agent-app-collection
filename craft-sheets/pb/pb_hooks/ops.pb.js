@@ -2,7 +2,7 @@
 /**
  * AGENT HOOKS — custom verbs beyond plain collection CRUD live here (spec B3).
  * Every route added here MUST have a matching entry in operations.json (the
- * gate enforces it) so any agent can discover it via GET /api/_ops.
+ * gate enforces it) so any agent finds it in describe.
  *
  * Craft Sheets needs no custom server verbs: the workbook is plain `sheets`
  * collection CRUD, and the formula engine + CSV/XLSX import-export all run

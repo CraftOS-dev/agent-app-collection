@@ -1,7 +1,7 @@
 // Probe one page: requests, failures, console, spinners and the page text after a wait.
 //   node probe.mjs <email> <path> [waitMs]
 import { createRequire } from 'node:module';
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const BASE = `http://127.0.0.1:${process.env.HR_PORT ?? 3183}/`;
 const [email = 'owner@northwind.test', path = 'time/clock', wait = '6000'] = process.argv.slice(2);

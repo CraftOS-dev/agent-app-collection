@@ -4,9 +4,9 @@
  * Venture OS lib_ops, for one user with no sign-in:
  *
  *   1. look the operation up in the catalog,
- *   2. work out who is calling: your AI agent (X-A2App-Token against
- *      APP/.agent-token) or you (the app's own screens; the platform's
- *      caller check admits only the page's session or the token); an op
+ *   2. work out who is calling: your AI agent (by its credential) or
+ *      you (the app's own screens; the platform's caller check admits only
+ *      the page or a credential); an op
  *      marked agent: 'deny' called by your AI agent is refused with
  *      agent_not_permitted before any param check,
  *   3. read the parameters against the declaration (a wrong enum value is
@@ -152,25 +152,10 @@ function scrub(params) {
 
 /* ------------------------------------------------------------- callers */
 
-function header(e, name) {
-  try {
-    return String(e.request.header.get(name) || '');
-  } catch {
-    return '';
-  }
-}
-
-/** True when the caller presents the app's agent token (constant-time compare). */
+/** True when your AI agent makes the call, one that a person approved included. */
 function isAgent(e) {
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (presented === '') return false;
-  let tok = '';
-  try {
-    tok = toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return false;
-  }
-  return tok !== '' && $security.equal(presented, tok);
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 /** A caller context: { e, app, op, spec, actor: 'you'|'agent'|'app', isAgent, audited, auditInfo }. */

@@ -23,7 +23,7 @@ Approved by the user: 2026-11-04 — carried over from the published marketplace
 ## Product Description
 
 ### Product Perspective
-`authMode: none`. The app has one researcher and no sign-in, and it binds to their own machine (Original requirements § 1). A caller is the person unless it presents the app's agent token (`.agent-token`, sent as `X-A2App-Token`), which makes it the agent (`lib_auth.js`). manifest.json declares no integrations (`capabilities.integrations: []`).
+`authMode: none`. The app has one researcher and no sign-in, and it binds to their own machine (Original requirements § 1). A caller is the person unless it presents a credential (`X-A2App-Token`), which makes it the agent (`lib_auth.js`). manifest.json declares no integrations (`capabilities.integrations: []`).
 
 The backend alone calls keyless public services:
 - Crossref (`api.crossref.org`): DOI metadata, search and retraction notices.
@@ -637,9 +637,9 @@ One researcher (a PhD student, postdoc, PI or independent scholar) in any field,
 PART B — TECHNICAL SPECIFICATION.
 
 ## System Overview
-PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `frontend/` built into `pb/pb_public/`, on the `blueprint-pocketbase-kit` toolkit.
+PocketBase 0.39 (JS hooks, migrations) + React 19 / Vite / Tailwind 4 View in `ui/` built into `pb/pb_public/`, on the `blueprint-pocketbase-react` toolkit.
 
-The operations are written once in a catalog (`pb/pb_hooks/cat_*.js`). Each entry names its handler (`lib_x.fn`), method, effect, agent rule (`allow`, `deny`, `propose`) and typed parameters. `tools/gen.mjs` generates `routes.pb.js` (the View's routes `/api/ops/<group>/<verb>`) and `frontend/src/app/lib/ops.gen.ts` from it. The generated `a2app_routes.pb.js` serves the same handlers to agents as `POST /api/ops/<name>`.
+The operations are written once in a catalog (`pb/pb_hooks/cat_*.js`). Each entry names its handler (`lib_x.fn`), method, effect, agent rule (`allow`, `deny`, `propose`) and typed parameters. `tools/gen.mjs` generates `routes.pb.js` (the View's routes `/api/ops/<group>/<verb>`) and `ui/src/app/lib/ops.gen.ts` from it. The generated `operations.js` serves the same handlers to agents as `POST /api/ops/<name>`.
 
 Every route runs through `lib_ops.js`, which:
 1. finds the operation in the catalog;
@@ -680,10 +680,10 @@ Modules → navigation map:
 Rail order: mark, "+", then Home, Library, Projects, Discover, Notes · Your AI agent, Activity · Settings. Phone bar: Home, Library, "+", Projects, and More with the rest. A project's sidebar runs Overview, To-do, Reading list, Claims map, Experiments, Repository, Boards, Writing, Screening, Notes.
 
 ## UI Design
-- **Design system:** the agent-app UI kit 0.6.0, vendored in `frontend/src/kit` and managed by the system. It supplies the `--agent-app-*` tokens in `theme/tokens.css`, the theme bridge, the shell with its error boundary and toasts, and the PocketBase client.
+- **Design system:** the agent-app UI kit 0.6.0, vendored in `ui/src/kit` and managed by the system. It supplies the `--agent-app-*` tokens in `theme/tokens.css`, the theme bridge, the shell with its error boundary and toasts, and the PocketBase client.
 
   The app extends the kit:
-  - `frontend/src/app/theme.css` sets the font (Manrope Variable via `@fontsource-variable/manrope`) and the base radius (`--agent-app-radius: 6px`) on `html:root`. It also sets the corner steps `--ro-r-sm` 4, `--ro-r` 6, `--ro-r-md` 8 and `--ro-r-lg` 10 px.
+  - `ui/src/app/theme.css` sets the font (Manrope Variable via `@fontsource-variable/manrope`) and the base radius (`--agent-app-radius: 6px`) on `html:root`. It also sets the corner steps `--ro-r-sm` 4, `--ro-r` 6, `--ro-r-md` 8 and `--ro-r-lg` 10 px.
   - `lib/themeColors.ts` reads what the kit tokens resolve to and writes every `--ro-*` color, checking each pairing for WCAG contrast:
     - the surfaces: shell, card, row, row-hover, line, hair, sand, stage, grid, desk;
     - ink, ink-2 and muted;
@@ -972,7 +972,7 @@ Rail order: mark, "+", then Home, Library, Projects, Discover, Notes · Your AI 
   - Repository uploads batch 20 files or 64 MB a request. Experiment edits cost 5 requests.
   - `PRAGMA optimize` runs hourly. There is one variable font.
 - **Q11 Caching & freshness:**
-  - Static files: built assets carry content hashes and are served `public, max-age=31536000, immutable`. The document shell is `no-store` (the toolkit's SPA header).
+  - Static files: built assets carry content hashes and are served `public, max-age=31536000, immutable`. The document shell is `no-cache` (the toolkit's SPA header).
   - Stored files: they stream with their own policy. A PDF is `private, max-age=86400, immutable`, a thumbnail `private, max-age=86400`, and note pictures, built PDFs and a named repository version `immutable` for a year.
   - Operation answers: they carry no cache header and live only in view state.
   - OpenAlex citation data is cached for 30 days in `oa_cache`.
@@ -1037,15 +1037,15 @@ Rail order: mark, "+", then Home, Library, Projects, Discover, Notes · Your AI 
     - `[ro] <op> failed:` for 5xx answers;
     - `[ro] registry unreachable <url>` and `[ro] registry status <code> <url>`;
     - one line for each failing job (text worker, resolver, open-access downloads, re-ask, PDF builds, feeds, integrity re-check, prune).
-  - The toolkit adds `[handler-error] <METHOD> <path>: <message>`.
+  - The toolkit adds `<METHOD> <path> failed: <message>`.
   - Every answer carries `Server-Timing`.
-  - The kit's console relay ships browser errors and warnings to `logs/frontend_console.log` (capped at 2 MB).
+  -
   - PocketBase request logs are kept 14 days at warning level (seed).
   - Activity records every write with its actor.
   - Health is `/api/_a2app`.
 - **Q18 Version control:**
   - The app was committed with others ("Added ERP agent app, CAD workshop agent app, and research OS agent app").
-  - `.gitignore` excludes the credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `frontend/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
+  - `.gitignore` excludes the credentials, `pb/pb_data/`, the PocketBase binary, the built View `pb/pb_public/`, `ui/node_modules/`, framework runtime state under `.a2app/`, and `logs/`.
   - The app builds from a clean checkout with the manifest pipeline alone (`install`, `build`, `start`).
 
 ### Conventions and overrides
@@ -1056,7 +1056,7 @@ The published app is restated here unchanged, so these are standing decisions of
 - Q11.2 (declared data policy): operation answers carry no Cache-Control. They are never cached beyond view state, and they are refreshed by realtime changes.
 - Q12 (additive migrations): `1700000400_remove_tables.js` drops the tables feature at the user's request (2026-10-22), and `1700000600_experiments_v2.js` replaces experiment value lists rather than converting them.
 - Q15.1 (timeouts): registry calls time out at 25 s and open-access downloads at 90 s. The View's calls to its own backend use the PocketBase SDK without a client-side timeout.
-- Q17.1 (structured logs): app log lines are prefixed text (`[ro] …`, `[handler-error] …`), not a structured schema.
+- Q17.1 (structured logs): app log lines are prefixed text (`[ro] …`), not a structured schema.
 - Q14.4 (one implementation per rule): the eight highlight hues are listed in `pb_hooks/lib_core.js` (`HUES`), in `lib/themeColors.ts` and in `lib/context.tsx` (`FALLBACK`), kept in step by hand.
 - Mirrored global rules: none recorded for this app.
 

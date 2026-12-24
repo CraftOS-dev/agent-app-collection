@@ -3,7 +3,7 @@
  * Craft Sheets agent operations — shared code for agent_ops.pb.js.
  *
  * The View does all spreadsheet work in the browser: a fetch shim
- * (frontend/src/app/services/apiAdapter.ts) turns its V1 REST calls into plain
+ * (ui/src/app/services/apiAdapter.ts) turns its V1 REST calls into plain
  * `sheets` record CRUD, and grid.ts / formula.ts / FindReplace.tsx / fileio.ts do
  * the rest. These operations give an AI agent the same actions on the server by
  * running faithful ports of that code (lib_agent_grid.js, lib_agent_formula.js,

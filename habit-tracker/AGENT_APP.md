@@ -6,7 +6,7 @@
 
 A compact habit tracker for one person building daily habits. It has no accounts or sign-in. The front of the app is a today-focused habit list: each row has a check-in control, a 30-day strip and the current streak. A right-hand panel shows a dashboard of today and this week. When a habit is selected, the panel shows that habit's analytics instead: current and best streak, 30-day rate, total completions, a 365-day heatmap, a 30-day trend, and an editor for any day's value and note. The look is "Notion-monochrome": grey chrome, compact rows, and each habit's own colour as the only accent.
 
-The View is the original V1 frontend running on a client-side shim, `frontend/src/app/services/apiAdapter.ts`. The shim turns the frontend's REST calls into PocketBase record calls, and computes streaks, rates, heatmap cells and the dashboard in the browser. The agent operations (`pb/pb_hooks/agent_ops.pb.js` routes, `lib_agent.js` logic) port those same functions to the server. So an agent writes the same records a person's clicks write, and reads the same numbers the screen shows.
+The View is the original V1 frontend running on a client-side shim, `ui/src/app/services/apiAdapter.ts`. The shim turns the frontend's REST calls into PocketBase record calls, and computes streaks, rates, heatmap cells and the dashboard in the browser. The agent operations (`pb/pb_hooks/agent_ops.pb.js` routes, `lib_agent.js` logic) port those same functions to the server. So an agent writes the same records a person's clicks write, and reads the same numbers the screen shows.
 
 **Objects.**
 - **categories** group habits. Each has a name and a palette colour, and they show as filter chips in their saved order.
@@ -155,8 +155,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

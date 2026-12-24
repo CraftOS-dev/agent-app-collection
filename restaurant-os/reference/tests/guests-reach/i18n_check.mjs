@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 const app = process.argv[2];
-const src = join(app, 'frontend', 'src', 'app');
+const src = join(app, 'ui', 'src', 'app');
 const load = (f) => {
   const txt = readFileSync(join(src, 'i18n', f), 'utf8').replace(/^[\s\S]*?export default/, 'return').replace(/as const;\s*$/, ';');
   return new Function(txt)();

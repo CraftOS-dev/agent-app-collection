@@ -36,7 +36,7 @@ function act() {
 
 /** Fire a trigger from the app. Returns {ok, id, code}. */
 function ask(app, trigger, params) {
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, trigger, params || {}, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, trigger, params || {}, 'hook');
   if (fired && fired.ok === true) return { ok: true, id: fired.id, code: '' };
   if (fired) console.error('[lo] could not ask your AI agent (' + trigger + '): ' + fired.code + ' ' + fired.message);
   return { ok: false, id: '', code: fired ? fired.code : 'not_sent' };
@@ -69,7 +69,7 @@ function request(ctx, p) {
     if (b !== '') params.brief = b;
   }
   const spec = KINDS[kind];
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, spec.trigger, params, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, spec.trigger, params, 'hook');
   if (!fired || fired.ok !== true) {
     const code = fired && fired.code ? fired.code : 'not_sent';
     throw util.fail(409, code === 'cooldown' ? 'Your AI agent was asked for this a moment ago. Try again shortly.' : 'Your AI agent could not be asked right now' + (fired && fired.message ? ': ' + fired.message : '.'), code);
@@ -101,7 +101,7 @@ function askCreate(ctx, p) {
   if (about === 'person') a.set('target', C.need(app, 'people', util.req(p, 'target'), 'person').id);
   a.set('status', 'waiting');
   app.save(a);
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, 'question_asked', { ask_id: a.id }, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, 'question_asked', { ask_id: a.id }, 'hook');
   if (fired && fired.ok === true) {
     a.set('request', fired.id);
     app.save(a);

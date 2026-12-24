@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const PDFJS_DIR = join(here, '..', 'frontend', 'node_modules', 'pdfjs-dist');
+export const PDFJS_DIR = join(here, '..', 'ui', 'node_modules', 'pdfjs-dist');
 
 function r2(n) {
   return Math.round(n * 100) / 100;

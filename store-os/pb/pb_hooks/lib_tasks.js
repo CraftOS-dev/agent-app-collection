@@ -151,7 +151,7 @@ function notSent(r) {
 function send(app, kind, recs, params) {
   const U = L('lib_util');
   const trigger = triggers()[kind];
-  const r = require(`${__hooks}/_triggers_lib.js`).fire(app, trigger, fireParams(app, kind, params), 'hook');
+  const r = require(`${__hooks}/agent_requests.js`).fire(app, trigger, fireParams(app, kind, params), 'hook');
   const now = U.now();
   for (const t of recs) {
     t.set('trigger', trigger);

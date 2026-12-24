@@ -18,7 +18,7 @@
  *   4. writes AGENT_APP.md from tools/AGENT_APP.src.md (tools/manual.mjs) in
  *      place of the migrate tool's own, which has another layout,
  *   5. copies back only the generated framework files: manifest.json,
- *      operations.json, events.json, pb/pb_hooks/a2app_routes.pb.js,
+ *      operations.json, events.json, pb/pb_hooks/operations.js,
  *      AGENT_APP.md, reference/requirements.md (its generated sections
  *      refreshed) and reference/tasks.md (first run), .gitignore, the kit's
  *      system files and .a2app/. The generated documents get their en and em
@@ -28,13 +28,16 @@
  * (agentAppVersion 0.1.0, the toolkit); its line endings are put back as they were.
  *
  *   node tools/framework.mjs
+ *
+ * The migrate tool needs a built Agent-App checkout: beside the marketplace's, or
+ * where AGENT_APP_DIR says.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { buildManual } from './manual.mjs';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,7 +45,7 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const marketplace = resolve(process.env.RO_MARKETPLACE || join(app, '..'));
 // Every other app is converted, so the converter is no longer kept in the
 // marketplace: this commit is the last one that has it.
-const CONVERTER_COMMIT = '9ab7d34';
+const CONVERTER_COMMIT = '3efce1cd';
 const CONVERTER = 'tools/agent-app-migrate';
 const require = createRequire(import.meta.url);
 const EN = String.fromCharCode(0x2013);
@@ -70,6 +73,8 @@ function converterIn(folder) {
   }
   return join(folder, CONVERTER);
 }
+// The converter looks for Agent-App beside its own marketplace, which is now the copy.
+process.env.AGENT_APP_DIR = resolve(process.env.AGENT_APP_DIR || join(marketplace, '..', 'Agent-App'));
 
 const node = (script, args, cwd) => execFileSync(process.execPath, [script, ...(args || [])], { cwd: cwd || app, stdio: 'inherit' });
 
@@ -82,13 +87,8 @@ const temp = mkdtempSync(join(tmpdir(), 'ro-fw-'));
 const shadow = join(temp, 'restaurant-os');
 mkdirSync(shadow, { recursive: true });
 try {
-  const copy = join(temp, 'marketplace');
-  const converter = converterIn(copy);
-  const { oldKit } = await import(pathToFileURL(join(converter, 'old-kit.mjs')));
-  const kit = oldKit();
-
   const hooks = join(app, 'pb', 'pb_hooks');
-  cpSync(hooks, join(shadow, 'pb', 'pb_hooks'), { recursive: true, filter: (src) => !/[\\/]a2app_(routes\.pb|answer)\.js$/.test(src) });
+  cpSync(hooks, join(shadow, 'pb', 'pb_hooks'), { recursive: true, filter: (src) => !/[\\/](operations|a2app_answer)\.js$/.test(src) });
   mkdirSync(join(shadow, 'pb', 'pb_migrations'), { recursive: true });
   copyFileSync(join(app, '.gitignore'), join(shadow, '.gitignore'));
 
@@ -113,6 +113,8 @@ try {
   }
 
   // 3. The converter (it edits its marketplace's catalogue.json: bring that back, with our line endings).
+  const copy = join(temp, 'marketplace');
+  const converter = converterIn(copy);
   const catPath = join(marketplace, 'catalogue.json');
   const catBefore = readFileSync(catPath, 'utf8');
   writeFileSync(join(copy, 'catalogue.json'), catBefore);
@@ -121,9 +123,9 @@ try {
   if (catAfter !== catBefore) writeFileSync(catPath, catBefore.includes('\r\n') ? catAfter.replace(/\r?\n/g, '\r\n') : catAfter);
 
   // 4. The manual, from this app's own frame.
-  const toolkit = JSON.parse(readFileSync(join(kit, 'a2app.toolkit.json'), 'utf8'));
   const made = (rel) => JSON.parse(readFileSync(join(shadow, rel), 'utf8'));
   const manifest = made('manifest.json');
+  const systemPaths = Object.keys(made('.a2app/system-hashes.json'));
   const operations = made('operations.json').operations;
   const open = manifest.modules.flatMap((m) => m.entities);
   if (open.length > 0) throw new Error('No collection may be offered to agents (requirements N-7), but manifest.json lists: ' + open.join(', '));
@@ -141,16 +143,16 @@ try {
     guides: guides,
     events: made('events.json').events,
     triggers: triggers.triggers || {},
-    systemPaths: toolkit.systemPaths,
+    systemPaths: systemPaths,
   });
   if (DASH.test(md)) throw new Error('AGENT_APP.src.md, a guide_*.js section or an operation has an en or em dash');
   writeFileSync(join(shadow, 'AGENT_APP.md'), md);
   console.log('AGENT_APP.md: written from tools/AGENT_APP.src.md instead; an agent\'s first read ends at character ' + firstRead + ' of 12000');
 
   // 5. Copy back the generated framework files only.
-  const back = ['manifest.json', 'operations.json', 'events.json', 'AGENT_APP.md', '.gitignore', 'pb/pb_hooks/a2app_routes.pb.js', 'reference/requirements.md', '.a2app/toolkit.json', '.a2app/system-hashes.json'];
+  const back = ['manifest.json', 'operations.json', 'events.json', 'AGENT_APP.md', '.gitignore', 'pb/pb_hooks/operations.js', 'reference/requirements.md', '.a2app/toolkit.json', '.a2app/system-hashes.json'];
   if (!authored || !existsSync(join(app, 'reference', 'tasks.md'))) back.push('reference/tasks.md');
-  for (const rel of toolkit.systemPaths) if (back.indexOf(rel) < 0) back.push(rel);
+  for (const rel of systemPaths) if (back.indexOf(rel) < 0) back.push(rel);
   if (existsSync(join(shadow, 'pb', 'pb_hooks', 'a2app_answer.js'))) back.push('pb/pb_hooks/a2app_answer.js');
   else rmSync(join(app, 'pb', 'pb_hooks', 'a2app_answer.js'), { force: true });
   for (const rel of back) {

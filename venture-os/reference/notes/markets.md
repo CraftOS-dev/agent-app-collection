@@ -7,7 +7,7 @@ Built 2026-11-12: sourcing radars under a thesis over keyless public sources, th
 - `pb/pb_migrations/1741008000_markets.js`: `radars, signals, maps, map_entries` (every rule null).
 - `pb/pb_hooks/lib_markets.js` (radars, signals, Next, search, timeline, cron, contract), `lib_markets_maps.js` (maps), `lib_markets_pull.js` (the keyless sources: pure parsers and filters plus the `$http` pulls; Node-testable).
 - `pb/pb_hooks/cat_markets_radar.js`, `cat_markets_maps.js`, `events_markets.js`, `cron_markets.js`, `guide_markets.js`.
-- `frontend/src/app/pages/markets/` (`index.tsx`, `MarketsPage.tsx`) and `frontend/src/app/components/markets/` (ThesisTiles, ThesisSheet, ChipSet, RadarTab, SignalSheet, SourceLink, MapTab, MapBoard, GridTab, CandidatesCard, SourcingSettings, actions, pulling, types).
+- `ui/src/app/pages/markets/` (`index.tsx`, `MarketsPage.tsx`) and `ui/src/app/components/markets/` (ThesisTiles, ThesisSheet, ChipSet, RadarTab, SignalSheet, SourceLink, MapTab, MapBoard, GridTab, CandidatesCard, SourcingSettings, actions, pulling, types).
 - `reference/tests/markets/` (t01 to t04, `run_all.mjs`, UI scripts `ui_seed.mjs`, `ui_shots.mjs`, `ui_flows.mjs`, `ui_hover.mjs`, `fixtures/` with saved SEC answers, `stubs/` test kit, README).
 
 ## Sources
@@ -100,7 +100,7 @@ Counts: 11 allow, 3 propose, 3 deny (plus `theses.*` of kernel-records, used as 
 
 - `reference/tests/markets/run_all.mjs` on the scratch copy (port 3191, bridge 3291): t01 empty sweep 64 passed, t02 radar flow 69, t03 maps 40, t04 sources 39 (offline parsers on saved SEC answers plus a live pull of Form D, Show HN and GitHub). 212 passed, 0 failed. Fix round, on a fresh copy of APP with every module (real intake, portfolio and diligence; only `lib_zz_markets.js` and its stub ops added): t01 64, t02 73 (intake items checked through `intake.get`: channel, company, thesis, licence public and internal_only), t03 42 (a holding imported through portfolio's importer; a partner scoped to another fund sees the tile as tracked), t04 39, `ui_flows.mjs` 19, shots of radar, map and grid clean; gate passes on that copy.
 - UI: `ui_shots.mjs` 56 seeded and 8 empty screenshots (light and dark, 1440 and 390), no console errors or 5xx, one black primary per page, no sideways scroll; interface words at rest (data excluded): radar 7, map 18, grid 7, Focus card 18, Sourcing 19. `ui_flows.mjs` 19 passed (Add to Inbox with Undo, Dismiss and bulk, drag a tile, Accept all, Select then Compare to the grid, New thesis runs its radar, Focus card add, Sourcing read-only for a partner). `ui_hover.mjs`: every markets control changes on hover except selected tabs and chips and the kernel checkboxes (their box changes).
-- `npm run build --prefix frontend` and `tsc` clean in scratch and in a merged copy of APP. Gate (`agent-app/tools/src/cli.ts validate`) passes on the scratch copy. `node tools/gen.mjs` passes in APP (341 operations).
+- `npm run build --prefix ui` and `tsc` clean in scratch and in a merged copy of APP. Gate (`agent-app/tools/src/cli.ts validate`) passes on the scratch copy. `node tools/gen.mjs` passes in APP (341 operations).
 - npm dependencies: none.
 
 ## Fix 3
@@ -131,7 +131,7 @@ type NewsRow = {
 };
 ```
 
-The frontend helper is `frontend/src/app/components/markets/news.ts` (`listNews(scope, ref, limit)` and the `NewsRow` type) and the list component `NewsList` in `frontend/src/app/components/markets/NewsList.tsx` (props `{ items: NewsRow[]; compact?: boolean }`), which other modules may import.
+The frontend helper is `ui/src/app/components/markets/news.ts` (`listNews(scope, ref, limit)` and the `NewsRow` type) and the list component `NewsList` in `ui/src/app/components/markets/NewsList.tsx` (props `{ items: NewsRow[]; compact?: boolean }`), which other modules may import.
 
 Other ops: `news.refresh` (pull now, people and your AI agent), `news.summarize` (your AI agent: `{items: [{id, summary}]}`), `news.hide` (people: `{id}`), `news.add` (people and the seed only).
 
@@ -214,7 +214,7 @@ type Insight = {
 };
 ```
 
-Frontend helpers (import them, do not copy): `frontend/src/app/components/markets/news.ts` exports `NewsRow`, `NewsAnswer`, `Insight`, `NEWS_CATEGORIES` (key, label in tab order), `listNews(scope, ref?, limit?, extra?)` (extra: `{ category, cursor, ... }`), `listInsights(limit?, ref?)`, `IMPACT_LABEL`. A card that shows an image uses `row.image_url` as `<img src>` directly (no header needed).
+Frontend helpers (import them, do not copy): `ui/src/app/components/markets/news.ts` exports `NewsRow`, `NewsAnswer`, `Insight`, `NEWS_CATEGORIES` (key, label in tab order), `listNews(scope, ref?, limit?, extra?)` (extra: `{ category, cursor, ... }`), `listInsights(limit?, ref?)`, `IMPACT_LABEL`. A card that shows an image uses `row.image_url` as `<img src>` directly (no header needed).
 
 ### News: what is pulled (fix 4)
 

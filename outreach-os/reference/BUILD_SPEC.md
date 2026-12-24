@@ -144,7 +144,7 @@ Three panes: a rail (Needs you, Interested, Meetings, Questions, Not now, Not in
 - Narrow widths (< 720 px, the chat panel, phones): the flow turns vertical (columns become rows, bands run downward); same data, same dots.
 - Colours: derive from the host `--agent-app-*` tokens through `lib/themeColors.ts` with contrast checks (owner rule, `MEM/feedback_agent_app_theme_tokens.md`). One hue ramp from the primary for the main path (Added to Interested gets steadily stronger), green for Interested, grey for outcomes, warn/bad for Bounced and Opted out. Must read clearly in all 16 theme packs, light and dark.
 
-The other charts (14-day bars, the segmented stage bar) copy `VO/frontend/src/app/components/charts.tsx` behaviour: one sweep on first draw, tooltips on hover.
+The other charts (14-day bars, the segmented stage bar) copy `VO/ui/src/app/components/charts.tsx` behaviour: one sweep on first draw, tooltips on hover.
 
 ## 6. Settings (one record; copy `VO/pb/pb_hooks/lib_settings.js`)
 
@@ -271,7 +271,7 @@ Generic: `agent.cannot --trigger <t> --record <id> --reason "<why>"` marks the i
 
 ## 10. Frontend
 
-- Copy the Venture OS frontend kernel and look, renamed `--vo-*` to `--oo-*` and `.vo-*` to `.oo-*`: `VO/frontend/src/app/theme.css`, `components/ui.tsx`, `components/shell/*`, `components/charts.tsx`, `components/Focus.tsx`, `components/agent.tsx` (useAsk, AskAgent), `lib/api.ts` (ops calls, auto-batching), `lib/live.ts` (realtime), `lib/themeColors.ts`, `lib/format.ts`, `lib/router.ts`, `lib/toast.ts`, `lib/store.ts`. Drop auth, setup wizard, PIN, members, funds and module registry parts that this app does not need; keep the registry pattern only if it stays simple.
+- Copy the Venture OS frontend kernel and look, renamed `--vo-*` to `--oo-*` and `.vo-*` to `.oo-*`: `VO/ui/src/app/theme.css`, `components/ui.tsx`, `components/shell/*`, `components/charts.tsx`, `components/Focus.tsx`, `components/agent.tsx` (useAsk, AskAgent), `lib/api.ts` (ops calls, auto-batching), `lib/live.ts` (realtime), `lib/themeColors.ts`, `lib/format.ts`, `lib/router.ts`, `lib/toast.ts`, `lib/store.ts`. Drop auth, setup wizard, PIN, members, funds and module registry parts that this app does not need; keep the registry pattern only if it stays simple.
 - Look (VO section 13 rules): cool light greys from the host tokens, hairline panels, Inter 13 px body, mono numerals for every figure, black primary buttons, sidebar with a 2 px ink bar on the active row, colour for meaning only. Type scale 12, 13, 14, 15, 26 (mono labels 10.5 px for panel and figure labels only). 4 px grid. Radius 4 to 8 px; round only for dots, switches, avatars and count badges. No secondary description line anywhere. Big figures 26 px mono with a 12 px label above, nothing below.
 - Motion: the pipeline flow as section 5; elsewhere one 6 px settle per panel on page open (260 ms), 150 to 200 ms colour transitions, the Focus card slide, a chart's single sweep on first draw, new feed rows sliding in, the breathing dot for "working". Nothing else (no count-ups, no bounces, no staggered cascades).
 - Realtime: subscribe once at startup (all collections in one tick, VO `lib/live.ts`); on any change refetch the visible page's payload, debounced 300 ms; feed `activity` creates with `from_stage`/`to_stage` into the flow's pulse dot.
@@ -281,22 +281,22 @@ Generic: `agent.cannot --trigger <t> --record <id> --reason "<why>"` marks the i
 
 ## 11. Testing and gates
 
-- Scratch: your folder `SCR/<builder>/`; copy APP into `SCR/<builder>/app/` (exclude `pb/pb_data`; reinstall `frontend/node_modules` with `npm install --ignore-scripts --prefix frontend` if needed; on Windows call `npm.cmd`).
+- Scratch: your folder `SCR/<builder>/`; copy APP into `SCR/<builder>/app/` (exclude `pb/pb_data`; reinstall `ui/node_modules` with `npm install --ignore-scripts --prefix ui` if needed; on Windows call `npm.cmd`).
 - Ports (never 3100 to 3179, never 7925/7926): backend 3201 (mock bridge 3301), frontend 3202 (3302), QA 3203/3204 (3303/3304).
 - `tools/dev/serve.sh <app dir> <port> [bridge port]` (copy VO: migrate up, superuser upsert BEFORE serve, `.agent-token`, `--hooksWatch=false`, `CRAFTBOT_BRIDGE_URL`/`CRAFTBOT_BRIDGE_TOKEN` to the mock bridge), `stop.sh`, `reset.sh`.
 - `tools/dev/mock_bridge.mjs <port> <fixtures dir>`: copy VO's and extend it: `POST /api/integrations/proxy` for gmail `profile`, `messages/send` (decode the raw MIME, record it to `<fixtures>/sent.jsonl`, return `{status:200, data:{id, threadId}}`, keep a fake mailbox so threads include sent messages), `messages/{id}` (metadata and full), `threads/{id}`, `messages?q=` search; a control endpoint `POST /mock/inbox` that drops a reply (human, auto-reply with `Auto-Submitted: auto-replied`, bounce as `multipart/report`) into a thread; `POST /api/bridge/agent_request` records trigger fires (count them). Shapes must match the real bridge (section 7.3), including a 200-with-error answer when a fixture asks for it.
 - `tools/dev/api.mjs`: `op(name, params, {as: 'you'|'agent', port})`. `tools/dev/agent_sim.mjs`: plays your AI agent through the ops for a fired trigger (research-save, draft-save, replies.label) so flows run end to end.
 - `tools/dev/seed_demo.mjs <port>`: sets demo on and builds 3 outreaches (about 60 people) in realistic states across every stage, with research, emails, replies and 14 days of history, so Home looks alive. Never applied to the live app.
 - Backend tests (`reference/tests/backend/*.mjs`): empty-database sweep of every read op as you and as the agent (no 5xx); the full flow with review on and off (add, start, prepare fired, agent sim saves, review, approve, send in window, follow-up due and sent in-thread with correct headers, reply detected, follow-ups cancelled, labelled, answer drafted and reviewed, sent with In-Reply-To); bounce and auto-reply by headers; company stop; no_reply after the last wait; daily limit, gap and send hours (fake clock via a `now` override in scratch tests only); do-not-contact; duplicate and running-outreach skips; Japanese subject and body round-trip through the raw MIME; agent rules (deny ops refused for the agent); trigger economy (0 fires with no person action on a fresh DB over 3 minutes of crons; 0 fires in demo; one pending per trigger; batch of at most 3; refused fires retried; no re-ask after 24 hours); the demo gate (zero bridge calls of any kind with demo on).
-- Frontend: `npm run build --prefix frontend` and `tsc` pass; Playwright (playwright-core, Chromium headless) screenshots of every page at 1440 and 390 wide, light and dark, on an EMPTY database and on the demo seed, reviewed against sections 0, 4 and 10 (no subtitle lines, one primary per screen, word count low); console errors none; hover sweep; theme audit across all packs and both modes (copy Research OS's `theme_audit.mjs` approach) with 0 contrast failures; reduced-motion check of the flow.
+- Frontend: `npm run build --prefix ui` and `tsc` pass; Playwright (playwright-core, Chromium headless) screenshots of every page at 1440 and 390 wide, light and dark, on an EMPTY database and on the demo seed, reviewed against sections 0, 4 and 10 (no subtitle lines, one primary per screen, word count low); console errors none; hover sweep; theme audit across all packs and both modes (copy Research OS's `theme_audit.mjs` approach) with 0 contrast failures; reduced-motion check of the flow.
 - Gate: `CLI validate <your scratch app dir>` before you hand back.
 
 ## 12. File ownership
 
 | Builder | Owns |
 |---|---|
-| backend | `manifest.json` (fields the gate does not derive), `pb/pb_migrations/*`, `pb/pb_hooks/*`, `tools/*`, `triggers.json`, `operations.json` and `frontend/src/app/lib/ops.gen.ts` (both generated by `tools/gen.mjs`), `AGENT_APP.md`, `reference/notes/backend.md`, `reference/tests/backend/*` |
-| frontend | `frontend/*` except `frontend/src/app/lib/ops.gen.ts`; `frontend/package.json` dependencies only (never devDependencies); `reference/notes/frontend.md`, `reference/tests/frontend/*` |
+| backend | `manifest.json` (fields the gate does not derive), `pb/pb_migrations/*`, `pb/pb_hooks/*`, `tools/*`, `triggers.json`, `operations.json` and `ui/src/app/lib/ops.gen.ts` (both generated by `tools/gen.mjs`), `AGENT_APP.md`, `reference/notes/backend.md`, `reference/tests/backend/*` |
+| frontend | `ui/*` except `ui/src/app/lib/ops.gen.ts`; `ui/package.json` dependencies only (never devDependencies); `reference/notes/frontend.md`, `reference/tests/frontend/*` |
 
 Each builder works in its OWN scratch copy, then copies only its owned files back into APP at the end, runs `node tools/gen.mjs` in APP once to confirm the merged catalog generates, and reports (never fixes) problems in the other builder's files. A builder needing a change in a file it does not own describes it in its final message.
 
@@ -319,7 +319,7 @@ Each builder works in its OWN scratch copy, then copies only its owned files bac
 - Bash heredocs collapse double backslashes: write patch scripts with the Write tool.
 - Unlayered CSS beats Tailwind utilities: app CSS in `@layer components`.
 - Realtime: subscribe to every collection in one tick at startup.
-- The gate fails on ANY mention of `agent_requests` in hooks; fire only through `_triggers_lib.fire(...)`.
+- The gate fails on ANY mention of `agent_requests` in hooks; fire only through `agent_requests.fire(...)`.
 - `manifest.json` capabilities are derived by the gate from code literals (`callIntegration('gmail'`): never hand-edit them.
 - `/api/ops/` is limited to 300 calls a minute per client by default; raise it in a seed migration as VO did if the UI needs it.
 - Every hover token differs from its container and children, in light and dark.

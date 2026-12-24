@@ -20,7 +20,7 @@ function L(name) {
 
 function fire(app, name, params) {
   const U = L('lib_util');
-  const trig = require(`${__hooks}/_triggers_lib.js`);
+  const trig = require(`${__hooks}/agent_requests.js`);
   const r = trig.fire(app, name, params || {}, 'hook');
   if (!r.ok) {
     const wait = r.code === 'cooldown' || r.code === 'rate_capped';
@@ -123,7 +123,7 @@ function refire(app) {
   const waiting = app.findRecordsByFilter('messages', "state = 'queued'", 'created', 0, 0);
   if (waiting.length === 0) return;
   // One request for every waiting message: your AI agent answers them all in one run.
-  const trig = require(`${__hooks}/_triggers_lib.js`);
+  const trig = require(`${__hooks}/agent_requests.js`);
   const r = trig.fire(app, 'message_sent', { message_id: waiting[0].id }, 'hook');
   if (!r.ok) return;
   for (const m of waiting) {

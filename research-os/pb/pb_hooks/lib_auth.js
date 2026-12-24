@@ -1,9 +1,8 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
  * Who is calling. This app has one researcher and no sign-in (it binds to
- * this machine): a caller is the person, unless it presents the app's agent
- * token (X-A2App-Token, which the agent-app CLI sends and pages never see),
- * which makes it your AI agent.
+ * this machine): a caller is the person, unless it calls with a credential, which
+ * pages never hold: then it is your AI agent.
  *
  * Your AI agent may read and capture; what it judges is stored as
  * agent_proposed (handlers do this); operations marked agent 'deny' are for
@@ -11,25 +10,10 @@
  * call into a proposal a person approves (lib_agent.proposeOrRun).
  */
 
-function header(e, name) {
-  try {
-    return String(e.request.header.get(name) || '');
-  } catch {
-    return '';
-  }
-}
-
-/** True when the caller presents the app's agent token (constant-time compare). */
+/** True when your AI agent makes the call, one that a person approved included. */
 function isAgent(e) {
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (presented === '') return false;
-  let tok = '';
-  try {
-    tok = toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return false;
-  }
-  return tok !== '' && $security.equal(presented, tok);
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 /** The context every handler receives. */
