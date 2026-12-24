@@ -31,7 +31,7 @@ const SPECS = {
 export async function receipt(name = 'lunch') {
   const file = join(DIR, name + '.png');
   if (existsSync(file)) return readFileSync(file);
-  const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+  const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
   const { chromium } = require('playwright-core');
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 420, height: 560 } });

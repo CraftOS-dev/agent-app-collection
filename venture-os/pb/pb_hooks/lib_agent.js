@@ -27,7 +27,7 @@
  *
  * - A person asks (agent.ask, or a module op such as Brief, Draft, Pass with
  *   an email, a question): requestFor() checks the record, fires the trigger
- *   through _triggers_lib.fire with the record id in params, keeps the
+ *   through agent_requests.fire with the record id in params, keeps the
  *   request id on the record (its `agent` field: { <trigger>: { request,
  *   at, by, done_at, error } }), writes an audit line with the request id,
  *   and answers 409 in plain words when the record already waits for an
@@ -272,7 +272,7 @@ function fireNow(app, d, name, rec, extra, by) {
   const params = {};
   if (d.param) params[d.param] = rec.id;
   for (const k of Object.keys(extra || {})) if (extra[k] !== undefined && extra[k] !== null && extra[k] !== '') params[k] = extra[k];
-  const r = require(`${__hooks}/_triggers_lib.js`).fire(app, name, params, 'hook');
+  const r = require(`${__hooks}/agent_requests.js`).fire(app, name, params, 'hook');
   if (!r || r.ok !== true) return { ok: false, code: r && r.code ? r.code : 'not_sent', message: r && r.message ? r.message : '' };
   setEntry(app, d, rec, name, { request: r.id, at: u().nowIso(), by: by || '', done_at: '', error: '' });
   L('lib_activity').endRun(app);

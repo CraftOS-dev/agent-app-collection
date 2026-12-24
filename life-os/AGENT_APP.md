@@ -130,7 +130,7 @@ at, people to reach, birthdays, goals, money with `_text` amounts).
 ### Instant screens and motion
 
 - A tap changes the screen first and tells the server behind it.
-  `act(changes, run, reads)` in `frontend/src/app/lib/live.ts` lays edits
+  `act(changes, run, reads)` in `ui/src/app/lib/live.ts` lays edits
   over every live view at once (`patch` a record by id, `patchWhere` for
   objects without one, `drop`, `insert` into the lists it belongs in,
   `reorder`, `reshape`), runs the operation, then reloads the views it
@@ -592,7 +592,7 @@ The person sent one of your proposals back in this Life OS with what to change. 
 171 operations in the catalog `pb/pb_hooks/cat_core.js`, `cat_life.js` and
 `cat_areas.js`: the 155 offered to your AI agent are in `operations.json`,
 the 16 others are the person's own actions. `node tools/gen.mjs` writes
-`pb_hooks/routes.pb.js`, `frontend/src/app/lib/ops.gen.ts` and the catalog's
+`pb_hooks/routes.pb.js`, `ui/src/app/lib/ops.gen.ts` and the catalog's
 own listing `tools/operations.catalog.json`. The instructions under "Work the
 app asks for" are `lib_guide.RECIPES`, as `node tools/gen_triggers.mjs`
 renders them. Areas: `app.*`, `home.summary`,
@@ -616,8 +616,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

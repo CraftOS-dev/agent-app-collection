@@ -60,7 +60,7 @@ BUILD_SPEC 2.2 "kitchen" end to end: data, 18 operations, the agent rule (reads 
 - Thresholds are per outlet (Settings, Outlets, Kitchen); per-station thresholds are not built.
 - Silent chit printing needs a browser started for kiosk printing; otherwise each chit opens the print dialog. A printer-only station needs a kitchen screen set to that station.
 - The chime plays once the screen has been touched (browser sound rules).
-- The framework files (`operations.json`, `AGENT_APP.md`, `a2app_routes.pb.js`) in APP still need `node tools/framework.mjs` (it edits the marketplace `catalogue.json`, so it was run only against a scratch copy of the marketplace, where every level stays under 2,000 characters).
+- The framework files (`operations.json`, `AGENT_APP.md`, `operations.js`) in APP still need `node tools/framework.mjs` (it edits the marketplace `catalogue.json`, so it was run only against a scratch copy of the marketplace, where every level stays under 2,000 characters).
 
 ## Changes by integration-1 (2026-11-19)
 

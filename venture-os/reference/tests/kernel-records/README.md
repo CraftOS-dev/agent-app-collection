@@ -2,7 +2,7 @@
 
 Run against a scratch copy of the app (never the delivered folder, never a live port; the kernel-records port is 3182):
 
-1. Copy the app to a scratch folder without `pb/pb_data`; add `stubs/` into its `pb/pb_hooks/` (the test kit: `cat_testkit.js`, `lib_testkit.js`, `events_testkit.js`; scratch only, never shipped); `frontend/node_modules/pdfjs-dist` must be installed (the text engine reads PDFs with it); run `node tools/gen.mjs` in the copy.
+1. Copy the app to a scratch folder without `pb/pb_data`; add `stubs/` into its `pb/pb_hooks/` (the test kit: `cat_testkit.js`, `lib_testkit.js`, `events_testkit.js`; scratch only, never shipped); `ui/node_modules/pdfjs-dist` must be installed (the text engine reads PDFs with it); run `node tools/gen.mjs` in the copy.
 2. `VO_APP=<scratch copy> VO_PORT=3182 node run_all.mjs` (each test resets the scratch database through `tools/dev/reset.sh` and starts it with `tools/dev/serve.sh`).
 
 `lib.mjs` `setupFirm` is the one place that knows the first-run params (`setup.complete`) and the invite flow; it was written against the stand-in kernel of the kernel-records scratch copy (HR OS kernel with kernel-core's dispatcher, activity tracker and catalog), so check it against the merged kernel's `setup.complete` params first. `fixtures.mjs` writes the test files by code: a two-page PDF (a text page in Helvetica and a picture-only page) and a two-slide PPTX.

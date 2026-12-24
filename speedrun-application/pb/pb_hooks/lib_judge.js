@@ -128,7 +128,7 @@ function companyContext(vals) {
 }
 
 function ask(prompt, system) {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const raw = bridge.callLLM(prompt, system, { json: true });
   if (raw === '') return null;
   try {

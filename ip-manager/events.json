@@ -20,7 +20,8 @@
           "description": "Matter the uploader chose, if any"
         }
       },
-      "cooldownSeconds": 5
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "agreement_extraction_requested",
@@ -38,7 +39,8 @@
           "description": "documents record id"
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "renewal_instructions_requested",
@@ -67,7 +69,8 @@
           "type": "string"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "portfolio_question_asked",
@@ -84,7 +87,8 @@
           "required": true
         }
       },
-      "cooldownSeconds": 5
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "invention_assist_requested",
@@ -101,10 +105,8 @@
           "required": true
         }
       },
-      "cooldownSeconds": 20
+      "cooldownSeconds": 20,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "`<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

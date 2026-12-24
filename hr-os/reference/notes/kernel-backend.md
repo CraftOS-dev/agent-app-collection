@@ -28,7 +28,7 @@ Built 2026-11-04. 160 kernel operations in 6 kernel catalog files (the whole app
 - Proposal previews: `diff: { collection, id: '<param>', fields: { <param>: '<field>' } }` (records found by id, and employees, employments, entities and org records also by number or name), or `preview: 'lib_x.fn'` returning `{ label, target, fields: [{ name, before, after }], notes, risk }`. A destructive op cannot be `propose`.
 - `files: ['field']`: multipart fields; read them with `lib_files.fileParam(ctx, p, 'field', 'path')` (your AI agent passes `--path`).
 - gen.mjs refuses: names not `group.verb` ([a-z0-9-]), desc over 400 characters, en or em dashes, missing or non-exported handlers (it loads the lib in Node), bad perms or kinds.
-- `frontend/src/app/lib/ops.gen.ts`: `export const OPS = { 'name': { method, effect, perm, agent, destructive? } } as const; export type OpName; export const PIN_OPS: ReadonlySet<OpName>`.
+- `ui/src/app/lib/ops.gen.ts`: `export const OPS = { 'name': { method, effect, perm, agent, destructive? } } as const; export type OpName; export const PIN_OPS: ReadonlySet<OpName>`.
 - Group names taken by the kernel: app, setup, countries, search, auth, pin, members, roles, settings, audit, fx, imports, entities, locations, departments, titles, grades, cost-centers, employment-types, calendars, holidays, schedules, people, employments, job, pay, tax, documents, employee-skills, ids, bank, seal, approvals, approval-flows, proposals, questions, agent, inbox, notifications. `questions.*` are questions to your AI agent and `agent.*` (retry, triggers) belongs to `lib_agent` (see "Agent triggers" below); job openings use `openings.*`.
 
 ## Kernel library contracts (exact)

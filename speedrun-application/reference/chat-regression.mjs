@@ -28,7 +28,7 @@ app.rows = [rec('one','messages'), rec('two','messages'), rec('answer','answers'
 assert.equal(agent.remove({app}, {message:'one'}).removed, 'one');
 assert.deepEqual(app.rows.map(r => r.id), ['two','answer']);
 assert.throws(() => agent.remove({app}, {message:'missing'}), /No message/);
-const { messageStatus } = await import('../frontend/src/app/lib/message-status.ts');
+const { messageStatus } = await import('../ui/src/app/lib/message-status.ts');
 const m = {role:'person',state:'sent'};
 for (const [status, expected] of [['pending','waiting'], ['claimed','working on it'], ['done','completed'], ['rejected','canceled']]) assert.equal(messageStatus(m,status),expected);
 assert.equal(messageStatus({...m,state:'answered'},'pending'),null);

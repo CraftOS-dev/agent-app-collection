@@ -176,8 +176,8 @@ Use the operations for every change.
 
 - **Lists.** The sidebar and each document's history show at most 500 rows, and the operations keep that limit.
 - **Reading the source.** An upload, and the first split or `splits.get` of a stored PDF, read the whole file once (about 3 s for 40 MB). What they learn is kept in memory until the app restarts.
-- **The agent's routes.** The routes live in `pb/pb_hooks/agent_ops.pb.js` (`/api/ops/<group>/<verb>`), with the framework's `POST /api/ops/<name>` aliases generated in `a2app_routes.pb.js`. Their logic is in `pb/pb_hooks/lib_agent.js`. Each function there ports a browser function and names it: `apiAdapter.ts`, `SplitControls.tsx`, `SplitHistory.tsx`, `Sidebar.tsx`, `ThumbnailGrid.tsx`. Change both sides together.
-- **The browser side.** The person's page keeps the old V1 screens. `frontend/src/app/services/apiAdapter.ts` intercepts their requests to a placeholder host and answers them in the browser. That is where the page counts, renders, splits and zips.
+- **The agent's routes.** The routes live in `pb/pb_hooks/agent_ops.pb.js` (`/api/ops/<group>/<verb>`), with the framework's `POST /api/ops/<name>` aliases generated in `operations.js`. Their logic is in `pb/pb_hooks/lib_agent.js`. Each function there ports a browser function and names it: `apiAdapter.ts`, `SplitControls.tsx`, `SplitHistory.tsx`, `Sidebar.tsx`, `ThumbnailGrid.tsx`. Change both sides together.
+- **The browser side.** The person's page keeps the old V1 screens. `ui/src/app/services/apiAdapter.ts` intercepts their requests to a placeholder host and answers them in the browser. That is where the page counts, renders, splits and zips.
 - **Restarts.** Hooks do not hot-reload: restart the app after a hook change.
 
 ## More in this manual
@@ -241,8 +241,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

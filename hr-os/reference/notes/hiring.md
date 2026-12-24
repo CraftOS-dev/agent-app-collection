@@ -50,7 +50,7 @@ transparency, home, facts, cron), `lib_hiring_plans.js`,
    and the last application made or closed, plus the days.
 9. Google Calendar connection is read from the bridge's
    `GET /api/integrations/available` (no helper for it in
-   `_craftbot_bridge.js`), kept five minutes; events use only the allowed
+   `craftbot.js`), kept five minutes; events use only the allowed
    action `create_google_calendar_event` (the gate derives it into
    `manifest.capabilities.actions`). Updating or deleting calendar events is
    not done (no allowed action used); the UI says when an event is stale.
@@ -107,7 +107,7 @@ transparency, home, facts, cron), `lib_hiring_plans.js`,
   `from_application` to `people.hire` so the hire links back by itself.
   Until then HR links it from the offer ("Already hired? Link the
   employment", `applications.link-hire`).
-- kernel (optional): a bridge helper `available()` in `_craftbot_bridge.js`
+- kernel (optional): a bridge helper `available()` in `craftbot.js`
   so modules need not call `/api/integrations/available` themselves.
 - kernel-backend (triggers): `guide_hiring.js` adds the recipes
   `draft_job_post` and `summarize_interview`; `triggers.json` is the

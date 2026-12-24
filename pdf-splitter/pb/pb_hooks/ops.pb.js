@@ -2,7 +2,7 @@
 /**
  * AGENT HOOKS — custom verbs beyond plain collection CRUD live here (spec B3).
  * Every route added here MUST have a matching entry in operations.json (the
- * gate enforces it) so any agent can discover it via GET /api/_ops.
+ * gate enforces it) so any agent finds it in describe.
  *
  * PDF Splitter needs no custom server verbs: uploads/history are plain
  * collection CRUD (pdfs, split_jobs), and all PDF processing runs client-side

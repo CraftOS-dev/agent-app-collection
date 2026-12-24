@@ -2,7 +2,7 @@
 /**
  * AGENT HOOKS — custom verbs beyond plain collection CRUD live here (spec B3).
  * Every route added here MUST have a matching entry in operations.json (the
- * gate enforces it) so any agent can discover it via GET /api/_ops.
+ * gate enforces it) so any agent finds it in describe.
  *
  * Word Improve is a git-style prose-merge tool. Sessions/variants/segments are
  * plain collection records (the fetch adapter does all the sentence-splitting,
@@ -21,7 +21,7 @@
 // (empty string when the app runs outside CraftBot); the client falls back to
 // stub variants on empty output, exactly like the V1 backend did.
 routerAdd('POST', '/api/ops/ai/generate', (e) => {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const body = e.requestInfo().body || {};
   const prompt = String(body.prompt || '');
   const system = String(body.system || '');
@@ -36,7 +36,7 @@ routerAdd('POST', '/api/ops/ai/generate', (e) => {
 // bridge or a running framework bridge), so the frontend can show an honest
 // LLM-available banner (the browser itself cannot see either).
 routerAdd('GET', '/api/ops/integrations/status', (e) => {
-  // Any host's model: CraftBot's bridge or a running framework bridge (_craftbot_bridge.llmAvailable).
-  const configured = require(`${__hooks}/_craftbot_bridge.js`).llmAvailable();
+  // The language model CraftBot lends, when it runs the app.
+  const configured = require(`${__hooks}/craftbot.js`).llmAvailable();
   return e.json(200, { llmAvailable: configured });
 });

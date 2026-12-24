@@ -7,7 +7,7 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export APP="${APP:-C:/Users/zfoong/AppData/Local/Temp/claude/c--Users-zfoong-Desktop-agent-code-git-CraftBot/790747a9-d304-46c5-bb28-509598fb5d81/scratchpad/venture_os/kernel-frontend/app}"
 export PORT="${PORT:-3183}"
-npm run build --prefix "$APP/frontend" > /dev/null
+npm run build --prefix "$APP/ui" > /dev/null
 bash "$APP/tools/dev/stop.sh" "$PORT" > /dev/null 2>&1 || true
 rm -rf "$APP/pb/pb_data"
 bash "$APP/tools/dev/serve.sh" "$APP" "$PORT"

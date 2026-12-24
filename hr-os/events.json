@@ -16,7 +16,8 @@
           "description": "The id of the claim"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "payrun_review",
@@ -34,7 +35,8 @@
           "description": "The id of the pay run"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "variance_explain",
@@ -52,7 +54,8 @@
           "description": "The id of the payslip"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "pack_update_draft",
@@ -70,7 +73,8 @@
           "description": "The id of the rule pack"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "rule_update_check",
@@ -88,7 +92,8 @@
           "description": "The id of the rule pack"
         }
       },
-      "cooldownSeconds": 72000
+      "cooldownSeconds": 72000,
+      "perHour": 30
     },
     {
       "type": "letter_draft",
@@ -106,7 +111,8 @@
           "description": "The id of the letter"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "job_post_draft",
@@ -124,7 +130,8 @@
           "description": "The id of the opening"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "interview_summary",
@@ -142,7 +149,8 @@
           "description": "The id of the interview"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "timesheet_review",
@@ -160,7 +168,8 @@
           "description": "The id of the timesheet check"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "timesheet_check",
@@ -178,7 +187,8 @@
           "description": "The id of the timesheet check"
         }
       },
-      "cooldownSeconds": 72000
+      "cooldownSeconds": 72000,
+      "perHour": 30
     },
     {
       "type": "review_summary_draft",
@@ -196,7 +206,8 @@
           "description": "The id of the summary request"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "onboarding_help",
@@ -214,7 +225,8 @@
           "description": "The id of the checklist"
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "question_asked",
@@ -232,10 +244,8 @@
           "description": "The id of the question"
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

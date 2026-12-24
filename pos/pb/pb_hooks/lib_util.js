@@ -71,22 +71,10 @@ function header(e, name) {
   }
 }
 
-/**
- * True when the AI agent makes the call: it presents the app's agent token
- * (the agent-app CLI sends it as X-A2App-Token). The app's own pages never
- * see that token; they hold a session cookie instead, so a page cannot pass
- * itself off as the agent.
- */
+/** True when your AI agent makes the call, one that a person approved included. */
 function isAgent(e) {
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (presented === '') return false;
-  let token = '';
-  try {
-    token = toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return false;
-  }
-  return token !== '' && $security.equal(presented, token);
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 /* --------------------------------------------------------------- params */

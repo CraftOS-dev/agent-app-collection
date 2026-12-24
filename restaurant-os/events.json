@@ -24,7 +24,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "payout_reconcile",
@@ -50,7 +51,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "month_close_review",
@@ -76,7 +78,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "question_asked",
@@ -102,7 +105,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "menu_import",
@@ -128,7 +132,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "pack_update_check",
@@ -154,7 +159,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "reviews_sync",
@@ -180,7 +186,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "review_reply_draft",
@@ -206,7 +213,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "review_reply_post",
@@ -232,7 +240,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "guest_recovery",
@@ -258,7 +267,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "campaign_draft",
@@ -284,7 +294,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "catering_lead",
@@ -310,7 +321,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "briefing_requested",
@@ -336,7 +348,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "exception_review",
@@ -362,7 +375,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "safety_plan_draft",
@@ -388,7 +402,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     },
     {
       "type": "recipe_draft",
@@ -414,7 +429,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "invoice_capture",
@@ -440,7 +456,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "order_draft",
@@ -466,7 +483,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "order_send",
@@ -492,7 +510,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 10
+      "cooldownSeconds": 10,
+      "perHour": 30
     },
     {
       "type": "menu_review",
@@ -518,7 +537,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 15
+      "cooldownSeconds": 15,
+      "perHour": 30
     },
     {
       "type": "schedule_draft",
@@ -544,10 +564,8 @@
           "description": "The outlet id the work is about (give it as --outlet)."
         }
       },
-      "cooldownSeconds": 30
+      "cooldownSeconds": 30,
+      "perHour": 30
     }
-  ],
-  "conventions": {
-    "guide": "Start with `app guide`: the app's own manual. `<module> <operation> --help` lists an operation's parameters; the full manual (rules, recipes, caveats) is AGENT_APP.md in the app's directory."
-  }
+  ]
 }

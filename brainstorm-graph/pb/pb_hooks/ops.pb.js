@@ -2,7 +2,7 @@
 /**
  * AGENT HOOKS — custom verbs beyond CRUD live here (spec B3/D4).
  * Every route here must have a matching entry in operations.json (the gate
- * enforces it) so any agent can discover it via GET /api/_ops.
+ * enforces it) so any agent finds it in describe.
  *
  * NOTE: routerAdd handlers run in ISOLATED contexts — helpers must be
  * defined inside the handler (or require()d), never top-level.
@@ -16,7 +16,7 @@
 // sessions.summarize — AI summary of the whole session via the CraftBot
 // LLM bridge (returns 503 when running outside CraftBot).
 routerAdd('POST', '/api/ops/sessions/summarize', (e) => {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const sessionId = String((e.requestInfo().body || {}).session_id || '');
   if (sessionId === '') return e.json(400, { error: 'session_id is required' });
   let session;
@@ -46,7 +46,7 @@ routerAdd('POST', '/api/ops/sessions/summarize', (e) => {
 
 // nodes.suggest — AI-generated child ideas for a node (LLM bridge).
 routerAdd('POST', '/api/ops/nodes/suggest', (e) => {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const nodeId = String((e.requestInfo().body || {}).node_id || '');
   if (nodeId === '') return e.json(400, { error: 'node_id is required' });
   let node;
@@ -91,7 +91,7 @@ routerAdd('POST', '/api/ops/nodes/suggest', (e) => {
 // nodes.answer — AI answers a question node, attaching the answer as an
 // 'insight' child (LLM bridge).
 routerAdd('POST', '/api/ops/nodes/answer', (e) => {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const nodeId = String((e.requestInfo().body || {}).node_id || '');
   if (nodeId === '') return e.json(400, { error: 'node_id is required' });
   let node;
@@ -127,7 +127,7 @@ routerAdd('POST', '/api/ops/nodes/answer', (e) => {
 // it proposes new top-level branches from the topic and the ideas already
 // present. The View calls it once per step of the chosen effort.
 routerAdd('POST', '/api/ops/sessions/explore', (e) => {
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const body = e.requestInfo().body || {};
   const sessionId = String(body.session_id || '');
   if (sessionId === '') return e.json(400, { error: 'session_id is required' });

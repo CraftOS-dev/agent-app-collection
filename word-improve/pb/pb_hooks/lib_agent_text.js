@@ -3,7 +3,7 @@
  * Word Improve — the text engine the browser runs, ported for the agent ops.
  *
  * The UI does ALL of its domain work client-side in
- * frontend/src/app/services/apiAdapter.ts (sentence splitting, the generation
+ * ui/src/app/services/apiAdapter.ts (sentence splitting, the generation
  * prompt, LLM-answer validation + stub fallback, git-style merge segments,
  * compile, word diff). The agent operations (agent_ops.pb.js) must produce the
  * exact same records, so every function here is a faithful port of the named

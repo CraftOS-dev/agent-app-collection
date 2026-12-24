@@ -3,10 +3,10 @@
  * Word Improve — the agent operations (routes in agent_ops.pb.js).
  *
  * Each operation does what a person does in the UI, with the same writes the
- * UI's fetch shim (frontend/src/app/services/apiAdapter.ts) makes to the
+ * UI's fetch shim (ui/src/app/services/apiAdapter.ts) makes to the
  * `sessions` collection and the same validation the screens apply. The text
  * work is the ported engine in lib_agent_text.js; the LLM call is the one the
- * app already uses (_craftbot_bridge.callLLM, as in ops.pb.js ai.generate).
+ * app already uses (craftbot.js callLLM, as in ops.pb.js ai.generate).
  *
  * Errors answer `{ error }` with a 4xx status, like the existing ops.pb.js
  * routes. PocketBase JSVM: shared modules are require()d inside functions,
@@ -194,7 +194,7 @@ function llmReport(info, count) {
  */
 function generate(app, id, salt) {
   const T = text();
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
 
   let rec = findSession(app, id);
   if (salt > 0) {

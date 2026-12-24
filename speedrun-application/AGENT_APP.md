@@ -69,7 +69,7 @@ an application nobody has touched to the next open cohort (`lib_cohorts.js`).
 
 | Source | Used for | Auth | Called from |
 |--------|----------|------|-------------|
-| CraftBot host LLM (`_craftbot_bridge.callLLM`, JSON mode) | Reviewing answers and the whole application | bridge token | lib_judge.js |
+| CraftBot host LLM (`craftbot.callLLM`, JSON mode) | Reviewing answers and the whole application | bridge token | lib_judge.js |
 
 No third-party HTTP. Websites, LinkedIn and speedrun's form are read and
 filled by your AI agent in its own tools, never by the app.
@@ -91,7 +91,7 @@ filled by your AI agent in its own tools, never by the app.
 - Added destructive `messages.remove --message <id> --confirm true` for owner-approved, single-message cleanup; unrelated records remain untouched.
 - No schema changes. Regression checks: `node reference/chat-regression.mjs` (mock unit checks) plus dev API and browser checks before promotion.
 
-- System-managed (never edit): `frontend/src/kit/`, `frontend/src/config.gen.ts`, the underscore hooks (`pb/pb_hooks/_*.js`), `manifest.json`.
+- System-managed (never edit): `ui/src/kit/`, `ui/src/config.gen.ts`, the underscore hooks (`pb/pb_hooks/_*.js`), `manifest.json`.
 
 ### Change 2026-11-03: Cohorts follow speedrun's calendar
 
@@ -239,7 +239,7 @@ Type the application into speedrun's form for the founders (trigger fill_form_re
 
 Generated from the catalog (`pb/pb_hooks/cat_*.js`) by `node tools/gen.mjs`
 into `pb/pb_hooks/routes.pb.js`, `operations.json` and
-`frontend/src/app/lib/ops.gen.ts`. Every route runs through `lib_ops.js`
+`ui/src/app/lib/ops.gen.ts`. Every route runs through `lib_ops.js`
 (caller, parameters, handler, JSON errors with a `code`, live-update flush).
 Start with `app.guide`. Areas: app, pipeline, settings, activity, questions,
 answers, founders, sources, review, gather, messages, submit, export.
@@ -253,8 +253,8 @@ For whoever changes the app's code. Working the app does not need it.
 
 ### Ownership map
 
-- **System-owned (hash-locked, from the `blueprint-pocketbase-kit` toolkit — never edit):** `manifest.json`, `pb-serve.mjs`, `pb-fetch.mjs`, `pb-check.mjs`, `pb-build.mjs`, `pb/pb_hooks/_a2app.pb.js`, `pb/pb_hooks/_a2app_impl.js`, `pb/pb_hooks/_a2app_rules.js`, `pb/pb_hooks/_compat_lib.js`, `pb/pb_hooks/_compat_rules.js`, `pb/pb_hooks/_compat_system.js`, `pb/pb_hooks/_system.pb.js`, `pb/pb_hooks/_triggers.pb.js`, `pb/pb_hooks/_triggers_lib.js`, `pb/pb_hooks/_craftbot_bridge.js`.
-- **Agent-owned:** `operations.json`, `events.json`, `AGENT_APP.md`, `reference/`, `pb/pb_hooks/a2app_routes.pb.js` (regenerate with `tools/agent-app-migrate` rather than hand-edit), every other file under `pb/pb_hooks/` and `pb/pb_migrations/`, and `frontend/`.
+- **System-owned (from Agent-App's `blueprint-pocketbase-react`; never edit):** the files `.a2app/system-hashes.json` lists. In `manifest.json` the name, version and modules are the app's.
+- **Agent-owned:** everything else. `pb/pb_hooks/operations.js` names what runs each operation in `operations.json`, `events.json` declares what the app asks its agent for, and `ui/` is the View's source, built into `pb/pb_public/`. `reference/blueprint.md` explains the stack.
 
 ## Checklist
 

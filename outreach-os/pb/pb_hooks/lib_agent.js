@@ -262,7 +262,7 @@ function noteFire(app, name) {
 /** Fire through the platform: { ok, id } or { ok: false, code, message }. Under its floor the fire waits (code cooldown). */
 function fireRaw(app, name, params) {
   if (!canFire(app, name)) return { ok: false, code: 'cooldown', message: 'waiting for the platform floor' };
-  const r = require(`${__hooks}/_triggers_lib.js`).fire(app, name, params, 'hook');
+  const r = require(`${__hooks}/agent_requests.js`).fire(app, name, params, 'hook');
   if (!r || r.ok !== true) return { ok: false, code: r && r.code ? r.code : 'not_sent', message: r && r.message ? r.message : '' };
   noteFire(app, name);
   return { ok: true, id: r.id };

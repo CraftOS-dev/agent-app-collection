@@ -95,17 +95,17 @@ onRecordDelete((e) => {
 });
 
 onRecordCreateRequest((e) => {
-  if (e.record.collection().name === require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION) return e.next();
+  if (e.record.collection().name === require(`${__hooks}/agent_requests.js`).COLLECTION) return e.next();
   throw new BadRequestError('"' + e.record.collection().name + '" changes only through the app\'s operations (they check rights, keep history and write the audit trail). Run app.guide to see them.');
 });
 
 onRecordUpdateRequest((e) => {
-  if (e.record.collection().name === require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION) return e.next();
+  if (e.record.collection().name === require(`${__hooks}/agent_requests.js`).COLLECTION) return e.next();
   throw new BadRequestError('"' + e.record.collection().name + '" changes only through the app\'s operations. Run app.guide to see them.');
 });
 
 onRecordDeleteRequest((e) => {
-  if (e.record.collection().name === require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION) return e.next();
+  if (e.record.collection().name === require(`${__hooks}/agent_requests.js`).COLLECTION) return e.next();
   throw new BadRequestError('"' + e.record.collection().name + '" changes only through the app\'s operations. Run app.guide to see them.');
 });
 

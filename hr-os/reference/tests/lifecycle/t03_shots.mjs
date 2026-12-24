@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { fresh, ok, section, done, PORT, APP, DEMO } from './lib.mjs';
 import { seedLifecycle } from './seed_lifecycle.mjs';
 
-const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/frontend/package.json');
+const require = createRequire('C:/Users/zfoong/Desktop/agent/code/git/CraftBot/app/ui_layer/browser/ui/package.json');
 const { chromium } = require('playwright-core');
 const BASE = `http://127.0.0.1:${PORT}/`;
 const OUT = process.env.SHOTS || join(APP, '..', 'shots');

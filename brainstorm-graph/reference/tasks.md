@@ -49,7 +49,7 @@ Every task cites what it implements. These features already exist in the publish
   - The adapter runs `effort` steps over a frontier (the start node, or every branch tip), breadth-first or depth-first. Each step calls `POST /api/ops/sessions/explore` once, which saves up to 4 ideas under that branch with a broad or deep prompt.
   - The adapter stores their positions after each step.
   - The "AI Explore running" dialog shows the step under way, then the result toast. The adapter announces each finished step (`EXPLORE_STEP_EVENT`), which `AppController.exploreSession` hands to the dialog.
-- [x] T-22 (F-AI-6): model calls go through `_craftbot_bridge.callLLM`, answered by CraftBot or the framework bridge. An empty answer makes every AI route answer 503 "AI is unavailable (app not running inside CraftBot)", which the View shows as an error toast, with nothing written.
+- [x] T-22 (F-AI-6): model calls go through `craftbot.callLLM`, answered by CraftBot or the framework bridge. An empty answer makes every AI route answer 503 "AI is unavailable (app not running inside CraftBot)", which the View shows as an error toast, with nothing written.
 - [x] T-23 (F-SUM-1, F-SUM-2, F-SUM-3, F-SUM-4): the Summary view (`SummaryView.tsx`).
   - The counts strip, and the AI summary from `sessions.summarize`, which loads automatically and has Refresh.
   - "Explored Nodes" sorted by depth, then creation.
@@ -58,7 +58,7 @@ Every task cites what it implements. These features already exist in the publish
   - They port the adapter's placement and type mapping, so they write the same records and positions as the dialogs.
   - `sessions.outline` is kept.
   - Renaming or deleting a session and moving a card stay plain record writes, as in the View.
-  - All ten operations are served to agents by the generated `a2app_routes.pb.js`.
+  - All ten operations are served to agents by the generated `operations.js`.
 - [x] T-25 (F-AGT-4, F-AGT-6, F-AGT-7): `nodes.expand`, `nodes.ai-answer` and `sessions.ai-explore`.
   - The prompts are copied from `ops.pb.js`.
   - The new nodes are saved, typed and placed in one transaction, as the buttons leave them.

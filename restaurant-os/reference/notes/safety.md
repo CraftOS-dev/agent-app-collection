@@ -55,7 +55,7 @@ BUILD_SPEC 2.3 "safety" and phase3-contract section 2 end to end: data, 46 opera
 
 ## For integration (files this builder does not own)
 
-1. `frontend/src/app/routes.tsx` has no Safety place, so the module is not in the sidebar yet. Add `'safety'` to `PlaceKey` and, after Stock in `allPlaces()`: `{ module: 'safety', label: t('nav.safety'), icon: ShieldCheck, to: '/safety', perm: 'safety:view' }` (import `ShieldCheck` from lucide-react; `nav.safety` is in `i18n/safety.en.ts`). Tested this way in the scratch copy.
+1. `ui/src/app/routes.tsx` has no Safety place, so the module is not in the sidebar yet. Add `'safety'` to `PlaceKey` and, after Stock in `allPlaces()`: `{ module: 'safety', label: t('nav.safety'), icon: ShieldCheck, to: '/safety', perm: 'safety:view' }` (import `ShieldCheck` from lucide-react; `nav.safety` is in `i18n/safety.en.ts`). Tested this way in the scratch copy.
 2. Kitchen screens: put `<SafetyButton className="h-12" />` (from `components/safety/SafetyPanel.tsx`) in the station screen's top bar, before the 86 button in `components/kitchen/StationScreen.tsx` (and the expo's if wanted). It shows only while a person who may do safety checks is switched in, with a badge for what is due or late, and opens Today and the run full screen. Tested this way in the scratch copy (`devshots.mjs`).
 3. `node tools/framework.mjs` must run so `events.json` declares `safety_plan_draft` (until then "Draft with agent" answers 409 `undeclared_trigger`); it also measures the describe sizes (no safety group has more than 7 operations; not run here).
 4. Optional: `components/shell/SearchPalette.tsx` icons for the search kinds `checklist`, `temp_point`, `certificate`.

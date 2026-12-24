@@ -3,7 +3,7 @@
  * AGENT OPERATIONS: what a person can do and see in the app, for AI agents.
  *
  * The app's own screens never call these routes (they go through the browser
- * shim frontend/src/app/services/apiAdapter.ts). Each route here does what one
+ * shim ui/src/app/services/apiAdapter.ts). Each route here does what one
  * screen action does, with the same records, formats and checks; the logic is
  * ported from that shim into lib_agent.js.
  *

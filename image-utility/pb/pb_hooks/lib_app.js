@@ -365,7 +365,7 @@ const TRIGGER = { edit: 'edit_requested', describe: 'describe_requested' };
  * is refused as undeclared), and the request keeps that id as request_id.
  */
 function fireFor(app, rec) {
-  const fired = require(`${__hooks}/_triggers_lib.js`).fire(app, TRIGGER[rec.getString('kind')], {}, 'hook');
+  const fired = require(`${__hooks}/agent_requests.js`).fire(app, TRIGGER[rec.getString('kind')], {}, 'hook');
   if (fired.ok) {
     rec.set('request_id', fired.id);
     app.save(rec);

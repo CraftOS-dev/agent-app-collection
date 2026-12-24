@@ -2,7 +2,7 @@
 /**
  * The icons a category can wear: a curated set of line icons (the frontend
  * draws each name with the matching lucide-react icon). The same list lives
- * in frontend/src/app/lib/icons.tsx; keep them in step.
+ * in ui/src/app/lib/icons.tsx; keep them in step.
  */
 
 const ICONS = [

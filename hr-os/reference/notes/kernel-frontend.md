@@ -53,7 +53,7 @@ timestamp's day key in the entity's time zone, for grouping and comparing; a 'YY
 `fmtStampDay(ts, opts)` (the day in the date style) and `fmtStamp(ts, f)` (day and time). Replace every
 `x.some_at.slice(0, 10)` with `stampDayKey(x.some_at)` and `new Date().toISOString().slice(0, 10)` with `today()`.
 The mechanical sweep across module folders was refused by this session's permission check (writing other modules'
-files), so it is left to each module (the script is `SCR/kernel-frontend/tools/sweep_stamps.py <frontend/src/app>`,
+files), so it is left to each module (the script is `SCR/kernel-frontend/tools/sweep_stamps.py <ui/src/app>`,
 a dry run without `--write`, which lists exactly these replacements). Files and replacements found in APP on
 2026-11-05 (hiring had already fixed its own):
 - expenses: components/expenses/AddExpense.tsx: 2 (today()); components/expenses/Panels.tsx: 1 (stampDayKey(c.submitted_at)); pages/expenses/Advances.tsx: 2 (today()); pages/expenses/Claim.tsx: 3 (stampDayKey(c.submitted_at), stampDayKey(h.at), today()); pages/expenses/Claims.tsx: 2 (stampDayKey(c.submitted_at), today()); pages/expenses/Mine.tsx: 1 (stampDayKey(c.submitted_at))
@@ -115,7 +115,7 @@ it), never a dead end and never a read that fails with 409. home-reports: Home's
 `const pin = await confirmPin(text, title, okLabel)` and pass `{ pin }` to the op: one dialog with the PIN boxes,
 not a confirm and then a PIN dialog on top.
 
-## 1. The module page contract (`frontend/src/app/pages/<module>/index.tsx`)
+## 1. The module page contract (`ui/src/app/pages/<module>/index.tsx`)
 
 Types live in `lib/contract.ts`; the full comment is at the top of `routes.tsx`. Your index exports:
 

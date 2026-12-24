@@ -132,7 +132,7 @@ Copy the HR OS kernel, adapt it, keep its contracts. HR OS spec sections 3.1 to 
 ### 4.1 Files and the catalog (as HR OS)
 
 - `pb/pb_hooks/cat_<module>_<area>.js`: plain data arrays of operations, auto-discovered. `pb/pb_hooks/lib_<name>.js`: handlers, `require`d INSIDE function bodies and cached (Goja `require` costs about 2 ms).
-- `node tools/gen.mjs` writes `pb/pb_hooks/routes.pb.js`, `operations.json` and `frontend/src/app/lib/ops.gen.ts`. Never edit those by hand.
+- `node tools/gen.mjs` writes `pb/pb_hooks/routes.pb.js`, `operations.json` and `ui/src/app/lib/ops.gen.ts`. Never edit those by hand.
 - Op names `group.verb`, exactly one dot, lower case, `[a-z0-9-]`. Route `METHOD /api/ops/<group>/<verb>`.
 - Op fields as HR OS: `name, method, fn, perm, agent (allow|propose|deny), kind (for propose), effect (read|write|confirm), destructive, desc (for your AI agent, under 400 chars), params, files`. Lists and objects travel as JSON strings; a wrong value inside one is refused naming the allowed values. Uploads accept multipart from the UI and `--paths` from your AI agent.
 - Permissions: `perm` is `public`, `signed`, `self`, `<module>:<level>` (levels `view < edit < full`) or `admin`. Modules for levels: `network, intake, pipeline, diligence, committee, portfolio, funds, lps, markets, settings`.
@@ -332,7 +332,7 @@ REPORT Table 39 and lines 819 to 823 are binding: roles owner, partner, principa
 
 ## 13. The look: HR OS's quiet instrument, made lighter
 
-Source to copy: `WS/hr_os_37878b99/frontend/src/app/theme.css`, `components/ui.tsx`, `components/shell/*`, `lib/themeColors.ts`. Rename `--hr-*` to `--vo-*` and `.hr-*` to `.vo-*`.
+Source to copy: `WS/hr_os_37878b99/ui/src/app/theme.css`, `components/ui.tsx`, `components/shell/*`, `lib/themeColors.ts`. Rename `--hr-*` to `--vo-*` and `.hr-*` to `.vo-*`.
 
 ### 13.1 Rules
 - Keep: cool light greys derived from the host's `--agent-app-*` tokens, hairline panels, Inter Variable 13 px body, thin mono numerals (JetBrains Mono) for every figure, black primary buttons, the sidebar with a 2 px ink bar on the active row, black-and-white agent with Sparkle, colour for meaning only (blue `--vo-a` primary series, teal `--vo-b` secondary series, red bad, amber warn, green good; everything else ink and grey).
@@ -342,7 +342,7 @@ Source to copy: `WS/hr_os_37878b99/frontend/src/app/theme.css`, `components/ui.t
 - Contrast: every text and control pair passes WCAG AA in all 16 CraftBot theme packs in light and dark; derive tokens at runtime (`themeColors.ts`) where `color-mix` fails a pack. Hover uses its own token.
 
 ### 13.2 Module registry (kernel-frontend)
-`frontend/src/app/registry.ts` collects every `pages/<module>/index.tsx` with `import.meta.glob(..., { eager: true })`. Each module index may export:
+`ui/src/app/registry.ts` collects every `pages/<module>/index.tsx` with `import.meta.glob(..., { eager: true })`. Each module index may export:
 
 ```
 export const routes: RouteDef[]                 // { path: '/deals/:id', page, perm? }
@@ -358,7 +358,7 @@ export const primary?: PrimaryAction            // intake only: Add deal
 export const homeBlocks?: HomeBlock[]           // home only
 ```
 
-Module builders own their `pages/<module>/` and `components/<module>/` folders entirely. Kernel-frontend owns everything else in `frontend/src/app/`. No i18n layer: plain English strings.
+Module builders own their `pages/<module>/` and `components/<module>/` folders entirely. Kernel-frontend owns everything else in `ui/src/app/`. No i18n layer: plain English strings.
 
 ### 13.3 Components (kernel-frontend provides; modules use, never fork)
 From HR OS `ui.tsx`, restyled: Button, IconButton, Input, SearchInput, Textarea, Select, Toggle, Checkbox, Segmented, Tabs, Field (label only, no help text), Panel, Empty, LoadError, Count, StatusDot, Tag, Tip, Popover, Menu, Dialog, Sheet, PinDialog, Toasts (with undo), Money, MoneyInput, DayPicker, Avatar (letter), PersonChip, Picker, StatTile, DataTable (sticky header, column picker, saved views), PhoneList, FileDrop, PageHeader (title + right actions only), PageBody. New: `StepTrack` (up to 5 dots, 1-word labels, current dot breathes), `StageTrack` (clickable stage dots on a line), `FigureStrip` (big mono figures with a label above), `GradeDot` (artifact, founder_reported, public, unverifiable, unknown), `CheckChip` (met, unmet, unknown), `AgentMark` (Sparkle), `Citation` (opens the source at the quote), `ChipPicker`, `Focus` (the queue view), `NextCard` (generic), `Board` (kanban with drag, stall edge, column counts).
@@ -366,13 +366,13 @@ Charts (`components/charts.tsx`, pure SVG, theme tokens, tooltips on hover, sing
 
 ## 14. Testing and gates
 
-- Scratch: your folder is `SCR/<builder>/`. Copy `APP/` into `SCR/<builder>/app/` (exclude `pb/pb_data`; `frontend/node_modules` may be copied or reinstalled with `npm install --ignore-scripts --prefix frontend`).
+- Scratch: your folder is `SCR/<builder>/`. Copy `APP/` into `SCR/<builder>/app/` (exclude `pb/pb_data`; `ui/node_modules` may be copied or reinstalled with `npm install --ignore-scripts --prefix ui`).
 - Scratch ports (never 3100 to 3179, never 3900+): kernel-core 3181, kernel-records 3182, kernel-frontend 3183, network 3184, intake 3185, deals 3186, diligence 3187, committee 3188, portfolio 3189, funds 3190, markets 3191, home 3192, QA 3193 to 3196. Mock bridge: your app port + 100 (for example 3285).
 - `tools/dev/serve.sh <app dir> <port> [bridge port]`: migrate up, upsert a superuser BEFORE serve, write `.agent-token` if missing, serve with `--hooksWatch=false` in the background with `CRAFTBOT_BRIDGE_URL`/`CRAFTBOT_BRIDGE_TOKEN` pointing at the mock bridge when given, wait for `/api/health`, print the PID. `stop.sh <port>`, `reset.sh <app dir>`.
 - `tools/dev/mock_bridge.mjs <port> <fixtures dir>` (kernel-core): answers `POST /api/integrations/action` for `search_gmail`, `get_gmail`, `download_gmail_attachment` (writes a fixture file to `save_to`), `send_gmail` (records the message to `<fixtures>/sent.jsonl`), `list_google_calendar_events`, `get_google_calendar_event`, and `POST /api/bridge/agent_request` (triggers; records fires), returning the platform's real shapes including the 200-with-error shape when a fixture asks for it. Fixtures: `tools/dev/fixtures/` (sample deck PDFs with real text layers, update emails, calendar events).
 - `tools/dev/api.mjs`: `op(name, params, {as: 'owner'|'agent'|<email>, port})`.
 - Tests in `SCR/<builder>/tests/*.mjs`, copied into `APP/reference/tests/<builder>/` at hand-back.
-- Required per module: empty-database sweep of every read op as owner, as a partner, as an analyst and as the agent (no 5xx); flows end to end as the right roles (with the agent simulated through ops and the agent token); permission and agent-rule refusals; proposals created for propose ops; Next items appear and their actions work; `npm run build --prefix frontend` and `tsc` pass; Playwright (playwright-core, Chromium headless) screenshots of every page in light and dark at 1440 and 390 wide, reviewed by you against section 2 (word count, no subtitles, block count, one primary) and checked for console errors; hover sweep of rows and buttons.
+- Required per module: empty-database sweep of every read op as owner, as a partner, as an analyst and as the agent (no 5xx); flows end to end as the right roles (with the agent simulated through ops and the agent token); permission and agent-rule refusals; proposals created for propose ops; Next items appear and their actions work; `npm run build --prefix ui` and `tsc` pass; Playwright (playwright-core, Chromium headless) screenshots of every page in light and dark at 1440 and 390 wide, reviewed by you against section 2 (word count, no subtitles, block count, one primary) and checked for console errors; hover sweep of rows and buttons.
 - Gate: `node C:/Users/zfoong/Desktop/agent/code/git/CraftBot/agent-app/tools/src/cli.ts validate <your scratch app dir>` before you hand back.
 
 ## 15. File ownership (who writes what)
@@ -382,10 +382,10 @@ Charts (`components/charts.tsx`, pure SVG, theme tokens, tooltips on hover, sing
 | kernel-core | `manifest.json` (except fields the gate derives), `pb/pb_migrations/17410000xx_*.js`, `pb/pb_hooks/` kernel files of 4.4 (`lib_util, lib_money, lib_auth, lib_ops, lib_catalog, lib_bus, lib_audit, lib_activity, lib_settings, lib_entities, lib_seal, lib_proposals, lib_jobs, lib_next, lib_notify, lib_search, lib_guide, lib_events, lib_fx, lib_tasks, lib_comments, lib_outbound, lib_mail, lib_imports, lib_views, lib_exports, hooks.pb.js`), `cat_app_*.js`, `cat_auth_*.js`, `cat_settings_*.js`, `cat_kernel_*.js`, `events_kernel.js`, `cron_kernel.js`, `guide_kernel.js`, `tools/gen.mjs`, `tools/gen_triggers.mjs`, `triggers.json`, `tools/dev/*`, `AGENT_APP.md` frame |
 | kernel-records | `pb/pb_migrations/17410001xx_*.js`, `lib_records.js, lib_norm.js, lib_deals.js, lib_files.js, lib_text.js, lib_theses.js`, `engine/` (Node helpers such as `pdftext.mjs` and its package), `cat_records_*.js`, `cat_deals_core.js`, `cat_files_*.js`, `cat_theses_*.js`, `events_records.js`, `guide_records.js` |
 | engines | `pb/pb_hooks/lib_eng_*.js`, `tools/engine_tests/*`, `reference/ENGINES.md` |
-| kernel-frontend | `frontend/package.json` (dependencies only; never devDependencies), `frontend/src/app/` everything except `pages/<module>/`, `components/<module>/` and `lib/ops.gen.ts`; plus `pages/setup/`, `pages/auth/`, `pages/settings/` (frame and kernel sections), `pages/focus/`, `pages/agent/` |
-| network, intake, deals, diligence, committee, portfolio, funds, markets, home | their migration range, `lib_<module>*.js`, `cat_<module>_*.js`, `cron_<module>.js`, `events_<module>.js`, `guide_<module>.js`, `frontend/src/app/pages/<module>/*`, `frontend/src/app/components/<module>/*` |
+| kernel-frontend | `ui/package.json` (dependencies only; never devDependencies), `ui/src/app/` everything except `pages/<module>/`, `components/<module>/` and `lib/ops.gen.ts`; plus `pages/setup/`, `pages/auth/`, `pages/settings/` (frame and kernel sections), `pages/focus/`, `pages/agent/` |
+| network, intake, deals, diligence, committee, portfolio, funds, markets, home | their migration range, `lib_<module>*.js`, `cat_<module>_*.js`, `cron_<module>.js`, `events_<module>.js`, `guide_<module>.js`, `ui/src/app/pages/<module>/*`, `ui/src/app/components/<module>/*` |
 
-A builder that needs a new npm dependency adds it in its scratch copy and names it in its final report; the coordinator merges `frontend/package.json`. A builder that needs a change in a file it does not own describes the change in its report; it never edits that file in `APP/`.
+A builder that needs a new npm dependency adds it in its scratch copy and names it in its final report; the coordinator merges `ui/package.json`. A builder that needs a change in a file it does not own describes the change in its report; it never edits that file in `APP/`.
 
 Each builder works in its OWN scratch copy, then copies only its owned files back into `APP/` at the end, runs `node tools/gen.mjs` in `APP/` once to confirm the merged catalog generates, and reports (never fixes) problems in other builders' files.
 
@@ -414,8 +414,8 @@ Each builder works in its OWN scratch copy, then copies only its owned files bac
 - Windows PocketBase serves `.mjs` as text/plain: bundle workers with Vite `?worker&url`.
 - Unlayered CSS rules beat Tailwind utilities: put app CSS in `@layer components` unless it must win.
 - Frontend realtime: subscribe to every collection in one tick at startup (PB SDK subscribe race).
-- The validate gate fails on ANY mention of `agent_requests` in hooks; fire triggers only through `_triggers_lib.fire(...)`.
+- The validate gate fails on ANY mention of `agent_requests` in hooks; fire triggers only through `agent_requests.fire(...)`.
 - The gate treats `manifest.json` as tool-owned: never hand-add `external_hosts`; the gate derives capabilities from code literals.
-- Never put devDependencies changes in `frontend/package.json` (the gate freezes them).
+- Never put devDependencies changes in `ui/package.json` (the gate freezes them).
 - `node:test` files must not import PocketBase globals: engines stay pure.
 - Every hover token differs from its container and children; check in light and dark.

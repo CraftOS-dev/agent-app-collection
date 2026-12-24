@@ -88,17 +88,17 @@ onRecordDelete((e) => {
 });
 
 onRecordCreateRequest((e) => {
-  if (e.record.collection().name === require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION) return e.next();
+  if (e.record.collection().name === require(`${__hooks}/agent_requests.js`).COLLECTION) return e.next();
   throw new BadRequestError('"' + e.record.collection().name + '" changes only through the app\'s operations (they check rights, keep history and write the audit trail). Run app.guide to see them.');
 });
 
 onRecordUpdateRequest((e) => {
-  if (e.record.collection().name === require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION) return e.next();
+  if (e.record.collection().name === require(`${__hooks}/agent_requests.js`).COLLECTION) return e.next();
   throw new BadRequestError('"' + e.record.collection().name + '" changes only through the app\'s operations. Run app.guide to see them.');
 });
 
 onRecordDeleteRequest((e) => {
-  if (e.record.collection().name === require(`${__hooks}/_triggers_lib.js`).TRIGGER_COLLECTION) return e.next();
+  if (e.record.collection().name === require(`${__hooks}/agent_requests.js`).COLLECTION) return e.next();
   throw new BadRequestError('"' + e.record.collection().name + '" changes only through the app\'s operations. Run app.guide to see them.');
 });
 
@@ -128,18 +128,18 @@ onRecordViewRequest(
   'counters',
 );
 
-// The platform's task queue changes outside the app's operations (your AI agent claims, progresses and
-// completes a task through the framework's routes; _triggers.pb.js mirrors it onto agent_requests). Tell open
-// screens at once instead of at the next minute's flush, so a person sees the agent take and finish the work.
+// A request changes outside the app's operations: your AI agent claims, progresses and completes its task
+// through the framework's routes, and the record follows (agent_requests.js). Tell open screens at once
+// instead of at the next minute's flush, so a person sees the agent take and finish the work.
 onRecordAfterCreateSuccess((e) => {
   e.next();
   require(`${__hooks}/lib_bus.js`).flush(e.app);
-}, '_a2app_tasks');
+}, 'agent_requests');
 
 onRecordAfterUpdateSuccess((e) => {
   e.next();
   require(`${__hooks}/lib_bus.js`).flush(e.app);
-}, '_a2app_tasks');
+}, 'agent_requests');
 
 cronAdd('ro_minute', '* * * * *', () => {
   const app = $app.store().get('ro_app') || $app;

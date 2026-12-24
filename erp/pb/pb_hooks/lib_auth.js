@@ -5,8 +5,7 @@
  * - People sign in with email and password (the `members` auth collection
  *   hashes passwords and signs tokens). The page sends the token as the
  *   standard Authorization header, so PocketBase loads it as e.auth.
- * - Your AI agent presents the app's agent token (X-A2App-Token, which the
- *   agent-app CLI sends and pages never see).
+ * - Your AI agent calls with a credential, which pages never hold.
  * - A role gives a level per module (none < view < edit < full) and an
  *   administration right. Full means posting, voiding, approving and money.
  * - Your AI agent may read everything and draft anything; operations marked
@@ -47,25 +46,10 @@ function rank(level) {
 
 /* ------------------------------------------------------------ identity */
 
-function header(e, name) {
-  try {
-    return String(e.request.header.get(name) || '');
-  } catch {
-    return '';
-  }
-}
-
-/** True when the caller presents the app's agent token (constant-time compare). */
+/** True when your AI agent makes the call, one that a person approved included. */
 function isAgent(e) {
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (presented === '') return false;
-  let tok = '';
-  try {
-    tok = toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return false;
-  }
-  return tok !== '' && $security.equal(presented, tok);
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 /** The signed-in member behind this request, or null. */

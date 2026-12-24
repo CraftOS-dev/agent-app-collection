@@ -29,7 +29,7 @@ function status(app) {
     public_temporary: S.publicBase(st) !== '' && S.isTemporary(st.getString('public_url')),
     // The free web address is on its way: the screens keep it going.
     tunnel_busy: require(`${__hooks}/lib_tunnel.js`).busy(app, st),
-    ai: require(`${__hooks}/_craftbot_bridge.js`).llmAvailable(),
+    ai: require(`${__hooks}/craftbot.js`).llmAvailable(),
     agent_seen: seen ? new Date(seen).toISOString() : '',
     agent_recent: seen > Date.now() - 10 * 60000,
     jobs_open: u.count(app, "SELECT COUNT(*) AS n FROM jobs WHERE status IN ('asked','working')"),

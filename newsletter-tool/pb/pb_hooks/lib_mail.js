@@ -510,7 +510,7 @@ function craftbot(app, ch, msg) {
     headers: msg.headers,
     inline: inline,
   });
-  const bridge = require(`${__hooks}/_craftbot_bridge.js`);
+  const bridge = require(`${__hooks}/craftbot.js`);
   const res = bridge.callIntegration('gmail', 'POST', '/gmail/v1/users/me/messages/send', { raw: M.base64url(raw) });
   if (res && res.status >= 200 && res.status < 300) {
     const id = res.data && res.data.id ? String(res.data.id) : '';

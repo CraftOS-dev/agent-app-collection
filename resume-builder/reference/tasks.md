@@ -46,7 +46,7 @@ Every task cites what it implements. These features already exist in the publish
 - [x] T-17 (F-PRV-2): page measurement: the page-count badge, dotted break lines, and pushing cut items to the next page, recomputed after changes and resizes.
 - [x] T-18 (F-OUT-1, F-OUT-2, F-OUT-3): the Export menu: PDF through the browser's print dialog with the A4 print stylesheet (`styles/print.css`), the Word `.doc` and the LaTeX `.tex` downloads.
 - [x] T-19 (F-SCO-1, F-SCO-2): the score pill colored by band and the breakdown dialog with five groups and recommendations (`utils/scoreCalculator.ts`, `Header.tsx`).
-- [x] T-20 (F-AGT-1, F-AGT-2, F-AGT-8): the 42 operations, served to agents by `a2app_routes.pb.js`:
+- [x] T-20 (F-AGT-1, F-AGT-2, F-AGT-8): the 42 operations, served to agents by `operations.js`:
   - `operations.json` declares them;
   - `pb/pb_hooks/agent_ops.pb.js` routes them;
   - `lib_agent.js` implements them.

@@ -3,7 +3,7 @@
  * Craft Sheets CSV import / export — server-side port for agent operations.
  *
  * PORT OF:
- *   - frontend/src/app/utils/fileio.ts worksheetToSheetInput() + importWorkbook()
+ *   - ui/src/app/utils/fileio.ts worksheetToSheetInput() + importWorkbook()
  *     (Import button), with the SheetJS (xlsx@0.18.5) code it relies on for a
  *     CSV: PRN.dsv_to_sheet_str, guess_sep, fuzzynum, fuzzyfmla, fuzzydate,
  *     parseDate, datenum;

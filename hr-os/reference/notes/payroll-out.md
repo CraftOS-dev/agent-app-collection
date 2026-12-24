@@ -15,9 +15,9 @@ Built 2026-11-04 by the payroll-out builder. 51 operations in 4 catalog files (2
 | `lib_payroll_out_reports.js` | Register, cost (reporting currency), remittance, YTD, headcount |
 | `lib_payroll_out_packs.js` | Rule pack pages' ops, structured diff, activation, monthly `check_rule_updates` |
 | `cat_payroll_out_{pay,filings,reports,packs}.js`, `cron_payroll_out.js`, `events_payroll_out.js`, `guide_payroll_out.js` | Catalog, cron (filings every hour at :20 UTC, rule checks on the 1st at 02:00 UTC), events (`entity.created`, `payrun.locked`, `payrun.voided`, `payrun.paid`), guide with the two job recipes |
-| `frontend/src/app/pages/payroll/out/*` | Pay out, run pay-out, settings, filings, year end, reports, rule packs; `index.tsx` exports `routes`, `nav`, `inboxSections`, `homeWidgets` |
-| `frontend/src/app/pages/print/payroll/{out,YearEndPrint,FilingPrint}.tsx` | Print routes (`out.tsx` exports `routes`, spread by payroll-core) |
-| `frontend/src/app/components/payroll-out/parts.tsx`, `i18n/payroll_out.en.ts` | Status dots, due text, entity chooser, quiet bars, copy |
+| `ui/src/app/pages/payroll/out/*` | Pay out, run pay-out, settings, filings, year end, reports, rule packs; `index.tsx` exports `routes`, `nav`, `inboxSections`, `homeWidgets` |
+| `ui/src/app/pages/print/payroll/{out,YearEndPrint,FilingPrint}.tsx` | Print routes (`out.tsx` exports `routes`, spread by payroll-core) |
+| `ui/src/app/components/payroll-out/parts.tsx`, `i18n/payroll_out.en.ts` | Status dots, due text, entity chooser, quiet bars, copy |
 
 ## Decisions
 

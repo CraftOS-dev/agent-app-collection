@@ -1,30 +1,15 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
  * Who is calling. The app binds to this machine and has no sign-in: a caller
- * is the founder, unless it presents the app's agent token (X-A2App-Token,
- * which the agent-app CLI sends and pages never see), which makes it your AI
- * agent. Operations marked agent 'deny' are for the founders only (pressing
+ * is the founder, unless it calls with a credential, which pages never hold:
+ * then it is your AI agent. Operations marked agent 'deny' are for the founders only (pressing
  * Submit, confirming an answer, starting your AI agent's work).
  */
 
-function header(e, name) {
-  try {
-    return String(e.request.header.get(name) || '');
-  } catch {
-    return '';
-  }
-}
-
+/** True when your AI agent makes the call, one that a person approved included. */
 function isAgent(e) {
-  const presented = header(e, 'X-A2App-Token').trim();
-  if (presented === '') return false;
-  let tok = '';
-  try {
-    tok = toString($os.readFile($filepath.join(__hooks, '..', '..', '.agent-token'))).trim();
-  } catch {
-    return false;
-  }
-  return tok !== '' && $security.equal(presented, tok);
+  const who = require(`${__hooks}/_a2app_impl.js`).caller(e);
+  return who !== null && who.agent;
 }
 
 function context(e, spec) {

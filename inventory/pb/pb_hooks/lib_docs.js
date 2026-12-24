@@ -95,7 +95,7 @@ function fireIfNeeded(app) {
     app.store().set(DIRTY, false);
     return { fired: false, reason: 'already asked' };
   }
-  const res = require(`${__hooks}/_triggers_lib.js`).fire(app, 'documents_waiting', {}, 'hook');
+  const res = require(`${__hooks}/agent_requests.js`).fire(app, 'documents_waiting', {}, 'hook');
   if (res && res.ok) {
     app.store().set(FIRED_AT, Date.now());
     app.store().set(DIRTY, false);
